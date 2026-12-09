@@ -122,8 +122,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   window.SV = {
     api, db, setPult, loadPult,
     start() {
+      document.body.classList.add('sv-ro');          // до входа — только просмотр, кнопок управления нет
       run();
-      if (!apiUrl() || /ВСТАВЬТЕ/.test(apiUrl())) { $('gas-load').textContent = 'Не указан адрес Google-скрипта: откройте файл config.js и вставьте его.'; return; }
+      if (!apiUrl() || /ВСТАВЬТЕ/.test(apiUrl()) || !/^https:\/\/script\.google(usercontent)?\.com\//.test(apiUrl())) {
+        const m = 'Не указан адрес Google-скрипта: в файле config.js должна быть строка window.API_URL = \'https://script.google.com/macros/s/…/exec\';';
+        $('gas-load').textContent = m; $('sv-role').textContent = 'Нет адреса скрипта';
+        $('sv-in').onclick = () => alert(m);
+        return;
+      }
       $('sv-lf').onsubmit = async (ev) => {
         ev.preventDefault();
         const k = $('sv-pw').value.trim(); if (!k) return;
