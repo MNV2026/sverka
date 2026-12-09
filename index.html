@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сверка РД и КС-6</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--color-fg:#1b1f24;--color-fg-muted:#5b6470;--color-bg:#fff;--color-panel:#fafbfc;--color-border-line:#e3e6ea;--color-ok:#1d7a46;--color-warn:#b26b00;--color-bad:#c0362c;--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:17px;--cds-font-size-title:28px;--cds-font-weight-medium:600;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:10px;color-scheme:light}
+html,body{background:#fff;color:#1b1f24}
+body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (min-width:700px){body{padding:24px}}
+#gas-load{position:fixed;top:12px;right:16px;font:13px Inter,sans-serif;color:#5b6470;background:#fff;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(20,30,50,.12);z-index:99}
+.sv-who{margin:4px 0 0;font-size:13px;color:#4b525c;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sv-role{font-weight:600}
+.sv-login{position:fixed;inset:0;background:rgba(20,28,40,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.sv-login[hidden]{display:none}
+.sv-box{background:#fff;border-radius:14px;padding:24px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}
+.sv-box h2{margin:0;font-size:20px}.sv-box p{margin:0;color:#4b525c;font-size:13.5px;line-height:1.45}
+.sv-box input{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #c9ced6;border-radius:8px}
+.sv-box button{font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;border:1px solid #c9ced6;background:#fff;cursor:pointer}
+.sv-box button.pri{background:#1f5fbf;border-color:#1f5fbf;color:#fff;font-weight:600}
+.sv-err{color:#c0362c!important}
+.sv-ro-only{display:none}
+.sv-ro .sv-ro-only{display:block}
+.sv-ro .pu-run,.sv-ro .pu-act button,.sv-ro .pu-act input,.sv-ro #pu-fr,.sv-ro #pu-fp{display:none!important}
+</style>
+<script src="config.js"></script>
+<script>
+/* Связка страницы GitHub с Google Apps Script (API). Заменяет функции дашборда claude.ai (dash.*, claude.use).
+   Адрес скрипта — в config.js (API_URL). Пароль хранится только в этом браузере. */
+(function () {
+  function parseCSV(t) { const rows = []; let f = '', row = [], q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c == '"') { if (t[i + 1] == '"') { f += '"'; i++; } else q = false; } else f += c; } else { if (c == '"') q = true; else if (c == ',') { row.push(f); f = ''; } else if (c == '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (c != '\r') f += c; } } if (f || row.length) { row.push(f); rows.push(row); } const h = rows.shift().map((s) => s.replace(/^﻿/, '')); return rows.filter((r) => r.length > 1).map((r) => Object.fromEntries(h.map((k, j) => [k, r[j] === '' || r[j] === undefined ? null : r[j]]))); }
+  const D0 = { q: '', e: '', f: '', g: '', w: '', pl: '', sf: '', mol: '', st: '', gp: '', ov: '', grp: 'ew', rdx: '', sel: '' };
+  let PR = Object.assign({}, D0);
+  try { const h = decodeURIComponent((location.hash || '').slice(1)); if (h) Object.assign(PR, JSON.parse(h)); } catch (e) {}
+  let RD = { status: 'loading', data: null };
+  let PU = { drafts: [], requests: [], run: null, cfg: {} }, PUst = 'loading';
+  const calcs = {}, cache = {}, draws = {}, ons = [];
+  function inval() { for (const k in cache) delete cache[k]; }
+  function run() { inval(); ons.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); for (const n in draws) document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { draws[n](el); } catch (e) { console.error('draw ' + n, e); } }); }
+  let pend = 0; function sched() { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; run(); }); }
+  const PUDS = {
+    pu_drafts: () => PU.drafts,
+    pu_requests: () => PU.requests,
+    pu_runs: () => (PU.run ? [Object.assign({ id: 'latest' }, PU.run)] : []),
+    pu_config: () => [{ id: 'main', trigger: PU.cfg.run ? 'api' : '' }],
+  };
+  window.dash = {
+    params: () => PR,
+    setParams(p) { PR = Object.assign({}, PR, p); sched(); },
+    resetParams() { PR = Object.assign({}, D0); sched(); },
+    calc(id, o) { calcs[id] = o; },
+    data(id) {
+      if (id == 'rd') return RD;
+      if (PUDS[id]) return { status: PUst, data: PUst === 'ok' ? PUDS[id]() : null };
+      const c = calcs[id]; if (!c) return { status: 'error', data: null };
+      if (RD.status !== 'ok') return { status: RD.status, data: null };
+      if (!(id in cache)) { const ins = c.inputs.map((i) => dash.data(i)); cache[id] = { status: 'ok', data: c.fn(...ins.map((x) => x.data)) }; }
+      return cache[id];
+    },
+    draw(n, fn) { if (!fn) { document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => draws[n] && draws[n](el)); return; } draws[n] = fn; },
+    onData(f) { ons.push(f); }, setLink() {},
+  };
+
+  // ---------- связь с Google Apps Script ----------
+  const LS = 'sverka_rd_key';
+  const getKey = () => { try { return localStorage.getItem(LS) || ''; } catch (e) { return ''; } };
+  const setKey = (k) => { try { if (k) localStorage.setItem(LS, k); else localStorage.removeItem(LS); } catch (e) {} };
+  const apiUrl = () => String(window.API_URL || '');
+  async function api(action, extra) {
+    const r = await fetch(apiUrl(), { method: 'POST', body: JSON.stringify(Object.assign({ action, key: getKey() }, extra || {})) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.error || 'error'); e.code = j.error; throw e; }
+    return j;
+  }
+  function setPult(j) { PU = { drafts: j.drafts || [], requests: j.requests || [], run: j.run || null, cfg: j.cfg || {} }; PUst = 'ok'; sched(); }
+  async function loadPult() { try { setPult(await api('pult')); } catch (e) { if (PUst !== 'ok') { PUst = 'error'; sched(); } } }
+  const db = {
+    doc(path) {
+      return {
+        async update(d) { const m = /drafts\/([^/]+)$/.exec(path); if (!m) throw new Error('path'); setPult(await api('decide', { id: m[1], status: d.status, comment: d.comment || '' })); },
+        async set(doc) { setPult(await api('request', { doc })); },
+      };
+    },
+    collection() { return { async add(doc) { setPult(await api('request', { doc })); } }; },
+  };
+  window.claude = { use: async (n) => (n === 'downloads' ? { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); } } : n === 'db' ? db : null) };
+  async function gunzip(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); const s = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(s).text(); }
+
+  // ---------- вход и режим ----------
+  const $ = (id) => document.getElementById(id);
+  let role = '';
+  function setRole(r) {
+    role = r;
+    document.body.classList.toggle('sv-ro', r !== 'pto');
+    $('sv-role').textContent = r === 'pto' ? 'Режим: ПТО (управление)' : 'Режим: просмотр';
+    $('sv-in').textContent = r === 'pto' ? 'Выйти' : 'Вход ПТО';
+  }
+  function askLogin(msg) {
+    $('sv-login').hidden = false; $('sv-pw').value = '';
+    $('sv-err').hidden = !msg; $('sv-err').textContent = msg || '';
+    setTimeout(() => $('sv-pw').focus(), 50);
+  }
+  async function tryKey(k) {
+    const old = getKey(); setKey(k);
+    try { const j = await api('login'); return j.role; }
+    catch (e) { setKey(old); if (e.code === 'key') return ''; throw e; }
+  }
+  let loaded = false;
+  async function loadAll() {
+    $('sv-login').hidden = true;
+    loadPult();
+    if (loaded) return; loaded = true;
+    const L = $('gas-load');
+    try {
+      const j = await api('data');
+      RD = { status: 'ok', data: parseCSV(await gunzip(j.csvGz)) };
+      L.remove(); run();
+    } catch (e) { loaded = false; L.textContent = 'Не удалось загрузить данные: ' + (e.message || e); }
+  }
+  window.SV = {
+    api, db, setPult, loadPult,
+    start() {
+      run();
+      if (!apiUrl() || /ВСТАВЬТЕ/.test(apiUrl())) { $('gas-load').textContent = 'Не указан адрес Google-скрипта: откройте файл config.js и вставьте его.'; return; }
+      $('sv-lf').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const k = $('sv-pw').value.trim(); if (!k) return;
+        try { const r = await tryKey(k); if (!r) return askLogin('Неверный пароль.'); setRole(r); loadAll(); }
+        catch (e) { askLogin('Нет связи с Google-скриптом: ' + (e.message || e)); }
+      };
+      $('sv-view').onclick = async () => {
+        try { const r = await tryKey(''); if (!r) return askLogin('Для просмотра тоже нужен пароль — спросите у ПТО.'); setRole(r); loadAll(); }
+        catch (e) { askLogin('Нет связи с Google-скриптом: ' + (e.message || e)); }
+      };
+      $('sv-in').onclick = () => { if (role === 'pto') { setKey(''); location.reload(); } else askLogin(''); };
+      api('login').then((j) => { setRole(j.role); loadAll(); })
+        .catch((e) => { if (e.code === 'key') { $('gas-load').textContent = 'Нужен вход'; askLogin(''); } else $('gas-load').textContent = 'Нет связи с Google-скриптом: ' + (e.message || e); });
+      setInterval(() => { if (document.visibilityState === 'visible' && role) loadPult(); }, 120000);
+    },
+  };
+})();
+
+</script>
+</head><body>
+<div id="sv-login" class="sv-login" hidden>
+  <form id="sv-lf" class="sv-box">
+    <h2>Сверка РД и КС-6</h2>
+    <p>Введите пароль. Пароль ПТО — управление пультом (принять, отклонить, заявки, запуск расчёта). Пароль просмотра — только смотреть.</p>
+    <input id="sv-pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+    <button class="pri" type="submit">Войти</button>
+    <button type="button" id="sv-view">Только просмотр</button>
+    <p class="sv-err" id="sv-err" hidden></p>
+  </form>
+</div>
+<div id="gas-load">Загрузка данных…</div>
+<style>
+.rk,.rk button,.rk select,.rk input,.rk table{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Сверка РД и КС-6: фильтры сверху, 4 показателя, свод по работам, этажи выбранной работы. Кнопки — 5 вариантов оформления (класс rk-bN на .rk) */
+.rk{--rk-accent:#1f5fbf;--rk-accent-soft:rgba(31,95,191,.10);--rk-ink:var(--color-fg);--rk-muted:#4b525c;--rk-line:var(--color-border-line);--rk-panel:var(--color-panel);--rk-ok:var(--color-ok);--rk-warn:var(--color-warn);--rk-bad:var(--color-bad);--rk-xl:#1d7a46;
+  color:var(--rk-ink);letter-spacing:-.011em;display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.rk h1{font-weight:600;letter-spacing:-.025em;font-size:var(--cds-font-size-title);margin:0;text-wrap:balance}
+.rk h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.rk .rk-head{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-end;justify-content:space-between}
+.rk .rk-actions{display:flex;gap:var(--cds-gap-sm);flex-wrap:wrap}
+/* фильтры */
+.rk .rk-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md);padding:var(--cds-pad-lg);background:var(--rk-panel);border:1px solid var(--rk-line);border-radius:var(--cds-radius)}
+.rk .rk-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rk .rk-f.wide{grid-column:1/-1}
+.rk .rk-fold>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px;user-select:none}
+.rk .rk-fold>summary::-webkit-details-marker{display:none}
+.rk .rk-fold>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--rk-muted);border-bottom:2px solid var(--rk-muted);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.rk .rk-fold[open]>summary::before{transform:rotate(45deg)}
+.rk .rk-fold-v{font-size:13px;font-weight:600;color:var(--rk-ink);background:var(--rk-accent-soft);border-radius:999px;padding:2px 10px}
+.rk .rk-fold-hint{font-size:12px;color:var(--rk-muted)}
+.rk .rk-fold[open] .rk-fold-hint{display:none}
+.rk .rk-fold>.rk-sq{margin-top:6px}
+.rk .rk-lbl{font-size:var(--cds-font-size-caption);color:var(--rk-muted);letter-spacing:.01em;text-transform:uppercase}
+.rk .rk-seg{display:flex;flex-wrap:wrap;gap:6px}
+.rk select.dash-select{width:100%;min-width:0;border:1px solid var(--rk-line)!important;border-radius:10px!important;background-color:var(--color-bg);box-shadow:none!important;outline:none!important;font-size:13px;color:var(--rk-ink);min-height:36px;transition:border-color .15s,box-shadow .15s}
+.rk select.dash-select:hover{border-color:#c5cad0!important}
+.rk select.dash-select:focus,.rk select.dash-select:focus-visible,.rk select.dash-select:active{border-color:#b9c3d0!important;box-shadow:0 0 0 3px rgba(31,95,191,.10)!important}
+.rk .rk-check{display:flex;align-items:center;gap:8px;font-size:var(--cds-font-size-body);cursor:pointer}
+/* таблицы */
+.rk .rk-card{border:1px solid var(--rk-line);border-radius:var(--cds-radius);background:var(--rk-panel);display:flex;flex-direction:column;min-width:0}
+.rk .rk-grp{margin-left:auto;margin-right:12px}
+.rk .rk-card-h{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:baseline;justify-content:space-between;padding:var(--cds-pad-md) var(--cds-pad-lg);border-bottom:1px solid var(--rk-line)}
+.rk .rk-note{font-size:var(--cds-font-size-caption);color:var(--rk-muted)}
+.rk .rk-scroll{overflow:auto;max-height:560px;min-height:120px}
+.rk table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.rk th{position:sticky;top:0;background:var(--rk-panel);z-index:1;text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--rk-muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--rk-line);white-space:nowrap;cursor:pointer;user-select:none}
+.rk th.num,.rk td.num{text-align:right}
+.rk td.num{white-space:nowrap}
+.rk th[aria-sort="ascending"]::after{content:" ▲"}.rk th[aria-sort="descending"]::after{content:" ▼"}
+.rk td{padding:7px 10px;border-bottom:1px solid var(--rk-line);vertical-align:top}
+.rk tbody tr.pick{cursor:pointer}
+.rk tbody tr.pick:hover td{background:var(--rk-accent-soft)}
+.rk tbody tr.on td{background:var(--rk-accent-soft)}
+.rk td.w{min-width:240px;max-width:420px}
+.rk td.unit{color:var(--rk-muted);white-space:nowrap}
+.rk td.tip{position:relative;cursor:help}
+.rk td.tip:hover::after,.rk td.tip:focus::after{content:attr(data-tip);position:absolute;z-index:5;left:0;top:100%;margin-top:4px;width:max-content;max-width:300px;white-space:normal;text-align:left;background:var(--cds-surface-popover,var(--color-bg));border:1px solid var(--rk-line);box-shadow:0 6px 16px rgba(20,30,50,.14);padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.35;color:var(--rk-ink);font-weight:400}
+.rk td.clover{color:#c0362c;font-weight:600}
+.rk td.tip:hover::after,.rk td.tip:focus::after{white-space:pre-line}
+.rk td.docc{font-size:11px;color:var(--rk-muted);min-width:110px}
+.rk td.mol{min-width:110px;max-width:180px;font-size:12px;color:var(--rk-muted)}
+.rk td.how{min-width:200px;max-width:340px;color:var(--rk-muted);font-size:12px}
+.rk .bar{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:150px}
+.rk .bar i{display:block;height:6px;width:80px;border-radius:3px;background:var(--rk-line);position:relative;overflow:hidden;flex:none}
+.rk .bar i b{position:absolute;left:0;top:0;bottom:0;background:var(--rk-accent);border-radius:3px}
+.rk .bar i b.over{background:var(--rk-bad)}
+.rk .doclinks{display:inline-flex;gap:2px;margin-left:6px;vertical-align:-3px}
+.rk .doclink{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border-radius:5px;color:var(--rk-accent)}
+.rk .doclink:hover{background:var(--rk-accent-soft)}
+.rk .doclink svg{width:14px;height:14px}
+.rk .docmore::after{content:"…";color:var(--rk-muted);font-size:12px}
+.rk sup.calc{font-size:9px;font-weight:600;color:#9a6a12;background:#fbf0d6;border-radius:3px;padding:1px 4px;margin-right:6px;vertical-align:2px;cursor:help}
+.rk .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid transparent}
+.rk .chip.s-over{color:var(--rk-bad);border-color:var(--rk-bad)}
+.rk .chip.s-done{color:var(--rk-ok);border-color:var(--rk-ok)}
+.rk .chip.s-work{color:#8f6b00;border-color:#d4a514}
+.rk .chip.s-zero{color:var(--rk-muted);border-color:var(--rk-line)}
+.rk .chip.s-nord{color:#4b525c;background:#eceef1}
+.rk .chip.ov{color:#9c3a52;background:#fcebef;margin-top:4px;font-size:11px}
+.rk td.ovl{color:#9c3a52;font-weight:500}
+.rk .chip.g-ended{color:#14532d;background:#d5ead9;font-weight:700}
+.rk .chip.g-started{color:#2f8f53;background:#eef8f1}
+.rk .chip.g-none{color:#3a3f46;background:#e2e5ea}
+.rk .chip.g-nogpr{color:#4b525c;background:#eceef1}
+.rk .chip.s-rdx{color:var(--rk-muted);border-color:var(--rk-line);border-style:dashed}
+.rk .rk-empty{padding:var(--cds-pad-lg);color:var(--rk-muted)}
+.rk .rk-msg{font-size:var(--cds-font-size-caption)}
+.rk .rk-msg.ok{color:var(--rk-ok)}.rk .rk-msg.bad{color:var(--rk-bad)}
+.rk details.rk-help{border-top:1px solid var(--rk-line);padding-top:var(--cds-pad-md)}
+.rk details.rk-help summary{cursor:pointer;color:var(--rk-muted)}
+.rk details.rk-help ul{margin:8px 0 0;padding-left:20px;color:var(--rk-muted);max-width:80ch;display:flex;flex-direction:column;gap:4px}
+
+/* ===== Кнопки: основа и варианты по ролям (класс rk-<роль>-<N> на .rk; превью — .pv-<роль>-<N>) ===== */
+.rk .b{font:inherit;font-size:13px;line-height:1;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;cursor:pointer;text-decoration:none;color:var(--rk-ink);background:transparent;border:1px solid var(--rk-line);border-radius:8px;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,filter .15s}
+.rk .b:hover{background:rgba(20,30,50,.04)}
+.rk .b:focus-visible{outline:2px solid var(--rk-accent);outline-offset:2px}
+.rk .b[disabled]{opacity:.5;cursor:default}
+.rk .b.sm{padding:5px 10px;font-size:12px}
+.rk .b svg{width:14px;height:14px;flex:none}
+.rk.rk-xl-1 .b.xl:not(.pv),.rk .pv-xl-1 .b.xl.pv{background:var(--rk-xl);color:#fff;border-color:var(--rk-xl)}
+.rk.rk-xl-1 .b.xl:not(.pv):hover,.rk .pv-xl-1 .b.xl.pv:hover{filter:brightness(.93);background:var(--rk-xl)}
+.rk.rk-rs-1 .b.rs:not(.pv),.rk .pv-rs-1 .b.rs.pv{}
+.rk.rk-pdf-1 .b.pdf:not(.pv),.rk .pv-pdf-1 .b.pdf.pv{color:#4b525c;border-color:var(--rk-line)}
+.rk.rk-pdf-1 .b.pdf:not(.pv):hover,.rk .pv-pdf-1 .b.pdf.pv:hover{color:var(--rk-ink)}
+.rk.rk-pdf-1 .b.pdf:not(.pv)::before,.rk .pv-pdf-1 .b.pdf.pv::before{content:"PDF";font-size:9px;font-weight:700;background:var(--rk-bad);color:#fff;padding:2px 4px;border-radius:3px}
+.rk.rk-cl-1 .b.cl:not(.pv),.rk .pv-cl-1 .b.cl.pv{border-color:transparent;color:var(--rk-muted)}
+.rk.rk-cl-1 .b.cl:not(.pv)::before,.rk .pv-cl-1 .b.cl.pv::before{content:"✕";font-size:12px;font-weight:700;color:var(--rk-bad)}
+.rk.rk-cl-1 .b.cl:not(.pv):hover,.rk .pv-cl-1 .b.cl.pv:hover{color:var(--rk-ink);background:rgba(192,54,44,.06)}
+/* фильтры-переключатели: без заливки и рамок; 5 вариантов цвета выбранного (rk-sg-N) */
+.rk.rk-sg-1 .rk-seg .b:not(.pv):not(.mol),.rk .pv-sg-1 .rk-seg .b.pv{border-color:transparent;background:transparent;color:#4b525c}
+.rk.rk-sg-1 .rk-seg .b:not(.pv):not(.mol):hover,.rk .pv-sg-1 .rk-seg .b.pv:hover{color:#1f3f73}
+.rk.rk-sg-1 .rk-seg .b:not(.pv):not(.mol).on,.rk .pv-sg-1 .rk-seg .b.pv.on{color:#1f3f73;background:rgba(31,63,115,.18)!important;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk.rk-sg-2 .rk-seg .b:not(.pv):not(.mol),.rk .pv-sg-2 .rk-seg .b.pv{border-color:transparent;background:transparent;color:#4b525c}
+.rk.rk-sg-2 .rk-seg .b:not(.pv):not(.mol):hover,.rk .pv-sg-2 .rk-seg .b.pv:hover{color:#3e5470}
+.rk.rk-sg-2 .rk-seg .b:not(.pv):not(.mol).on,.rk .pv-sg-2 .rk-seg .b.pv.on{color:#3e5470;background:rgba(62,84,112,.18)!important;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk.rk-sg-3 .rk-seg .b:not(.pv):not(.mol),.rk .pv-sg-3 .rk-seg .b.pv{border-color:transparent;background:transparent;color:#4b525c}
+.rk.rk-sg-3 .rk-seg .b:not(.pv):not(.mol):hover,.rk .pv-sg-3 .rk-seg .b.pv:hover{color:#17604a}
+.rk.rk-sg-3 .rk-seg .b:not(.pv):not(.mol).on,.rk .pv-sg-3 .rk-seg .b.pv.on{color:#17604a;background:rgba(23,96,74,.18)!important;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk.rk-sg-4 .rk-seg .b:not(.pv):not(.mol),.rk .pv-sg-4 .rk-seg .b.pv{border-color:transparent;background:transparent;color:#4b525c}
+.rk.rk-sg-4 .rk-seg .b:not(.pv):not(.mol):hover,.rk .pv-sg-4 .rk-seg .b.pv:hover{color:#7a2238}
+.rk.rk-sg-4 .rk-seg .b:not(.pv):not(.mol).on,.rk .pv-sg-4 .rk-seg .b.pv.on{color:#7a2238;background:rgba(122,34,56,.18)!important;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk.rk-sg-5 .rk-seg .b:not(.pv):not(.mol),.rk .pv-sg-5 .rk-seg .b.pv{border-color:transparent;background:transparent;color:#4b525c}
+.rk.rk-sg-5 .rk-seg .b:not(.pv):not(.mol):hover,.rk .pv-sg-5 .rk-seg .b.pv:hover{color:#4a3c78}
+.rk.rk-sg-5 .rk-seg .b:not(.pv):not(.mol).on,.rk .pv-sg-5 .rk-seg .b.pv.on{color:#4a3c78;background:rgba(74,60,120,.18)!important;font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk .m-djam{--mc:#1f9aa3;--mt:rgba(31,154,163,.35);--ms:rgba(31,154,163,.6)}
+/* цвет Джамала: 5 пастельных вариантов (rk-dj-N) */
+/* МОЛы: свой цвет у каждого; 5 вариантов оформления строки (rk-mol-N) */
+.rk .m-ovch{--mc:#2f6fb5;--mt:rgba(47,111,181,.35);--ms:rgba(47,111,181,.6)}
+.rk .m-smir{--mc:#2e8a5a;--mt:rgba(46,138,90,.35);--ms:rgba(46,138,90,.6)}
+.rk .m-elsh{--mc:#7a4fc0;--mt:rgba(122,79,192,.35);--ms:rgba(122,79,192,.6)}
+.rk .m-all{--mc:#4b525c;--mt:rgba(20,30,50,.06);--ms:rgba(20,30,50,.12)}
+.rk .b.mol .av{display:none;font-style:normal}
+.rk.rk-mol-1 .b.mol:not(.pv),.rk .pv-mol-1 .b.mol.pv{border:0;border-radius:0;box-shadow:inset 0 -3px 0 var(--mt)!important;background:transparent;color:#4b525c;padding:7px 12px}
+.rk.rk-mol-1 .b.mol:not(.pv):hover,.rk .pv-mol-1 .b.mol.pv:hover{box-shadow:inset 0 -3px 0 var(--ms)!important;color:var(--mc)}
+.rk.rk-mol-1 .b.mol:not(.pv).on,.rk .pv-mol-1 .b.mol.pv.on{box-shadow:inset 0 -3px 0 var(--mc)!important;color:var(--mc);font-weight:700;text-decoration:none}
+.rk .rk-btnlab{display:flex;flex-direction:column;gap:var(--cds-gap-md);padding:var(--cds-pad-lg)}
+.rk .rk-variants{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--cds-gap-sm)}
+.rk .rk-var{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--rk-line);border-radius:var(--cds-radius);background:var(--color-bg);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.rk .rk-var:hover{border-color:var(--rk-muted)}
+.rk .rk-var.cur{outline:2px solid var(--rk-accent);outline-offset:-1px}
+.rk .rk-var .nm{font-size:12px;font-weight:600}
+.rk .rk-var .row{display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.rk #seg-q .b.qhas{box-shadow:inset 0 -3px 0 var(--qm)}
+.rk #seg-q .b.qdim{opacity:.45}
+/* без обводки: переключатели фильтров и плашки статусов; выбранное — жирный текст с подчёркиванием */
+.rk .rk-seg .b,.rk .rk-seg .b:hover,.rk .rk-seg .b.on{border-color:transparent!important;box-shadow:none}
+.rk #seg-q .b.qhas{box-shadow:inset 0 -3px 0 var(--qm)}
+.rk .rk-seg .b.on{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.rk .chip{border-color:transparent!important}
+.rk .rk-sq{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+.rk .sq{font:inherit;font-size:12px;min-width:34px;height:28px;padding:0 7px;border:0;border-radius:5px;background:rgba(20,30,50,.07);color:#1f2328;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .15s,opacity .15s}
+.rk .sq:hover{background:rgba(20,30,50,.09)}
+.rk .sq.on{background:#1f3f73;color:#fff;font-weight:700;box-shadow:0 1px 3px rgba(20,30,50,.25)}
+.rk .sq.on:hover{background:#17325c}
+.rk .sq.qhas{box-shadow:inset 0 -3px 0 var(--qm)}
+.rk .sq.qdim{opacity:.5}
+.rk .sq:focus-visible{outline:2px solid var(--rk-accent);outline-offset:1px}
+/* статусы: в неактивном состоянии нейтрально-серые, цвет — только у выбранного */
+.rk #seg-gp .b[data-v="ended"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-gp .b[data-v="ended"]:hover{color:#14532d;background:transparent}
+.rk #seg-gp .b[data-v="ended"].on{color:#14532d;background:rgba(20,83,45,.18);font-weight:700;text-decoration-color:#14532d}
+.rk #seg-gp .b[data-v="started"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-gp .b[data-v="started"]:hover{color:#2f8f53;background:transparent}
+.rk #seg-gp .b[data-v="started"].on{color:#2f8f53;background:rgba(47,143,83,.18);font-weight:700;text-decoration-color:#2f8f53}
+.rk #seg-gp .b[data-v="none"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-gp .b[data-v="none"]:hover{color:#4b525c;background:transparent}
+.rk #seg-gp .b[data-v="none"].on{color:#4b525c;background:rgba(75,82,92,.18);font-weight:700;text-decoration-color:#4b525c}
+.rk #seg-gp .b[data-v="nogpr"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-gp .b[data-v="nogpr"]:hover{color:#4b525c;background:transparent}
+.rk #seg-gp .b[data-v="nogpr"].on{color:#4b525c;background:rgba(138,146,156,.18);font-weight:700;text-decoration-color:#4b525c}
+.rk #seg-ov .b[data-v="1"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-ov .b[data-v="1"]:hover{color:#9c3a52;background:transparent}
+.rk #seg-ov .b[data-v="1"].on{color:#9c3a52;background:rgba(156,58,82,.18);font-weight:700;text-decoration-color:#9c3a52}
+.rk #seg-st .b[data-v="over"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-st .b[data-v="over"]:hover{color:#b3261e;background:transparent}
+.rk #seg-st .b[data-v="over"].on{color:#b3261e;background:rgba(179,38,30,.18);font-weight:700;text-decoration-color:#b3261e}
+.rk #seg-st .b[data-v="done"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-st .b[data-v="done"]:hover{color:#14532d;background:transparent}
+.rk #seg-st .b[data-v="done"].on{color:#14532d;background:rgba(20,83,45,.18);font-weight:700;text-decoration-color:#14532d}
+.rk #seg-st .b[data-v="work"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-st .b[data-v="work"]:hover{color:#8f6b00;background:transparent}
+.rk #seg-st .b[data-v="work"].on{color:#8f6b00;background:rgba(143,107,0,.18);font-weight:700;text-decoration-color:#8f6b00}
+.rk #seg-st .b[data-v="zero"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-st .b[data-v="zero"]:hover{color:#4b525c;background:transparent}
+.rk #seg-st .b[data-v="zero"].on{color:#4b525c;background:rgba(75,82,92,.18);font-weight:700;text-decoration-color:#4b525c}
+.rk #seg-st .b[data-v="nord"]{color:#5f6670;background:transparent;font-weight:400}
+.rk #seg-st .b[data-v="nord"]:hover{color:#4b525c;background:transparent}
+.rk #seg-st .b[data-v="nord"].on{color:#4b525c;background:rgba(138,146,156,.18);font-weight:700;text-decoration-color:#4b525c}
+.rk .rk-dd{position:relative;min-width:0}
+.rk .dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rk-line);border-radius:10px;background:var(--color-bg);font:inherit;font-size:13px;color:var(--rk-ink);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.rk .dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rk .dd-btn svg{width:14px;height:14px;flex:none;color:#4b525c}
+.rk .dd-btn.set{font-weight:600}
+.rk .dd-btn:hover{border-color:#c5cad0}
+.rk .dd-btn[aria-expanded="true"]{border-color:#b9c3d0;box-shadow:0 0 0 3px rgba(31,95,191,.10)}
+.rk .dd-pop{position:absolute;z-index:30;left:0;top:calc(100% + 6px);min-width:100%;width:max-content;max-width:min(520px,88vw);background:var(--color-bg);border:1px solid var(--rk-line);border-radius:14px;box-shadow:0 12px 32px rgba(20,30,50,.16);padding:6px;box-sizing:border-box}
+.rk .dd-pop input{width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border:1px solid var(--rk-line);border-radius:9px;font:inherit;font-size:13px;background:var(--color-bg);color:var(--rk-ink);outline:none}
+.rk .dd-pop input:focus{border-color:#b9c3d0;box-shadow:0 0 0 3px rgba(31,95,191,.10)}
+.rk .dd-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:1px}
+.rk .dd-opt{text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:9px;font:inherit;font-size:13px;color:var(--rk-ink);cursor:pointer;white-space:normal;line-height:1.3}
+.rk .dd-opt:hover{background:rgba(20,30,50,.05)}
+.rk .dd-opt.on{background:var(--rk-accent-soft);color:#1f4f99;font-weight:600}
+.rk .dd-opt:focus-visible{outline:2px solid var(--rk-accent);outline-offset:-2px}
+.rk #seg-gp .b[aria-valuenow]::after,.rk #seg-st .b[aria-valuenow]::after,.rk #seg-ov .b[aria-valuenow]::after{content:attr(aria-valuenow);font-size:10px;font-weight:600;color:inherit;opacity:.75;margin-left:2px;vertical-align:4px}
+.rk .rk-seg .b.qdim{opacity:.5}
+.rk td.spk{min-width:150px}
+.rk .spk-box{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.rk .spk-t{font-variant-numeric:tabular-nums}
+.rk .spk-t.over{color:#b3261e;font-weight:600}
+.rk .spk-bar{display:block;height:6px;width:80px;border-radius:3px;background:#dfe3e8;position:relative;overflow:hidden;flex:none}
+.rk .spk-bar b{position:absolute;left:0;top:0;bottom:0;background:#2f6fb5;border-radius:3px}
+.rk .spk-bar b.over{background:#d93a2b}
+.rk .spk-bricks{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:120px;justify-content:flex-start}
+.rk .spk-bricks i{display:block;width:7px;height:7px;border-radius:2px}
+.rk .spk-wall{display:inline-grid;grid-template-columns:repeat(8,9px);gap:2px;direction:ltr}
+.rk .spk-wall i{display:block;width:9px;height:5px;border-radius:1.5px;background:#dfe3e8}
+.rk .spk-wall i.f{background:#2f6fb5}
+.rk .spk-wall i.x{background:#d93a2b}
+.rk .spk-masonry{display:inline-flex;flex-direction:column-reverse;gap:2px}
+.rk .spk-masonry .mr{display:flex;gap:2px}
+.rk .spk-masonry .mr.odd{margin-left:5px}
+.rk .spk-masonry i{display:block;width:9px;height:5px;border-radius:1.5px}
+.rk .spk-grid{display:inline-grid;grid-template-columns:repeat(10,7px);gap:2px}
+.rk .spk-grid i{display:block;width:7px;height:7px;border-radius:2px}
+.rk .spk-grid.sm{grid-template-columns:repeat(10,5px);gap:1.5px}
+.rk .spk-grid.sm i{width:5px;height:5px;border-radius:1.5px}
+.rk .spk-combo{display:inline-flex;align-items:center;gap:6px}
+/* в тон выбранного МОЛа */
+.rk.toned .sq.on{background:var(--tone);color:#fff;box-shadow:0 1px 3px rgba(20,30,50,.25)}
+.rk.toned .rk-seg .b.on:not([data-p="st"]):not([data-p="gp"]):not([data-p="ov"]):not(.mol){background:var(--tone-bg)!important;color:var(--tone)!important;text-decoration-color:var(--tone)}
+.rk.toned #seg-mol .b.mol.on{background:var(--tone-bg)}
+.rk.toned tbody tr.pick:hover td,.rk.toned tbody tr.on td{background:var(--tone-row)}
+.rk.toned .dd-btn.set{color:var(--tone);border-color:var(--tone)}
+.rk.toned .dd-opt.on{background:var(--tone-bg);color:var(--tone)}
+.rk .doclinks{position:relative}
+.rk .doclink.many{border:0;background:transparent;cursor:pointer;padding:0 2px;width:auto;gap:1px;font:inherit}
+.rk .docn{font-size:10px;font-weight:700;color:var(--rk-accent);margin-left:1px}
+.rk .doc-pop{position:absolute;z-index:40;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;gap:2px;min-width:260px;max-width:min(420px,80vw);padding:8px;background:var(--color-bg);border:1px solid var(--rk-line);border-radius:12px;box-shadow:0 10px 28px rgba(20,30,50,.16);text-align:left;white-space:normal}
+.rk .doc-hd{font-size:11px;color:var(--rk-muted);padding:2px 6px 4px}
+.rk .doc-it{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:8px;color:var(--rk-ink);text-decoration:none;font-size:12px}
+.rk .doc-it:hover{background:var(--rk-accent-soft);color:#1f4f99}
+.rk .doc-fl{color:var(--rk-muted);white-space:nowrap;font-size:11px}
+.rk td.sp-over{color:#c0362c;font-weight:600}
+.rk td.sp-under{color:#9a6a00;font-weight:600}
+.rk .sp-mark{font-size:8px;margin-right:4px;vertical-align:1px}
+.rk th.ctr{text-align:center}
+.rk td.docc-s{text-align:center;white-space:nowrap;padding-left:2px;padding-right:2px}
+.rk td.docc-s .doclinks{margin-left:0;vertical-align:middle}
+.rk .doclink.many{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:rgba(31,95,191,.08)}
+.rk .docn{font-size:11px;margin-left:0}
+.rk td.pdf1{width:40px;text-align:center;padding-left:4px;padding-right:8px}
+.rk .b.pdf.pdf-ico{padding:1px 4px;gap:0;margin-left:6px;vertical-align:1px}
+.rk .sky{display:flex;align-items:flex-end;gap:14px;padding:16px 16px 10px;overflow-x:auto;min-height:120px}
+.rk .sky-q{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.rk .sky-qn{font-size:11px;color:var(--rk-muted);letter-spacing:.02em;text-transform:uppercase}
+.rk .sky-row{display:flex;align-items:flex-end;gap:8px}
+.rk .bld{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border:0;background:transparent;padding:4px 3px 0;border-radius:8px;font:inherit}
+.rk .bld:hover{background:rgba(20,30,50,.05)}
+.rk .bld.on{background:rgba(31,95,191,.14);box-shadow:inset 0 0 0 2.5px #1f3f73}
+.rk.toned .bld.on{background:var(--tone-bg);box-shadow:inset 0 0 0 2.5px var(--tone)}
+.rk .bld.dim{opacity:.35}
+.rk .tower{display:flex;flex-direction:column-reverse;gap:1px;padding:2px;border:1px solid #c5cad0;border-bottom:3px solid #4b525c;border-radius:3px 3px 0 0;background:#fff}
+.rk .tower i{display:block;width:18px;height:4px;border-radius:1px;background:#dfe3e8;cursor:pointer}
+.rk .tower i:hover{outline:1.5px solid #1f2328}
+.rk .tower i.fon{outline:2px solid #111;outline-offset:1px;position:relative;z-index:1}
+.rk .tower .crane{height:0}
+.rk .bld-n{font-size:12px;font-weight:600;color:#1f2328}
+.rk .bld-h{font-size:10px;color:var(--rk-muted)}
+.rk .rk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--cds-gap-lg);align-items:start}
+.rk .rk-top .rk-filters{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.rk .rk-sky{max-width:640px;align-self:start}
+.rk .rk-sky .rk-card-h{flex-direction:column;align-items:flex-start;gap:2px}
+.rk .rk-sky .sky{gap:10px;padding:12px;flex-wrap:wrap}
+.rk .rk-sky .sky-row{gap:5px}
+.rk .rk-sky .tower i{width:13px;height:3px}
+@media (max-width:1100px){.rk .rk-top{grid-template-columns:1fr}.rk .rk-sky{max-width:none;position:static}}
+.rk .rd-part{font-size:10px;color:#9a6a00;font-weight:600}
+.rk #seg-mol .b.mol.mhas{box-shadow:inset 0 -3px 0 var(--mc)!important;color:var(--mc);font-weight:600}
+.rk #seg-mol .b.mol.qdim{opacity:.35}
+/* компактнее */
+.rk{gap:14px}
+.rk .rk-filters{padding:12px 14px;gap:8px 14px}
+.rk .rk-f{gap:4px}
+.rk .rk-f.wide{flex-direction:row;align-items:flex-start;gap:10px}
+.rk .rk-f.wide>.rk-lbl{flex:0 0 92px;padding-top:5px}
+.rk .rk-seg,.rk .rk-sq{gap:3px}
+.rk .sq{height:24px;min-width:28px;padding:0 6px;font-size:11.5px}
+.rk .b.sm{padding:4px 8px}
+.rk td{padding:5px 8px}
+.rk th{padding:6px 8px}
+.rk td.mol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.rk td.w{line-height:1.3}
+.rk .rk-card-h{padding:8px 12px}
+/* дома шире, окна по цвету МОЛа */
+.rk .rk-sky .tower i{width:22px;height:4px}
+.rk .tower i.wroof{height:5px;margin:0;border-radius:3px 3px 0 0;align-self:center}
+.rk .tower i.wtech{height:4px;opacity:.95;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.55) 3px 4px)}
+.rk .tower-ug{display:flex;flex-direction:column;gap:1px;padding:2px;margin-top:-4px;border:1px dashed #9aa1aa;border-top:0;border-radius:0 0 3px 3px;background:repeating-linear-gradient(135deg,#f3f4f6 0 3px,#e7e9ed 3px 5px)}
+.rk .tower-ug i{display:block;width:22px;height:4px;border-radius:1px;cursor:pointer}
+.rk .rk-sky .tower-ug i{width:22px}
+.rk .tower-ug i:hover{outline:1.5px solid #1f2328}
+.rk .tower-ug i.fon{outline:2px solid #111;outline-offset:1px;position:relative;z-index:1}
+.rk .tower.tower-pk{min-height:8px;min-width:44px}
+.rk .tower.tower-pk i.wroof{width:44px!important}
+.rk .tower-pk+.tower-ug i{width:44px}
+.rk td.sp-eq{color:#1e7a46!important;font-weight:600}
+.rk .tower-ug i.wover,.rk .tower i.wover{box-shadow:inset 0 0 0 1px #d93a2b;outline:1px solid #d93a2b}
+.rk .sky-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#3a3f46}
+.rk .sky-leg span{display:inline-flex;align-items:center;gap:5px}
+.rk .sky-leg i{display:inline-block;width:12px;height:8px;border-radius:2px}
+.rk .sky-leg i.wover-s{background:#fff;outline:1.5px solid #d93a2b}
+.rk .selsum{font-size:12.5px;font-weight:600;color:#1f3f73;background:rgba(31,95,191,.08);border-radius:6px;padding:3px 8px}
+.rk .selsum:empty{display:none}
+@media (max-width:520px){.rk .rk-filters{grid-template-columns:1fr}}
+
+/* ---------- вкладки страницы и пульт ---------- */
+.rk .rk-pages{display:flex;gap:4px;border-bottom:1px solid var(--rk-line);margin-top:-6px}
+.rk .rk-pg{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--rk-muted);padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rk .rk-pg:hover{color:var(--rk-ink)}
+.rk .rk-pg.on{color:#1f3f73;border-bottom-color:#1f3f73}
+.rk .rk-pg i{font-style:normal;font-size:12px;font-weight:700;background:#b3261e;color:#fff;border-radius:99px;padding:0 7px;line-height:18px}
+.rk .rk-pg i:empty{display:none}
+.rk .rk-page{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.rk .rk-page[hidden]{display:none}
+.rk .pu-pad{padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.rk .pu-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rk .b.pri{background:#1f3f73;border-color:#1f3f73;color:#fff}
+.rk .b.pri:disabled{opacity:.55;cursor:default}
+.rk a.b.pri{display:inline-flex;align-items:center;text-decoration:none;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;min-height:36px}
+.rk a.b.pri:hover{background:#17325c}
+.rk .pu-runline{margin:0;color:var(--rk-muted);font-size:13px}
+.rk .pu-msg{margin:6px 0 0;font-size:13px}
+.rk .pu-msg.ok{color:#1e7a46}.rk .pu-msg.bad{color:#b3261e}
+.rk .pu-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rk .pu-kpi{background:var(--color-bg);border:1px solid var(--rk-line);border-radius:10px;padding:10px 12px}
+.rk .pu-kpi b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.rk .pu-kpi span{color:var(--rk-muted);font-size:12px}
+.rk .pu-tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--rk-line);padding:0 var(--cds-pad-lg)}
+.rk .pu-tab{font:inherit;font-size:14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--rk-muted);padding:10px 12px;cursor:pointer}
+.rk .pu-tab.on{color:var(--rk-ink);font-weight:600;border-bottom-color:#1f3f73}
+.rk .pu-tab i{font-style:normal;font-size:12px;background:var(--rk-accent-soft);border-radius:99px;padding:1px 7px;margin-left:6px}
+.rk .pu-panel{padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.rk .pu-card{border:1px solid var(--rk-line);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;background:var(--color-bg)}
+.rk .pu-card h3{margin:0;font-size:16px}
+.rk .pu-meta{color:var(--rk-muted);font-size:13px}
+.rk .pu-big{text-align:right;white-space:nowrap}
+.rk .pu-big b{font-size:24px;font-variant-numeric:tabular-nums}
+.rk .pu-big span{display:block;color:var(--rk-muted);font-size:12px}
+.rk .pu-how{grid-column:1/-1;background:var(--rk-panel);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-line}
+.rk .pu-src{grid-column:1/-1;font-size:13px}
+.rk .pu-src a{color:#1f5fbf;margin-right:12px}
+.rk .pu-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rk .pu-act input{flex:1 1 220px;font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--rk-line);border-radius:8px;background:var(--color-bg);color:var(--rk-ink);min-height:36px}
+.rk .b.pu-ok{background:#1e7a46;border-color:#1e7a46;color:#fff}
+.rk .b.pu-no{color:#b3261e;border-color:#b3261e}
+.rk .pu-tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;margin-bottom:4px;background:var(--rk-accent-soft)}
+.rk .t-rule{color:#1f5fbf}.rk .t-calc{color:#8f6b00}.rk .t-nord{color:var(--rk-muted)}
+.rk .pu-card.st-accepted{border-left:4px solid #1e7a46}.rk .pu-card.st-rejected{border-left:4px solid #b3261e;opacity:.85}
+.rk .pu-empty{color:var(--rk-muted);padding:16px 0}
+.rk .pu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;background:var(--color-bg);border:1px solid var(--rk-line);border-radius:12px;padding:14px;margin-bottom:12px}
+.rk .pu-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--rk-muted)}
+.rk .pu-form input,.rk .pu-form select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--rk-line);border-radius:8px;background:var(--color-bg);color:var(--rk-ink);min-height:36px}
+.rk .pu-form .wide,.rk .pu-form .pu-msg,.rk .pu-form button{grid-column:1/-1}
+.rk .pu-form button{justify-self:start}
+.rk .pu-form .pu-hint{font-size:12px;color:var(--rk-muted);opacity:.85}
+.rk .pu-open{background:var(--rk-accent-soft);border:1px solid #1f3f73;border-radius:10px;padding:10px 14px;margin:8px 0;font-size:13.5px}
+.rk .pu-open ol{margin:6px 0;padding-left:20px}
+.rk .pu-open p{margin:4px 0 0;color:var(--rk-muted)}
+.rk .pu-url{width:100%;max-width:560px;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rk-line);border-radius:6px;background:var(--color-bg);color:var(--rk-ink);margin-top:4px;display:block}
+.rk .pu-form h3{grid-column:1/-1;margin:0;font-size:15px;color:var(--rk-ink)}
+@media (max-width:600px){.rk .pu-card{grid-template-columns:minmax(0,1fr)}.rk .pu-big{text-align:left}}
+</style>
+
+<div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
+  <header class="rk-head" id="top">
+    <div>
+      <h1>Сверка РД и КС-6</h1>
+      <p class="sv-who"><span id="sv-role">—</span> <button class="b sm" type="button" id="sv-in">Вход ПТО</button></p>
+    </div>
+    <div class="rk-actions">
+      <button class="b pri pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">Обновить сейчас</button>
+      <button class="b rs" type="button" id="rk-reset">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5"/></svg>Сбросить фильтры</button>
+      <button class="b xl" type="button" id="rk-xlsx">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0 0-3-3m3 3 3-3M3 12.5h10"/></svg>Выгрузить в Excel</button>
+    </div>
+  </header>
+  <p class="rk-msg" id="rk-msg-wait" hidden>Готовлю файл…</p>
+  <p class="rk-msg ok" id="rk-msg-ok" hidden>Файл Excel сохранён.</p>
+  <p class="rk-msg bad" id="rk-msg-no" hidden>Сохранение отменено.</p>
+  <p class="rk-msg pu-msg pu-s-1" hidden>Отправляю команду на расчёт…</p>
+  <p class="rk-msg pu-msg ok pu-s-ok" hidden>Расчёт запущен. Он идёт 10–30 минут: Claude заберёт свежий лист «КС6», внесёт принятые решения и выложит новые черновики. Пульт обновится сам (раз в 2 минуты), РД на Диске — в течение 15 минут после расчёта.</p>
+  <p class="rk-msg pu-msg bad pu-s-ewait" hidden>Расчёт уже запускали меньше 10 минут назад — он ещё идёт, подождите.</p>
+  <p class="rk-msg pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 5).</p>
+  <p class="rk-msg pu-msg bad pu-s-erun" hidden>Не удалось запустить расчёт. Проверьте интернет и нажмите ещё раз; если повторяется — напишите Claude в чат.</p>
+  <p class="rk-msg bad" id="rk-msg-err" hidden>Не удалось сохранить файл. Повторите.</p>
+
+  <nav class="rk-pages" role="tablist" aria-label="Разделы">
+    <button class="rk-pg on" type="button" role="tab" aria-selected="true" data-pg="sverka">Сверка</button>
+    <button class="rk-pg" type="button" role="tab" aria-selected="false" data-pg="pult">Пульт <i data-draw="pu-badge" data-source="pu_drafts"></i></button>
+  </nav>
+
+  <div class="rk-page" id="pg-sverka">
+
+  <div class="rk-top">
+  <section class="rk-filters" id="filters" aria-label="Фильтры">
+    <div class="rk-f wide">
+      <span class="rk-lbl">Очередь</span>
+      <div class="rk-seg" id="seg-q">
+        <button class="b sm" type="button" data-p="q" data-v="">Все</button>
+        <button class="b sm" type="button" data-p="q" data-v="СБ3">СБ3</button>
+        <button class="b sm" type="button" data-p="q" data-v="СБ5">СБ5</button>
+        <button class="b sm" type="button" data-p="q" data-v="Паркинг СБ3">Паркинг СБ3</button>
+        <button class="b sm" type="button" data-p="q" data-v="Паркинг СБ5">Паркинг СБ5</button>
+      </div>
+    </div>
+    <div class="rk-f wide">
+      <span class="rk-lbl">МОЛ</span>
+      <div class="rk-seg rk-mols" id="seg-mol">
+        <button class="b sm mol m-all" type="button" data-p="mol" data-v="">Все МОЛы</button>
+        <button class="b sm mol m-ovch" type="button" data-p="mol" data-v="Овчинников"><i class="av">О</i>Овчинников</button>
+        <button class="b sm mol m-djam" type="button" data-p="mol" data-v="Джамал"><i class="av">Д</i>Джамал</button>
+        <button class="b sm mol m-smir" type="button" data-p="mol" data-v="Смирнов"><i class="av">С</i>Смирнов</button>
+        <button class="b sm mol m-elsh" type="button" data-p="mol" data-v="Элшод"><i class="av">Э</i>Элшод</button>
+      </div>
+    </div>
+    <div class="rk-f wide">
+      <span class="rk-lbl">Корпус / секция</span>
+      <div class="rk-sq" id="sq-e" data-draw="sq-e" data-source="rd"></div>
+    </div>
+    <details class="rk-f wide rk-fold" id="fold-f">
+      <summary><span class="rk-lbl">Этаж</span><span class="rk-fold-v" data-draw="f-sum">—</span><span class="rk-fold-hint">показать этажи</span></summary>
+      <div class="rk-sq" id="sq-f" data-draw="sq-f" data-source="rd"></div>
+    </details>
+    <div class="rk-f"><span class="rk-lbl">Группа работ</span>
+      <div class="rk-dd" id="dd-g" data-draw="dd-g" data-source="rd"></div></div>
+    <div class="rk-f"><span class="rk-lbl">Вид работ (КС-6)</span>
+      <div class="rk-dd" id="dd-w" data-draw="dd-w" data-source="rd"></div></div>
+    <details class="rk-f wide rk-fold" id="fold-pl">
+      <summary><span class="rk-lbl">Место</span><span class="rk-fold-v" data-draw="pl-sum">—</span><span class="rk-fold-hint">показать варианты</span></summary>
+      <div class="rk-sq" id="sq-pl" data-draw="sq-pl" data-source="rd"></div>
+    </details>
+    <details class="rk-f wide rk-fold" id="fold-sf">
+      <summary><span class="rk-lbl">Поверхность</span><span class="rk-fold-v" data-draw="sf-sum">—</span><span class="rk-fold-hint">показать варианты</span></summary>
+      <div class="rk-sq" id="sq-sf" data-draw="sq-sf" data-source="rd"></div>
+    </details>
+    <div class="rk-f wide">
+      <span class="rk-lbl">ГПР</span>
+      <div class="rk-seg" id="seg-gp">
+        <button class="b sm" type="button" data-p="gp" data-v="">Все</button>
+        <button class="b sm" type="button" data-p="gp" data-v="started">СМР начаты</button>
+        <button class="b sm" type="button" data-p="gp" data-v="ended">СМР окончены</button>
+        <button class="b sm" type="button" data-p="gp" data-v="none">Не начаты</button>
+        <button class="b sm" type="button" data-p="gp" data-v="nogpr">Нет в ГПР</button>
+      </div>
+    </div>
+    <div class="rk-f wide">
+      <span class="rk-lbl">Пересечения МОЛов</span>
+      <div class="rk-seg" id="seg-ov">
+        <button class="b sm" type="button" data-p="ov" data-v="">Все работы</button>
+        <button class="b sm" type="button" data-p="ov" data-v="1">Один этаж закрывали разные МОЛы</button>
+      </div>
+    </div>
+    <div class="rk-f wide">
+      <span class="rk-lbl">Сверка с РД</span>
+      <div class="rk-seg" id="seg-st">
+        <button class="b sm" type="button" data-p="st" data-v="">Все</button>
+        <button class="b sm" type="button" data-p="st" data-v="over">Закрыто больше РД</button>
+        <button class="b sm" type="button" data-p="st" data-v="done">Закрыто по РД</button>
+        <button class="b sm" type="button" data-p="st" data-v="work">Закрыто меньше РД</button>
+        <button class="b sm" type="button" data-p="st" data-v="zero">Не закрыто</button>
+        <button class="b sm" type="button" data-p="st" data-v="nord">Нет РД</button>
+      </div>
+    </div>
+    <div class="rk-f wide">
+      <span class="rk-lbl">Строки</span>
+      <div class="rk-seg" id="seg-rdx">
+        <button class="b sm" type="button" data-p="rdx" data-v="">Работы с объёмом в КС-6</button>
+        <button class="b sm" type="button" data-p="rdx" data-v="ks">Все работы КС-6</button>
+        <button class="b sm" type="button" data-p="rdx" data-v="1">Объёмы РД без работы КС-6</button>
+        <button class="b sm" type="button" data-p="rdx" data-v="all">Все</button>
+      </div>
+    </div>
+  </section>
+  <section class="rk-card rk-sky" id="skyline" aria-label="Корпуса по этажам">
+    <div class="rk-card-h">
+      <h2>Корпуса по этажам</h2>
+      <span class="sky-leg"><span><i style="background:#2f6fb5"></i>Овчинников</span><span><i style="background:#1f9aa3"></i>Джамал</span><span><i style="background:#2e8a5a"></i>Смирнов</span><span><i style="background:#7a4fc0"></i>Элшод</span><span><i style="background:#eef0f2;border:1px solid #c5cad0"></i>внешние / нет работ</span><span><i class="wover-s"></i>больше РД</span></span>
+    </div>
+    <div class="sky" data-draw="skyline" data-source="rd"></div>
+  </section>
+  </div>
+
+  <section class="rk-card" id="svod">
+    <div class="rk-card-h">
+      <h2>Свод по работам</h2>
+      <span class="selsum" data-draw="selsum"></span>
+      <div class="rk-seg rk-grp" id="seg-grp" aria-label="Группировка свода">
+        <button class="b sm" type="button" data-p="grp" data-v="ew">по корпусам</button>
+        <button class="b sm" type="button" data-p="grp" data-v="w">итого по работе</button>
+      </div>
+      <span class="rk-note"><sup class="calc">расч.</sup>— расчётный объём: прямой цифры в РД нет, как посчитан — в таблице этажей. Нажмите на строку — ниже откроются этажи со ссылками на PDF. Сортировка — по заголовку столбца.</span>
+    </div>
+    <div class="rk-scroll">
+      <table data-source="svod" data-row-key="key" id="t-svod">
+        <thead><tr>
+          <th data-field="q" data-sort="q">Очередь</th>
+          <th data-field="e" data-sort="e">Корпус</th>
+          <th data-field="w" data-sort="w">Работа КС-6</th>
+          <th data-field="u" data-sort="u">Ед.</th>
+          <th data-field="g" data-sort="g">Группа</th>
+          <th data-field="mol" data-sort="mol">МОЛ</th>
+          <th class="num" data-field="rd" data-sort="rd">РД</th>
+          <th class="num" data-field="sp" data-sort="sp">СП</th>
+          <th class="num" data-field="cl" data-sort="cl">Закрыто</th>
+          <th class="num" data-field="pct" data-sort="pct">Закрыто от РД</th>
+          <th data-field="gps" data-sort="gpr">ГПР</th>
+          <th data-field="stt" data-sort="rank">Сверка с РД</th>
+        </tr></thead>
+        <tbody data-draw="svod"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rk-card" id="detail">
+    <div class="rk-card-h">
+      <h2 data-draw="sel-title">—</h2>
+      <button class="b sm cl" type="button" id="rk-close">Закрыть</button>
+    </div>
+    <div class="rk-scroll">
+      <table data-source="rd" data-row-key="id" id="t-det">
+        <thead><tr>
+          <th data-field="e">Корпус</th>
+          <th data-field="f">Этаж</th>
+          <th data-field="u">Ед.</th>
+          <th class="num" data-field="rd">РД</th>
+          <th class="num" data-field="uc">Учёт (АР)</th>
+          <th class="num" data-field="sp">СП</th>
+          <th class="num" data-field="cl">Закрыто</th>
+          <th data-field="ovl">МОЛ (закрыто)</th>
+          <th data-field="gpr">ГПР</th>
+          <th data-field="doc">Лист РД</th>
+          <th data-field="pdf">PDF</th>
+        </tr></thead>
+        <tbody data-draw="det"></tbody>
+      </table>
+    </div>
+  </section>
+  </div>
+
+  <div class="rk-page" id="pg-pult" hidden>
+  <section class="rk-card" id="pu-run" aria-label="Расчёт">
+    <div class="rk-card-h">
+      <h2>Расчёт РД по КС-6</h2>
+      <div class="pu-btns">
+        <span data-draw="pu-xls" data-source="pu_runs"></span>
+        <button class="b pri pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">Обновить сейчас</button>
+      </div>
+    </div>
+    <div class="pu-pad">
+      <p class="pu-runline" data-draw="pu-runline" data-source="pu_runs">—</p>
+      <p class="pu-msg pu-s-1" hidden>Отправляю команду на расчёт…</p>
+      <p class="pu-msg ok pu-s-ok" hidden>Расчёт запущен. Он идёт 10–30 минут: Claude заберёт свежий лист «КС6», внесёт принятые решения и выложит новые черновики. Пульт обновится сам (раз в 2 минуты), РД на Диске — в течение 15 минут после расчёта.</p>
+      <p class="pu-msg bad pu-s-ewait" hidden>Расчёт уже запускали меньше 10 минут назад — он ещё идёт, подождите.</p>
+      <p class="pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 5).</p>
+      <p class="pu-msg bad pu-s-erun" hidden>Не удалось запустить расчёт. Проверьте интернет и нажмите ещё раз; если повторяется — напишите Claude в чат.</p>
+      <p class="pu-msg bad" id="pu-m-save" hidden>Не сохранилось. Проверьте интернет и нажмите ещё раз (принимать и отклонять можно только в режиме ПТО).</p>
+      <div class="pu-kpis" data-draw="pu-kpis" data-source="pu_drafts"></div>
+    </div>
+  </section>
+
+  <section class="rk-card" id="pu-main" aria-label="Черновики и заявки">
+    <div class="pu-tabs" role="tablist">
+      <button class="pu-tab on" type="button" role="tab" aria-selected="true" data-pt="drafts">Черновики<i data-draw="pu-n-drafts" data-source="pu_drafts">—</i></button>
+      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="news">Что нового в КС-6<i data-draw="pu-n-news" data-source="pu_runs">—</i></button>
+      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="req">Заявки и планы<i data-draw="pu-n-req" data-source="pu_requests">—</i></button>
+      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="done">Решённые<i data-draw="pu-n-done" data-source="pu_drafts">—</i></button>
+    </div>
+    <div class="pu-panel" data-pt="drafts">
+      <div data-draw="pu-drafts" data-source="pu_drafts"></div>
+    </div>
+    <div class="pu-panel" data-pt="news" hidden>
+      <div class="rk-scroll">
+        <table>
+          <thead><tr><th>Подрядчик</th><th>Корпус</th><th>Работа</th><th>Этажи</th><th>Что сделал расчёт</th></tr></thead>
+          <tbody data-draw="pu-news" data-source="pu_runs"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pu-panel" data-pt="req" hidden>
+      <p class="sv-ro-only pu-meta">Режим просмотра: заявки подаёт и решения принимает ПТО.</p>
+      <form class="pu-form" id="pu-fr">
+        <h3>Заявка на расчёт</h3>
+        <label>Очередь
+          <select id="pu-q">
+            <option value="СБ3">СБ3</option>
+            <option value="СБ5">СБ5</option>
+            <option value="Паркинг СБ3">Паркинг СБ3</option>
+            <option value="Паркинг СБ5">Паркинг СБ5</option>
+          </select>
+        </label>
+        <label>Корпус
+          <select id="pu-e" data-draw="pu-e" data-source="rd"></select>
+        </label>
+        <label>Этажи
+          <input id="pu-f" placeholder="2–8 (пусто = все)" autocomplete="off">
+        </label>
+        <label class="wide">Группа работ
+          <select id="pu-g" data-draw="pu-g" data-source="rd"></select>
+        </label>
+        <label class="wide">Работа из КС-6<span class="pu-hint" data-draw="pu-wn" data-source="rd">—</span>
+          <input id="pu-w" list="pu-dl" autocomplete="off" placeholder="Начните вводить название работы">
+          <datalist id="pu-dl" data-draw="pu-dl" data-source="rd"></datalist>
+        </label>
+        <label class="wide">Комментарий
+          <input id="pu-c" placeholder="Что важно учесть" autocomplete="off">
+        </label>
+        <p class="pu-msg bad" id="pu-err-gw" hidden>Выберите группу работ или работу из списка.</p>
+        <p class="pu-msg bad" id="pu-err-w" hidden>Такой работы нет в КС-6 — выберите из списка подсказок.</p>
+        <p class="pu-msg bad" id="pu-err-save" hidden>Не сохранилось: оставлять заявки может только редактор дашборда.</p>
+        <p class="pu-msg ok" id="pu-ok" hidden>Заявка сохранена. Нажмите «Обновить сейчас», чтобы посчитать.</p>
+        <button class="b pri" type="submit">Посчитать в первую очередь</button>
+      </form>
+      <form class="pu-form" id="pu-fp">
+        <label class="wide">Добавлен план: название альбома или ссылка на папку / файл на Диске
+          <input id="pu-pn" placeholder="ВЛКЛ03-АР-К9-7 Фасады или https://drive.google.com/…" autocomplete="off" required>
+        </label>
+        <button class="b" type="submit">Отметить «Добавлен план»</button>
+      </form>
+      <div class="rk-scroll">
+        <table>
+          <thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Статус</th></tr></thead>
+          <tbody data-draw="pu-reqs" data-source="pu_requests"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pu-panel" data-pt="done" hidden>
+      <div data-draw="pu-done" data-source="pu_drafts"></div>
+    </div>
+  </section>
+  </div>
+</div>
+
+<script>
+// Минимальная запись .xlsx (книга из нескольких листов): XML листов + zip (deflate через CompressionStream, иначе без сжатия)
+(function () {
+  var W = typeof window !== 'undefined' ? window : globalThis;
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''); }
+  function col(i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; }
+  function sheetXml(sh) {
+    var all = [sh.cols.map(function (c) { return c.h; })].concat(sh.rows), p = [];
+    p.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>');
+    sh.cols.forEach(function (c, i) { p.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (c.w || 14) + '" customWidth="1"/>'); });
+    p.push('</cols><sheetData>');
+    all.forEach(function (r, ri) {
+      var x = '<row r="' + (ri + 1) + '">';
+      r.forEach(function (v, ci) {
+        if (v == null || v === '') return;
+        var ref = col(ci) + (ri + 1);
+        if (ri === 0) x += '<c r="' + ref + '" t="inlineStr" s="1"><is><t>' + esc(v) + '</t></is></c>';
+        else if (typeof v === 'number') x += '<c r="' + ref + '"' + (sh.pct && sh.pct.indexOf(ci) >= 0 ? ' s="3"' : ' s="4"') + '><v>' + v + '</v></c>';
+        else if (typeof v === 'object' && v.f) x += '<c r="' + ref + '" t="str" s="2"><f>' + esc(v.f) + '</f><v>' + esc(v.v) + '</v></c>';
+        else x += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+      });
+      p.push(x + '</row>');
+    });
+    p.push('</sheetData><autoFilter ref="A1:' + col(sh.cols.length - 1) + all.length + '"/></worksheet>');
+    return p.join('');
+  }
+  async function deflate(u8) {
+    if (typeof CompressionStream === 'undefined') return null;
+    try { var s = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(s).arrayBuffer()); } catch (e) { return null; }
+  }
+  async function zip(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0;
+    for (var i = 0; i < files.length; i++) {
+      var name = enc.encode(files[i][0]), data = enc.encode(files[i][1]), crc = crc32(data), z = await deflate(data), method = z ? 8 : 0, body = z || data;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
+      h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(h.buffer), name, body);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true);
+      c.setUint32(16, crc, true); c.setUint32(20, body.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + body.length;
+    }
+    var csz = cen.reduce(function (a, b) { return a + b.length; }, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]));
+  }
+  W.rkXlsx = function (sheets) {
+    var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      sheets.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>';
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map(function (s, i) { return '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><definedNames>' +
+      sheets.map(function (s, i) { return '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + esc(s.name) + '\'!$A$1:$' + col(s.cols.length - 1) + '$' + (s.rows.length + 1) + '</definedName>'; }).join('') + '</definedNames></workbook>';
+    var wbr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+    var st = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="# ##0.00"/></numFmts>' +
+      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill></fills>' +
+      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    var files = [['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wbr], ['xl/styles.xml', st]];
+    sheets.forEach(function (s, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)]); });
+    return zip(files);
+  };
+})();
+
+</script>
+<script>
+(function () {
+  // ---------- расчёты ----------
+  dash.calc('svod', {
+    inputs: ['rd'],
+    title: 'Свод по работам',
+    description: 'Строки РД по этажам, сложенные по работе КС-6 (в корпусе или сводно по очереди) с учётом фильтров: РД, СП и закрыто, процент закрытия и статус.',
+    fn: (rd) => {
+      const p = dash.params();
+      const n = (v) => (v === '' || v == null ? null : +v);
+      const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+      const byE = p.grp !== 'w';
+      const m = new Map();
+      for (const r of rd) {
+        if ((!p.rdx || p.rdx === 'ks') && r.ks !== '1') continue;
+        if (p.rdx === '1' && r.ks === '1') continue;
+        if (p.q && r.q !== p.q) continue;
+        if (p.e && String(p.e).split(',').indexOf(r.e) < 0) continue;
+        if (p.f && String(p.f).split(',').indexOf(r.f) < 0) continue;
+        if (p.g && r.g !== p.g) continue;
+        if (p.w && r.w !== p.w) continue;
+        if (p.mol && !String(r.mol || '').split(', ').some((m) => String(p.mol).split(',').indexOf(m) >= 0)) continue;
+        if (p.pl && String(p.pl).split(',').indexOf(r.pl) < 0) continue;
+        if (p.sf && String(p.sf).split(',').indexOf(r.sf) < 0) continue;
+        const e = byE ? r.e : 'все';
+        const key = [r.q, e, r.w, r.u].join('|');
+        let o = m.get(key);
+        if (!o) m.set(key, (o = { key, q: r.q, e, w: r.w, g: r.g, u: r.u, ks: r.ks, fl: new Set(), fm: new Map(), ov: 0, calc: false, gp: { ended: 0, started: 0, none: 0, nogpr: 0 }, ml: new Set(), lk: new Map(), rd: null, sp: null, cl: null }));
+        if (r.pdf && r.rd !== '' && r.rd != null) {
+          if (!o.lk.has(r.pdf)) o.lk.set(r.pdf, { name: (r.doc || 'лист РД') + (r.pg ? ', стр. ' + r.pg : ''), fl: [] });
+          o.lk.get(r.pdf).fl.push(r.e + ' ' + r.f);
+        }
+        o.fl.add(r.e + '|' + r.f);
+        { const fk = r.e + ' ' + r.f; const x = o.fm.get(fk) || { e: r.e, f: r.f, fn: +r.fn || 999, rd: 0, cl: 0, hr: false }; const ra_ = n(r.rd), ca = n(r.cl); if (ra_ != null) { x.rd += ra_; x.hr = true; } if (ca != null) x.cl += ca; o.fm.set(fk, x); }
+        if (r.rd !== '' && r.rd != null && /расчёт/.test(r.how || '')) o.calc = true;
+        if (r.ovl) o.ov++;
+        o.gp[r.gpr === 'СМР окончены' ? 'ended' : r.gpr === 'СМР начаты' ? 'started' : r.gpr === 'Не начаты' ? 'none' : 'nogpr']++;
+        String(r.mol || '').split(', ').forEach((x) => { if (x) o.ml.add(x); });
+        const a = n(r.rd), s = n(r.sp), c = n(r.cl);
+        if (a != null) o.rd = (o.rd || 0) + a;
+        if (s != null) o.sp = (o.sp || 0) + s;
+        if (c != null) o.cl = (o.cl || 0) + c;
+        // для сравнения с РД — только этажи, где РД есть
+        if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
+      }
+      const LBL = { over: 'Больше РД', done: 'По РД', work: 'Меньше РД', zero: 'Не закрыто', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
+      const RANK = { over: 0, nord: 1, work: 2, zero: 3, done: 4, rdx: 5 };
+      const out = [];
+      for (const o of m.values()) {
+        // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
+        if (!p.rdx && o.ks === '1' && !(o.sp > 0) && !(o.cl > 0)) continue;
+        const rdv = r2(o.rd), cl = r2(o.cl), sp = r2(o.sp), clr = r2(o.clr), spr = r2(o.spr);
+        const nf = o.fl.size, nr = o.nr || 0;
+        const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
+        const st = o.ks !== '1' ? 'rdx' : !rdv ? 'nord' : !clr ? 'zero' : clr > rdv * 1.005 ? 'over' : clr >= rdv * 0.995 ? 'done' : 'work';
+        const g = o.gp, inG = g.ended + g.started + g.none;
+        const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
+        const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
+        out.push({ nf, nr, clr, spr, fls, ov: o.ov, calc: o.calc, gp, gps: GL[gp], gpr: { ended: 0, started: 1, none: 2, nogpr: 3 }[gp], key: o.key, q: o.q, e: o.e, w: o.w, g: o.g, u: o.u, n: o.fl.size, rd: rdv, sp, cl, pct, st, stt: LBL[st], rank: RANK[st], mol: [...o.ml].sort().join(', '), docs: [...o.lk].map(([pdf, v]) => ({ pdf, name: v.name, fl: v.fl.length > 1 ? v.fl[0] + ' … ' + v.fl[v.fl.length - 1] : v.fl[0] })) });
+      }
+      return out;
+    },
+  });
+
+
+  // ---------- помощники ----------
+  const P = () => dash.params();
+  const num = (v) => (v === '' || v == null ? null : +v);
+  const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
+  const coll = new Intl.Collator('ru', { numeric: true });
+  const STCLS = { over: 's-over', done: 's-done', work: 's-work', zero: 's-zero', nord: 's-nord', rdx: 's-rdx' };
+  let sortKey = 'rank', sortDir = 1;
+
+  // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
+  const L = (v) => (v ? String(v).split(',').filter(Boolean) : []);
+  const molHit = (r, p) => { const s = L(p.mol); return !s.length || String(r.mol || '').split(', ').some((m) => s.indexOf(m) >= 0); };
+  function base(r, p, skip) {
+    if ((!p.rdx || p.rdx === 'ks') && r.ks !== '1') return false;
+    if (p.rdx === '1' && r.ks === '1') return false;
+    if (p.q && r.q !== p.q) return false;
+    if (skip !== 'mol' && !molHit(r, p)) return false;
+    if (skip !== 'e' && p.e && L(p.e).indexOf(r.e) < 0) return false;
+    if (skip !== 'f' && p.f && L(p.f).indexOf(r.f) < 0) return false;
+    if (skip !== 'pl' && p.pl && L(p.pl).indexOf(r.pl) < 0) return false;
+    if (skip !== 'sf' && p.sf && L(p.sf).indexOf(r.sf) < 0) return false;
+    if (skip !== 'g' && p.g && r.g !== p.g) return false;
+    if (skip !== 'w' && p.w && r.w !== p.w) return false;
+    return true;
+  }
+  function distinct(rows, f) { return [...new Set(rows.map(f).filter(Boolean))].sort(coll.compare); }
+  function fillSelect(sel, all, values, cur, onPick) {
+    sel.replaceChildren(new Option(all, ''), ...values.map((v) => new Option(v, v)));
+    sel.value = values.indexOf(cur) >= 0 ? cur : '';
+    sel.onchange = () => onPick(sel.value || '');
+  }
+
+  // ---------- фильтры-списки ----------
+  // ---------- свои выпадающие списки (группа работ, вид работ): скругления, поиск ----------
+  let openDD = null;
+  const DD = { g: 'Все группы', w: 'Все работы' };
+  Object.keys(DD).forEach((k) => dash.draw('dd-' + k, (box) => {
+    const d = dash.data('rd'), p = P(), all = DD[k];
+    const rows = d.status === 'ok' ? d.data.filter((r) => base(r, p, k)) : [];
+    const vals = [...new Set(rows.map((r) => r[k]).filter(Boolean))].sort(coll.compare);
+    const cur = p[k] || '';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'dd-btn' + (cur ? ' set' : '');
+    btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', openDD === k ? 'true' : 'false');
+    const lab = document.createElement('span'); lab.textContent = cur || all;
+    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chev.setAttribute('viewBox', '0 0 16 16'); chev.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M4 6l4 4 4-4'); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '1.6');
+    chev.append(path); btn.append(lab, chev);
+    const pop = document.createElement('div'); pop.className = 'dd-pop'; pop.hidden = openDD !== k; pop.setAttribute('role', 'listbox');
+    if (vals.length > 8) {
+      const inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = k === 'w' ? 'Найти работу…' : 'Найти группу…'; inp.setAttribute('aria-label', inp.placeholder);
+      inp.oninput = () => { const q = inp.value.trim().toLowerCase(); pop.querySelectorAll('.dd-opt').forEach((o) => { o.hidden = !!q && o.textContent.toLowerCase().indexOf(q) < 0; }); };
+      inp.onclick = (e) => e.stopPropagation();
+      pop.append(inp);
+    }
+    const list = document.createElement('div'); list.className = 'dd-list';
+    [''].concat(vals).forEach((v) => {
+      const o = document.createElement('button'); o.type = 'button'; o.className = 'dd-opt' + (v === cur ? ' on' : ''); o.textContent = v || all;
+      o.setAttribute('role', 'option'); o.setAttribute('aria-selected', v === cur ? 'true' : 'false');
+      o.onclick = () => { openDD = null; const patch = { [k]: v, sel: '' }; if (k === 'g') patch.w = ''; dash.setParams(patch); };
+      list.append(o);
+    });
+    pop.append(list);
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      openDD = openDD === k ? null : k;
+      document.querySelectorAll('.rk .dd-pop').forEach((pp) => { pp.hidden = true; });
+      document.querySelectorAll('.rk .dd-btn').forEach((bb) => bb.setAttribute('aria-expanded', 'false'));
+      pop.hidden = openDD !== k; btn.setAttribute('aria-expanded', openDD === k ? 'true' : 'false');
+      if (!pop.hidden) { const inp = pop.querySelector('input'); if (inp) inp.focus(); }
+    };
+    box.replaceChildren(btn, pop);
+  }));
+  function closeDD() { document.querySelectorAll('.rk .doc-pop').forEach((pp) => { pp.hidden = true; }); openDD = null; document.querySelectorAll('.rk .dd-pop').forEach((pp) => { pp.hidden = true; }); document.querySelectorAll('.rk .dd-btn').forEach((bb) => bb.setAttribute('aria-expanded', 'false')); }
+  document.addEventListener('click', (e) => { if (!(e.target && e.target.closest && e.target.closest('.rk-dd'))) closeDD(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDD(); });
+
+  // ---------- корпуса и этажи квадратиками; при выбранном МОЛе — подсветка его цветом ----------
+  const floorKey = (f) => { const n = parseFloat(f); return isNaN(n) ? 1000 + ({ 'Кровля': 1, 'Тех.этаж': 2 }[f] || 9) : n; };
+  function molColor(p) {
+    let mc = '';
+    const s = L(p.mol);
+    if (s.length > 1) return '#8a929c';
+    document.querySelectorAll('#seg-mol [data-v]').forEach((b) => { if (s.length && b.dataset.v === s[0]) mc = getComputedStyle(b).getPropertyValue('--mc').trim(); });
+    return mc;
+  }
+  function squares(k, all, sortFn) {
+    return (box) => {
+      const d = dash.data('rd'), p = P();
+      if (d.status !== 'ok') { box.replaceChildren(); return; }
+      const pq = { q: p.q, rdx: p.rdx };   // все варианты очереди
+      const narrowed = ['mol', 'e', 'f', 'g', 'w', 'pl', 'sf'].some((x) => x !== k && p[x]);
+      const vals = new Set(), has = new Set();
+      d.data.forEach((r) => {
+        if (!r[k] || r[k] === '—') return;
+        if (!base(r, pq, k)) return;
+        vals.add(r[k]);
+        if (narrowed && base(r, p, k)) has.add(r[k]);
+      });
+      box.style.setProperty('--qm', molColor(p) || '#1f3f73');
+      const mk = (v, label) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'sq'; b.textContent = label;
+        const cur = L(p[k]); const on = v ? cur.indexOf(v) >= 0 : !cur.length;
+        if (on) b.classList.add('on');
+        if (v && narrowed) b.classList.add(has.has(v) ? 'qhas' : 'qdim');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.onclick = (ev) => { const c = L(P()[k]); const multi = ev.shiftKey || ev.ctrlKey || ev.metaKey; const nx = !v ? [] : multi ? (c.indexOf(v) >= 0 ? c.filter((x) => x !== v) : c.concat(v)) : (c.length === 1 && c[0] === v ? [] : [v]); dash.setParams({ [k]: nx.join(','), sel: '' }); };
+        return b;
+      };
+      box.replaceChildren(mk('', all), ...[...vals].sort(sortFn).map((v) => mk(v, v)));
+    };
+  }
+  dash.draw('sq-e', squares('e', 'Все', (x, y) => coll.compare(x, y)));
+  dash.draw('sq-pl', squares('pl', 'Все', (x, y) => coll.compare(x, y)));
+  // «Место» свёрнуто по умолчанию: в заголовке — что выбрано, список раскрывается по нажатию
+  // «Место», «Этаж» и «Поверхность» свёрнуты по умолчанию: в заголовке — что выбрано; при выборе извне (дом, окно) раскрываются сами
+  const foldSum = (k) => (el) => { const v = L(P()[k]); el.textContent = v.length ? v.join(', ') : 'все'; };
+  dash.draw('pl-sum', foldSum('pl'));
+  dash.draw('f-sum', foldSum('f'));
+  dash.draw('sf-sum', foldSum('sf'));
+  const foldSeen = { pl: '', f: '', sf: '' };
+  dash.onData(() => { [['pl', '#fold-pl'], ['f', '#fold-f'], ['sf', '#fold-sf']].forEach(([k, sel]) => { const v = L(P()[k]).join(','); if (v && v !== foldSeen[k]) document.querySelectorAll(sel).forEach((d) => { d.open = true; }); foldSeen[k] = v; }); });
+  dash.draw('sq-sf', squares('sf', 'Все', (x, y) => coll.compare(x, y)));
+  dash.draw('sq-f', squares('f', 'Все', (x, y) => floorKey(x) - floorKey(y) || coll.compare(x, y)));
+
+  // ---------- мини-графики «закрыто от РД»: 5 вариантов ----------
+  const spV = '2';   // выбран вариант «кирпичики-сетка»
+  const SVG = 'http://www.w3.org/2000/svg';
+  const sv = (tag, at) => { const e = document.createElementNS(SVG, tag); Object.keys(at).forEach((k) => e.setAttribute(k, at[k])); return e; };
+  // спокойная палитра: красный — только перезакрытие; остальное оттенки серо-синего
+  // градиент закрытия: 0 % — жёлтый, 100 % — зелёный; больше РД — красный; не закрыто / нет РД — серый
+  const grad = (p) => { const t = Math.max(0, Math.min(1, p)); const A = [232, 184, 23], B = [46, 154, 90]; return 'rgb(' + A.map((x, i) => Math.round(x + (B[i] - x) * t)).join(',') + ')'; };
+  const fcol = (rd, cl) => (!cl ? '#e6e9ed' : rd == null ? '#9aa6b4' : cl > rd * 1.005 ? '#d93a2b' : grad(cl / rd));   // серо-синий — закрыто, но РД нет
+  function spark(r, v) {
+    const box = document.createElement('div'); box.className = 'spk-box';
+    const t = document.createElement('span'); t.className = 'spk-t'; t.textContent = r.pct == null ? '—' : fmt(r.pct) + ' %';
+    if (r.pct != null && r.pct > 100.5) t.classList.add('over');
+    const fl = r.fls || [];
+    let g = null;
+    const ring = (size, segs, inner) => {   // кольцо: segs = [[доля, цвет], ...]; inner — текст в центре
+      const R = size / 2 - 2, C = 2 * Math.PI * R, c = size / 2;
+      const s = sv('svg', { width: size, height: size, viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': 'Закрыто ' + (r.pct == null ? '—' : fmt(r.pct) + ' %') + ' от РД' });
+      s.append(sv('circle', { cx: c, cy: c, r: R, fill: 'none', stroke: '#e6e9ed', 'stroke-width': 2.5 }));
+      let off = 0;
+      segs.forEach(([p, col, tip]) => { if (p <= 0) return; const ci = sv('circle', { cx: c, cy: c, r: R, fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-linecap': 'butt', 'stroke-dasharray': (C * p) + ' ' + C, 'stroke-dashoffset': -C * off, transform: 'rotate(-90 ' + c + ' ' + c + ')' }); if (tip) { const ti = sv('title', {}); ti.textContent = tip; ci.append(ti); } s.append(ci); off += p; });
+      if (inner) { const tx = sv('text', { x: c, y: c + 3, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 500, fill: r.pct > 100.5 ? '#b3261e' : '#1f2328' }); tx.textContent = inner; s.append(tx); }
+      return s;
+    };
+    const pcol = r.pct == null ? '#dfe3e8' : r.pct > 100.5 ? '#d93a2b' : grad(r.pct / 100);
+    if (v === '1') {           // кирпичики-кладка: ряды со смещением, как кирпичная стена
+      g = document.createElement('span'); g.className = 'spk-masonry';
+      const per = 10; let row = null;
+      fl.slice(0, 60).forEach((x, k) => { if (k % per === 0) { row = document.createElement('span'); row.className = 'mr' + ((k / per) % 2 ? ' odd' : ''); g.append(row); } const b = document.createElement('i'); b.style.background = fcol(x[1], x[2]); b.title = x[0] + ': закрыто ' + fmt(x[2]) + (x[1] != null ? ' из ' + fmt(x[1]) : ', РД нет'); row.append(b); });
+    } else if (v === '2') {    // кирпичики-квадраты рядами по 10, этажи снизу вверх
+      g = document.createElement('span'); g.className = 'spk-grid';
+      fl.slice(0, 60).forEach((x) => { const b = document.createElement('i'); b.style.background = fcol(x[1], x[2]); b.title = x[0] + ': закрыто ' + fmt(x[2]) + (x[1] != null ? ' из ' + fmt(x[1]) : ', РД нет'); g.append(b); });
+    } else if (v === '3') {    // кольцо с процентом внутри; сверх РД — красная дуга
+      if (r.pct != null) { const over = r.pct > 100.5; g = ring(32, [[over ? 1 : Math.min(100, r.pct) / 100, over ? '#d93a2b' : pcol]], Math.round(r.pct) + '%'); t.hidden = true; }
+    } else if (v === '4') {    // кольцо из этажей: сегмент на этаж, цвет — статус этажа
+      if (fl.length) { const n = Math.min(fl.length, 60); g = ring(32, fl.slice(0, 60).map((x) => [1 / n * 0.86, fcol(x[1], x[2]), x[0] + ': закрыто ' + fmt(x[2]) + (x[1] != null ? ' из ' + fmt(x[1]) : ', РД нет')]).flatMap((sg) => [sg, [1 / n * 0.14, 'transparent']]), r.pct == null ? '' : Math.round(r.pct) + '%'); t.hidden = true; }
+    } else if (v === '5') {    // маленькое кольцо + кирпичики этажей
+      g = document.createElement('span'); g.className = 'spk-combo';
+      if (r.pct != null) { const over = r.pct > 100.5; g.append(ring(20, [[over ? 1 : Math.min(100, r.pct) / 100, over ? '#d93a2b' : pcol]], '')); }
+      const bw = document.createElement('span'); bw.className = 'spk-grid sm';
+      fl.slice(0, 40).forEach((x) => { const b = document.createElement('i'); b.style.background = fcol(x[1], x[2]); b.title = x[0] + ': закрыто ' + fmt(x[2]) + (x[1] != null ? ' из ' + fmt(x[1]) : ', РД нет'); bw.append(b); });
+      g.append(bw);
+    }
+    box.append(t); if (g) box.append(g);
+    return box;
+  }
+  dash.draw('spv', (el) => {
+    const n = el.closest('[data-n]'); const v = n ? n.dataset.n : '1';
+    const demo = { pct: 112.4, fls: [['К4 эт. 2', 20, 20], ['К4 эт. 3', 20, 24], ['К4 эт. 4', 20, 18], ['К4 эт. 5', 20, 20], ['К4 эт. 6', 20, 26], ['К4 эт. 7', 20, 0], ['К4 эт. 8', 20, 22], ['К4 эт. 9', 20, 20], ['К4 эт. 10', null, 5], ['К4 эт. 11', 20, 21]] };
+    el.replaceChildren(spark(demo, v));
+  });
+
+  // СП против РД: больше — красным, меньше — жёлтым, с подсказкой о разнице
+  function spCell(td, sp, rd, part) {
+    if (sp == null || rd == null || !rd) return;
+    const d = sp - rd, p = d / rd * 100;
+    if (Math.abs(p) <= 0.5) { td.classList.add('sp-eq', 'tip'); td.dataset.tip = (part ? 'На этажах, где есть РД, с' : 'С') + 'П совпадает с РД'; return; }
+    td.classList.add(d > 0 ? 'sp-over' : 'sp-under', 'tip');
+    const mark = document.createElement('span'); mark.className = 'sp-mark'; mark.textContent = d > 0 ? '▲' : '▼'; td.prepend(mark);
+    td.dataset.tip = (part ? 'На этажах, где есть РД, с' : 'С') + 'П ' + (d > 0 ? 'больше' : 'меньше') + ' РД на ' + fmt(Math.round(Math.abs(d) * 100) / 100) + ' (' + fmt(Math.round(Math.abs(p) * 10) / 10) + ' %)';
+    td.tabIndex = 0;
+  }
+
+  const MOLC = { 'Овчинников': '#2f6fb5', 'Джамал': '#1f9aa3', 'Смирнов': '#2e8a5a', 'Элшод': '#7a4fc0' };
+  const MOLT = { 'Овчинников': '#cfe0f3', 'Джамал': '#c9ecee', 'Смирнов': '#cfe9db', 'Элшод': '#e2d7f3' };
+  // ---------- «небоскрёбы»: корпус = дом, этаж = окно, цвет — сверка с РД по выбранным работам ----------
+  const SPEC = { 'Кровля': 'Кровля', 'Кровля паркинга': 'Кровля паркинга', 'Тех.этаж': 'Тех.этаж' };
+  dash.draw('skyline', (box) => {
+    const d = dash.data('rd'), p = P();
+    if (d.status !== 'ok') { box.replaceChildren(); return; }
+    const p0 = Object.assign({}, p, { e: '', f: '' });
+    const B = new Map();   // q|e -> Map(floor -> {rd, cl, hr})
+    d.data.forEach((r) => {
+      if (!base(r, p0)) return;
+      let fnum = num(r.fn);
+      if (fnum == null || fnum > 60 || fnum === 0) { fnum = SPEC[r.f]; if (fnum == null) return; }
+      else if (fnum < 0) fnum = String(Math.round(fnum));
+      const k = r.q + '|' + r.e; if (!B.has(k)) B.set(k, new Map());
+      const m = B.get(k); const x = m.get(fnum) || { rd: 0, cl: 0, hr: false, by: {}, ks: {} };
+      const a = num(r.rd), c = num(r.cl); if (a != null) { x.rd += a; x.hr = true; } if (c != null) x.cl += c;
+      const mols = String(r.mol || '').split(', ').filter(Boolean);
+      mols.forEach((mm) => { x.ks[mm] = 1; });
+      if (c > 0) {   // кто закрыл: точная разбивка, если есть, иначе поровну между МОЛами строки
+        if (r.ovl) String(r.ovl).split('; ').forEach((s2) => { const mm = /^(.*) ([\d,.]+)$/.exec(s2); if (mm) x.by[mm[1]] = (x.by[mm[1]] || 0) + parseFloat(mm[2].replace(',', '.')); });
+        else if (mols.length) mols.forEach((mm) => { x.by[mm] = (x.by[mm] || 0) + c / mols.length; });
+      }
+      m.set(fnum, x);
+    });
+    const selE = L(p.e), selF = L(p.f);
+    const byQ = new Map();
+    [...B.keys()].sort(coll.compare).forEach((k) => { const q = k.split('|')[0]; if (!byQ.has(q)) byQ.set(q, []); byQ.get(q).push(k); });
+    const frag = document.createDocumentFragment();
+    byQ.forEach((keys, q) => {
+      const g = document.createElement('div'); g.className = 'sky-q';
+      const qn = document.createElement('span'); qn.className = 'sky-qn'; qn.textContent = q;
+      const row = document.createElement('div'); row.className = 'sky-row';
+      keys.forEach((k) => {
+        const e = k.split('|')[1], m = B.get(k), nums = [...m.keys()].filter((y) => typeof y === 'number'), top = nums.length ? Math.max(...nums) : 0;
+        const ug = [...m.keys()].filter((y) => typeof y === 'string' && /^-\d/.test(y)).sort((u, v) => +u - +v);
+        const bl = document.createElement('div'); bl.setAttribute('role', 'button'); bl.tabIndex = 0; bl.className = 'bld' + (selE.indexOf(e) >= 0 && (!p.q || p.q === q) ? ' on' : '') + (selE.length && selE.indexOf(e) < 0 ? ' dim' : '');
+        bl.title = q + ' · ' + e + (top ? ' — ' + top + ' эт.' : '');
+        const tw = document.createElement('span'); tw.className = 'tower' + (top ? '' : ' tower-pk');
+        const ugw = document.createElement('span'); ugw.className = 'tower-ug';
+        const slots = [];
+        for (let f = 1; f <= top; f++) slots.push([f, String(f), e + ', этаж ' + f, tw, '']);
+        ['Тех.этаж', 'Кровля', 'Кровля паркинга'].forEach((s) => { if (m.has(s)) slots.push([s, s, e + ', ' + s.toLowerCase(), tw, s === 'Тех.этаж' ? 'wtech' : 'wroof']); });
+        ug.slice().reverse().forEach((s) => slots.push([s, s, e + ', этаж ' + s, ugw, 'wug']));
+        slots.forEach(([key, v, lbl, host, cls]) => {
+          const f = key;
+          const x = m.get(key), w = document.createElement('i'); if (cls) w.classList.add(cls);
+          const top1 = x ? Object.entries(x.by).sort((u, v) => v[1] - u[1])[0] : null;
+          const anyKs = x ? Object.keys(x.ks)[0] : null;
+          w.style.background = top1 ? (MOLC[top1[0]] || '#8a929c') : anyKs ? (MOLT[anyKs] || '#e6e9ed') : '#eef0f2';
+          if (top1 && x.hr && x.cl > x.rd * 1.005) w.classList.add('wover');
+          if (selF.indexOf(v) >= 0 && (selE.indexOf(e) >= 0 || !selE.length)) w.classList.add('fon');
+          const who = x ? Object.entries(x.by).sort((u, v) => v[1] - u[1]).map((u) => u[0] + ' ' + fmt(Math.round(u[1] * 100) / 100)).join(', ') : '';
+          w.title = lbl + (x ? (who ? ' — закрыли: ' + who : Object.keys(x.ks).length ? ' — в КС-6 у ' + Object.keys(x.ks).join(', ') + ', пока не закрыто' : '') + (x.hr ? '; РД ' + fmt(Math.round(x.rd * 100) / 100) + ', закрыто ' + fmt(Math.round(x.cl * 100) / 100) + (x.cl > x.rd * 1.005 ? ' — БОЛЬШЕ РД' : '') : '') : ' — работ наших МОЛов нет (внешние подрядчики)');
+          w.onclick = (ev) => { ev.stopPropagation(); const c = L(P().f); const multi = ev.shiftKey || ev.ctrlKey || ev.metaKey; const nx = multi ? (c.indexOf(v) >= 0 ? c.filter((y) => y !== v) : c.concat(v)) : (c.length === 1 && c[0] === v ? [] : [v]); const ce = L(P().e); const ne = multi ? (ce.indexOf(e) >= 0 ? ce : ce.concat(e)) : [e]; dash.setParams({ q: q, e: nx.length ? ne.join(',') : P().e, f: nx.join(','), sel: '' }); };
+          host.append(w);
+        });
+        const nm = document.createElement('span'); nm.className = 'bld-n'; nm.textContent = /^Паркинг/.test(e) ? 'Паркинг' : e;
+        const ht = document.createElement('span'); ht.className = 'bld-h'; ht.textContent = top ? top + ' эт.' : (ug.length ? ug.length + ' подз.' : '');
+        bl.append(tw); if (ug.length) bl.append(ugw); bl.append(nm, ht);
+        bl.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); bl.onclick(ev); } };
+        bl.onclick = (ev) => { const c = L(P().e); const multi = ev.shiftKey || ev.ctrlKey || ev.metaKey; const nx = multi ? (c.indexOf(e) >= 0 ? c.filter((y) => y !== e) : c.concat(e)) : (c.length === 1 && c[0] === e ? [] : [e]); dash.setParams({ q: q, e: nx.join(','), sel: '' }); };
+        row.append(bl);
+      });
+      g.append(qn, row); frag.append(g);
+    });
+    box.replaceChildren(frag);
+  });
+
+  // что выбрано сейчас — коротко над сводом
+  dash.draw('selsum', (el) => {
+    const p = P(), parts = [];
+    if (p.q) parts.push(p.q);
+    if (p.e) parts.push(L(p.e).join(', '));
+    if (p.f) parts.push('эт. ' + L(p.f).join(', '));
+    if (p.mol) parts.push(L(p.mol).join(', '));
+    if (p.g) parts.push(p.g);
+    if (p.w) parts.push(p.w);
+    el.textContent = parts.length ? 'Выбрано: ' + parts.join(' · ') : '';
+  });
+
+  // ---------- свод ----------
+  function svodRows() {
+    const s = dash.data('svod'), p = P();
+    if (s.status !== 'ok' || !s.data) return null;
+    const rows = s.data.filter((r) => (!p.st || r.st === p.st) && (!p.gp || r.gp === p.gp) && (!p.ov || r.ov > 0));
+    const k = sortKey, dir = sortDir;
+    rows.sort((a, b) => {
+      const x = a[k], y = b[k];
+      let c = typeof x === 'number' || typeof y === 'number' ? (x == null ? -Infinity : x) - (y == null ? -Infinity : y) : coll.compare(String(x || ''), String(y || ''));
+      if (k === 'rank' && c === 0) c = (b.pct || 0) - (a.pct || 0);
+      return c * dir || coll.compare(a.w, b.w);
+    });
+    return rows;
+  }
+  dash.draw('svod', (tb) => {
+    const rows = svodRows(), p = P();
+    if (!rows) { tb.replaceChildren(); return; }
+    if (!rows.length) {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 12; td.className = 'rk-empty'; td.textContent = 'По выбранным фильтрам работ нет.';
+      tr.append(td); tb.replaceChildren(tr); return;
+    }
+    const frag = document.createDocumentFragment();
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.className = 'pick' + (p.sel === r.key ? ' on' : '');
+      tr.dataset.key = encodeURIComponent(r.key);
+      tr.tabIndex = 0;
+      const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); return c; };
+      td(r.q); td(r.e === 'все' ? 'все' : r.e); const wc = td(r.w, 'w'); td(r.u, 'unit'); td(r.g); const mc = td(r.mol || '—', 'mol');
+      if (r.ov) { const ch = document.createElement('span'); ch.className = 'chip ov'; ch.textContent = 'пересечение: ' + r.ov + ' эт.'; ch.title = 'На этих этажах эту работу закрывали несколько МОЛов — разбивка в таблице этажей'; mc.append(document.createElement('br'), ch); } 
+            const rc = td(fmt(r.rd), 'num');
+      if (r.rd != null && r.nr < r.nf) { const pn = document.createElement('span'); pn.className = 'rd-part'; pn.textContent = r.nr + ' из ' + r.nf + ' эт.'; rc.append(document.createElement('br'), pn); rc.classList.add('tip'); rc.dataset.tip = 'РД есть только на ' + r.nr + ' этажах из ' + r.nf + '. «Закрыто от РД» и подсветка СП считаются только по этим этажам: закрыто там ' + fmt(r.clr || 0) + ', СП ' + fmt(r.spr || 0) + '.'; rc.tabIndex = 0; }
+      if (r.rd != null && r.calc) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; sp.title = 'Расчётный объём: прямой цифры в РД нет. Как посчитан — в таблице этажей.'; rc.prepend(sp); }
+      spCell(td(fmt(r.sp), 'num'), r.nr < r.nf ? r.spr : r.sp, r.rd, r.nr < r.nf); td(fmt(r.cl), 'num');
+      const pc = document.createElement('td'); pc.className = 'num spk';
+      pc.append(spark(r, spV));
+      tr.append(pc);
+      const gc = document.createElement('td'), gch = document.createElement('span');
+      gch.className = 'chip g-' + r.gp; gch.textContent = r.gps; gc.append(gch); tr.append(gc);
+      const sc = document.createElement('td'), chip = document.createElement('span');
+      chip.className = 'chip ' + STCLS[r.st]; chip.textContent = r.stt; sc.append(chip); tr.append(sc);
+      // один файл РД — значок PDF сразу после названия работы; несколько — смотреть по этажам
+      const d1 = (r.docs || []).filter((dd) => /^[\w-]{10,}$/.test(dd.pdf));
+      if (r.rd != null && d1.length === 1) {
+        const a1 = document.createElement('a'); a1.className = 'b sm pdf pdf-ico'; a1.href = 'https://drive.google.com/file/d/' + d1[0].pdf + '/view'; a1.target = '_blank'; a1.rel = 'noopener';
+        a1.title = 'Открыть PDF: ' + d1[0].name; a1.setAttribute('aria-label', a1.title);
+        a1.onclick = (ev) => ev.stopPropagation(); wc.append(' ', a1);
+      }
+      const pick = () => dash.setParams({ sel: p.sel === r.key ? '' : r.key });
+      tr.onclick = pick;
+      tr.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
+      frag.append(tr);
+    });
+    tb.replaceChildren(frag);
+  });
+
+  // ---------- этажи выбранной работы ----------
+  function detRows(sel) {
+    const d = dash.data('rd'), p = P();
+    if (d.status !== 'ok' || !sel) return [];
+    const [q, e, w, u] = sel.split('|');
+    return d.data.filter((r) => r.q === q && r.w === w && r.u === u && (e === 'все' || r.e === e) && base(r, p))
+      .sort((a, b) => coll.compare(a.e, b.e) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999) || coll.compare(a.f, b.f));
+  }
+  dash.draw('sel-title', (el) => {
+    const s = P().sel;
+    if (!s) { el.textContent = '—'; return; }
+    const [q, e, w, u] = s.split('|');
+    el.textContent = w + ' · ' + q + (e === 'все' ? '' : ' · ' + e) + ' · ' + u;
+  });
+  dash.draw('det', (tb) => {
+    const rows = detRows(P().sel);
+    const frag = document.createDocumentFragment();
+    rows.slice(0, 3000).forEach((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); return c; };
+      td(r.e); td(r.f); td(r.u || '—', 'unit');
+      const drc = td(fmt(num(r.rd)), 'num');
+      if (num(r.rd) != null && /расчёт/.test(r.how || '')) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; drc.prepend(sp); }
+      if (num(r.rd) != null && r.how) { drc.classList.add('tip'); drc.dataset.tip = 'Как получен РД: ' + r.how; drc.tabIndex = 0; } td(fmt(num(r.uc)), 'num'); spCell(td(fmt(num(r.sp)), 'num'), num(r.sp), num(r.rd)); const clc = td(fmt(num(r.cl)), 'num');
+      if (/ЗАКРЫТО БОЛЬШЕ/.test(r.chk || '')) { clc.classList.add('tip', 'clover'); clc.dataset.tip = r.chk.split('; ').filter((x) => !/^РД расчётный/.test(x)).join('\n'); clc.tabIndex = 0; }
+      const dm = td(r.ovl || r.mol || '—', 'mol'); if (r.ovl) dm.classList.add('ovl');
+      td(r.gpr || '—');
+      td((r.doc || '—') + (r.pg ? ', стр. ' + r.pg : ''), 'docc');
+      const lc = document.createElement('td');
+      if (/^[\w-]{10,}$/.test(r.pdf || '')) {
+        const a = document.createElement('a');
+        a.className = 'b sm pdf'; a.href = 'https://drive.google.com/file/d/' + r.pdf + '/view'; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Открыть' + (r.pg ? ' (стр. ' + r.pg + ')' : '');
+        lc.append(a);
+      } else lc.textContent = '—';
+      tr.append(lc);
+      frag.append(tr);
+    });
+    tb.replaceChildren(frag);
+  });
+
+  // ---------- состояние кнопок и разделов (вне рисунков — только классы, hidden, value) ----------
+  function syncUi() {
+    const p = P();
+    document.querySelectorAll('.rk [data-p]').forEach((b) => {
+      const v = p[b.dataset.p] == null ? '' : String(p[b.dataset.p]);
+      const on = b.dataset.p === 'grp' ? (v || 'ew') === b.dataset.v : b.dataset.p === 'mol' ? (b.dataset.v ? L(v).indexOf(b.dataset.v) >= 0 : !v) : v === b.dataset.v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#f-rdx').forEach((c) => { c.checked = !!p.rdx; });
+    const d = dash.data('rd');
+    if (d.status === 'ok') {
+      const have = new Set();
+      // МОЛы, которые работают при выбранных корпусе, этаже, работах и т. д. — подсвечены; остальные бледные
+      d.data.forEach((r) => { if (base(r, p, 'mol')) String(r.mol || '').split(', ').forEach((m) => have.add(m)); });
+      const narrowed = !!(p.e || p.f || p.g || p.w || p.pl || p.sf);
+      document.querySelectorAll('#seg-mol [data-v]').forEach((b) => {
+        const v = b.dataset.v, ok = !v || have.has(v);
+        b.disabled = !ok && !b.classList.contains('on');
+        b.classList.toggle('qdim', !ok);
+        b.classList.toggle('mhas', !!v && ok && narrowed);
+      });
+    }
+    // статусы: сколько работ свода попадает в каждый вариант при остальных фильтрах; пустые — бледные и неактивные
+    const sv = dash.data('svod');
+    if (sv.status === 'ok' && sv.data) {
+      const cnt = (seg, test) => document.querySelectorAll('#seg-' + seg + ' [data-v]').forEach((b) => {
+        if (!b.dataset.v) { b.disabled = false; b.classList.remove('qdim'); b.removeAttribute('aria-valuenow'); return; }
+        const n = sv.data.filter((r) => test(r, b.dataset.v)).length;
+        b.setAttribute('aria-valuenow', String(n));
+        b.classList.toggle('qdim', n === 0);
+        b.disabled = n === 0 && !b.classList.contains('on');
+      });
+      cnt('gp', (r, v) => r.gp === v && (!p.st || r.st === p.st) && (!p.ov || r.ov > 0));
+      cnt('st', (r, v) => r.st === v && (!p.gp || r.gp === p.gp) && (!p.ov || r.ov > 0));
+      cnt('ov', (r) => r.ov > 0 && (!p.gp || r.gp === p.gp) && (!p.st || r.st === p.st));
+    }
+    // выбран МОЛ — подсветить очереди, где он работает (линия цвета МОЛа), остальные приглушить
+    const qs = new Set();
+    if (d.status === 'ok' && p.mol) d.data.forEach((r) => { if (base(r, Object.assign({}, p, { q: '' }), 'q') && molHit(r, p)) qs.add(r.q); });
+    const mc = molColor(p);
+    // подсветка в тон выбранного МОЛа: выбранные кнопки, квадратики и строки свода
+    document.querySelectorAll('#rk').forEach((root) => {
+      const h = /^#([0-9a-f]{6})$/i.exec(mc || '');
+      if (h && p.mol) {
+        const n = parseInt(h[1], 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+        root.style.setProperty('--tone', mc); root.style.setProperty('--tone-bg', 'rgba(' + rgb + ',.14)'); root.style.setProperty('--tone-row', 'rgba(' + rgb + ',.08)');
+        root.classList.add('toned');
+      } else { root.classList.remove('toned'); root.style.removeProperty('--tone'); root.style.removeProperty('--tone-bg'); root.style.removeProperty('--tone-row'); }
+    });
+    document.querySelectorAll('#seg-q').forEach((s) => { s.style.setProperty('--qm', mc || 'transparent'); });
+    document.querySelectorAll('#seg-q [data-v]').forEach((b) => {
+      const has = !!p.mol && !!b.dataset.v && qs.has(b.dataset.v);
+      b.classList.toggle('qhas', has);
+      b.classList.toggle('qdim', !!p.mol && !!b.dataset.v && !has);
+    });
+    document.querySelectorAll('#detail').forEach((s) => { s.hidden = !p.sel; });
+    document.querySelectorAll('#t-svod th[data-sort]').forEach((th) => {
+      if (th.dataset.sort === sortKey) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+  dash.onData(syncUi);
+
+  document.querySelectorAll('.rk [data-p]').forEach((b) => b.addEventListener('click', (ev) => {
+    const k = b.dataset.p, v = b.dataset.v;
+    const patch = { [k]: v };
+    if (k === 'mol') { const c = L(P().mol); const multi = ev.shiftKey || ev.ctrlKey || ev.metaKey; patch.mol = (!v ? [] : multi ? (c.indexOf(v) >= 0 ? c.filter((x) => x !== v) : c.concat(v)) : (c.length === 1 && c[0] === v ? [] : [v])).join(','); patch.sel = ''; }
+    if (k === 'q') Object.assign(patch, { mol: '', e: '', f: '', pl: '', sf: '', g: '', w: '', sel: '' });
+    if (k === 'grp' || k === 'rdx') patch.sel = '';
+    dash.setParams(patch);
+  }));
+  document.querySelectorAll('#f-rdx').forEach((c) => c.addEventListener('change', () => dash.setParams({ rdx: c.checked, sel: '' })));
+  document.querySelectorAll('#rk-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+  document.querySelectorAll('#rk-close').forEach((b) => b.addEventListener('click', () => dash.setParams({ sel: '' })));
+  document.querySelectorAll('#t-svod th[data-sort]').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['rd', 'sp', 'cl', 'pct'].indexOf(k) >= 0 ? -1 : 1; }
+    syncUi(); dash.draw('svod');
+  }));
+
+  // ---------- варианты оформления (фильтры-переключатели и строка МОЛов) ----------
+  function applyV(role, n) {
+    document.querySelectorAll('#rk').forEach((root) => { for (let i = 1; i <= 5; i++) root.classList.toggle('rk-' + role + '-' + i, String(i) === String(n)); });
+    document.querySelectorAll('.rk-var[data-role="' + role + '"]').forEach((c) => { const on = c.dataset.n === String(n); c.classList.toggle('cur', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  ['sp'].forEach((role) => {
+    let n = '1';
+    try { n = localStorage.getItem('rk-v-' + role) || '1'; } catch (e) {}
+    applyV(role, n);
+  });
+  document.querySelectorAll('.rk-var[data-role]').forEach((c) => c.addEventListener('click', () => {
+    applyV(c.dataset.role, c.dataset.n);
+
+    try { localStorage.setItem('rk-v-' + c.dataset.role, c.dataset.n); } catch (e) {}
+  }));
+
+  // ---------- выгрузка в Excel ----------
+  function msg(id) { document.querySelectorAll('.rk .rk-msg').forEach((m) => { m.hidden = m.id !== id; }); }
+  document.querySelectorAll('#rk-xlsx').forEach((btn) => btn.addEventListener('click', async () => {
+    const svod = svodRows(), d = dash.data('rd'), p = P();
+    if (!svod || d.status !== 'ok') return;
+    btn.disabled = true; msg('rk-msg-wait');
+    try {
+      const keys = new Set(svod.map((r) => r.key));
+      const byE = p.grp !== 'w';
+      const floors = d.data.filter((r) => keys.has([r.q, byE ? r.e : 'все', r.w, r.u].join('|')) && base(r, p))
+        .sort((a, b) => coll.compare(a.q, b.q) || coll.compare(a.e, b.e) || coll.compare(a.w, b.w) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999));
+      const sheets = [
+        {
+          name: 'Свод', pct: [10],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Работа КС-6', w: 48 }, { h: 'Ед.', w: 7 }, { h: 'Группа', w: 14 }, { h: 'МОЛ', w: 20 }, { h: 'РД', w: 12 }, { h: 'РД расчётный', w: 11 }, { h: 'СП', w: 12 }, { h: 'Закрыто', w: 12 }, { h: 'Закрыто от РД', w: 12 }, { h: 'ГПР', w: 16 }, { h: 'Сверка с РД', w: 16 }, { h: 'Этажей с пересечением МОЛов', w: 14 }],
+          rows: svod.map((r) => [r.q, r.e, r.w, r.u, r.g, r.mol, r.rd, r.rd != null && r.calc ? 'да' : '', r.sp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, r.stt, r.ov || null]),
+        },
+        {
+          name: 'По этажам', pct: [14],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Этаж', w: 8 }, { h: 'Работа КС-6 / как в РД', w: 48 }, { h: 'Группа', w: 14 }, { h: 'Место', w: 12 }, { h: 'Ед.', w: 7 }, { h: 'РД', w: 11 }, { h: 'РД расчётный', w: 11 }, { h: 'РД в документе', w: 22 }, { h: 'Как получен РД', w: 30 }, { h: 'Учёт (АР)', w: 11 }, { h: 'СП', w: 11 }, { h: 'Закрыто', w: 11 }, { h: 'Закрыто от РД', w: 11 }, { h: 'МОЛ', w: 18 }, { h: 'Пересечение МОЛов (закрыто)', w: 30 }, { h: 'ГПР', w: 16 }, { h: 'Лист РД', w: 22 }, { h: 'Стр. PDF', w: 8 }, { h: 'PDF', w: 10 }, { h: 'Проверить', w: 40 }],
+          rows: floors.map((r) => {
+            const rd = num(r.rd), cl = num(r.cl);
+            return [r.q, r.e, r.f, r.w, r.g, r.pl, r.u, rd, rd != null && /расчёт/.test(r.how || '') ? 'да' : '', r.rdd, r.how, num(r.uc), num(r.sp), cl, rd ? (cl || 0) / rd : null, r.mol, r.ovl || '', r.gpr || (r.ks === '1' ? 'Нет в ГПР' : ''), r.doc, num(r.pg),
+              /^[\w-]{10,}$/.test(r.pdf || '') ? { f: 'HYPERLINK("https://drive.google.com/file/d/' + r.pdf + '/view","открыть")', v: 'открыть' } : '', r.chk];
+          }),
+        },
+      ];
+      const blob = await window.rkXlsx(sheets);
+      const downloads = await claude.use('downloads');
+      if (!downloads) { msg('rk-msg-err'); return; }
+      const parts = [p.q, p.mol, p.e, p.f ? 'эт ' + p.f : '', p.pl, p.sf, p.g, p.w].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80);
+      await downloads.save({ filename: 'Сверка РД и КС-6' + (parts ? ' — ' + parts : '') + '.xlsx', data: blob });
+      msg('rk-msg-ok');
+    } catch (e) {
+      msg(e && e.code === 'declined' ? 'rk-msg-no' : 'rk-msg-err');
+    } finally {
+      btn.disabled = false;
+    }
+  }));
+})();
+
+</script>
+<script>
+/* Пульт внутри дашборда: вкладки страницы, черновики РД, «Что нового», заявки, кнопка «Обновить сейчас». */
+(() => {
+  const PB = 'data/pult/';
+  const all = (sel) => [...document.querySelectorAll(sel)];
+  const esc = (s) => String(s == null ? '' : s);
+  const nf = (v) => (v == null || v === '' || isNaN(+v) ? '—' : (+v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
+  const toMs = (v) => (v == null || v === '' ? 0 : typeof v === 'number' ? v : (Date.parse(v) || 0));
+  const dt = (v) => { const t = toMs(v); if (!t) return ''; const d = new Date(t), p = (x) => String(x).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const rows = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const pdfUrl = (id) => (/^[\w-]{20,}$/.test(id || '') ? 'https://drive.google.com/file/d/' + id + '/view' : '');
+  const arr = (v) => { if (Array.isArray(v)) return v; if (typeof v === 'string' && v.trim().startsWith('[')) { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch (e) { return []; } } return []; };
+  const show = (sel, on) => all(sel).forEach((n) => { n.hidden = !on; });
+  let db = null;
+  const getDb = async () => SV.db;
+
+  // ---------- вкладки страницы: Сверка / Пульт ----------
+  const PAGE = { cur: 'sverka' };
+  function openPage(pg) {
+    PAGE.cur = pg;
+    show('#pg-sverka', pg === 'sverka'); show('#pg-pult', pg === 'pult');
+    all('.rk-pg').forEach((b) => { const on = b.dataset.pg === pg; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    try { dash.setLink(pg === 'pult' ? 'pg-pult' : 'pg-sverka'); } catch (e) {}
+  }
+  all('.rk-pg').forEach((b) => { b.onclick = () => openPage(b.dataset.pg); });
+
+  // ---------- подвкладки пульта ----------
+  const SUB = { cur: 'drafts' };
+  function openSub(t) {
+    SUB.cur = t;
+    all('.pu-tab').forEach((b) => { const on = b.dataset.pt === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    all('.pu-panel').forEach((p) => { p.hidden = p.dataset.pt !== t; });
+  }
+  all('.pu-tab').forEach((b) => { b.onclick = () => openSub(b.dataset.pt); });
+
+  const drafts = () => rows('pu_drafts');
+  const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
+  const cfg = () => rows('pu_config').find((r) => r.id === 'main') || {};
+
+  // ---------- счётчики ----------
+  const cnt = {
+    drafts: () => drafts().filter((d) => (d.status || 'new') === 'new').length,
+    done: () => drafts().filter((d) => d.status && d.status !== 'new').length,
+    news: () => { const r = run(); return r ? arr(r.news).length : 0; },
+    req: () => rows('pu_requests').filter((r) => r.status !== 'done').length,
+  };
+  dash.draw('pu-badge', (e) => { const n = cnt.drafts(); e.textContent = n ? String(n) : ''; });
+  ['drafts', 'news', 'req', 'done'].forEach((k) => dash.draw('pu-n-' + k, (e) => { e.textContent = String(cnt[k]()); }));
+
+  // ---------- строка последнего расчёта, показатели, Excel ----------
+  dash.draw('pu-runline', (e) => {
+    const r = run();
+    e.textContent = r ? 'Последний расчёт: ' + dt(r.at) + (r.note ? ' — ' + r.note : '') : 'Расчётов ещё не было. Нажмите «Обновить сейчас».';
+  });
+  dash.draw('pu-kpis', (box) => {
+    const r = run() || {}, d = drafts();
+    const k = [
+      [cnt.drafts(), 'черновиков ждут решения'],
+      [d.filter((x) => x.status === 'accepted' && !x.applied).length, 'принято, внесётся при расчёте'],
+      [r.applied || 0, 'внесено в РД последним расчётом'],
+      [cnt.news(), 'новых позиций в КС-6'],
+      [r.nord || 0, 'без РД (нет листов)'],
+    ];
+    box.replaceChildren(...k.map(([n, t]) => { const c = el('div', 'pu-kpi'); c.append(el('b', '', String(n)), el('span', '', t)); return c; }));
+  });
+  dash.draw('pu-xls', (e) => {
+    const r = run(); e.replaceChildren();
+    if (r && r.xlsx && /^(https:\/\/|\/_blob\/)/.test(String(r.xlsx))) { const a = el('a', 'b', 'Excel последнего расчёта'); a.href = r.xlsx; a.target = '_blank'; a.rel = 'noopener'; e.append(a); }
+  });
+
+  // ---------- карточки черновиков ----------
+  const KIND = { rule: ['по правилу', 't-rule'], calc: ['по чертежам', 't-calc'], nord: ['Нет РД', 't-nord'] };
+  const typed = {};   // комментарии, которые человек начал писать (переживают перерисовку)
+  async function decide(id, data, btn) {
+    btn.disabled = true; show('#pu-m-save', false);
+    try { const d = await getDb(); await d.doc(PB + 'drafts/' + id).update(data); delete typed[id]; }
+    catch (x) { btn.disabled = false; show('#pu-m-save', true); }
+  }
+  function card(d) {
+    const k = KIND[d.kind] || KIND.calc, st = d.status || 'new';
+    const c = el('div', 'pu-card st-' + st);
+    const head = el('div'); head.append(el('span', 'pu-tag ' + k[1], k[0]), el('h3', '', esc(d.w)),
+      el('div', 'pu-meta', [d.q, d.e, d.floors ? 'этажи ' + d.floors : '', d.mol].filter(Boolean).join(' · ')));
+    const big = el('div', 'pu-big'); big.append(el('b', '', nf(d.rd)), document.createTextNode(' ' + esc(d.u)),
+      el('span', '', 'на этаж' + (d.total != null ? ' · всего ' + nf(d.total) : '') + (d.cl != null ? ' · закрыто ' + nf(d.cl) : '')));
+    c.append(head, big);
+    if (d.how) c.append(el('div', 'pu-how', esc(d.how)));
+    const src = arr(d.src);
+    if (src.length) {
+      const s = el('div', 'pu-src', 'Источник: ');
+      src.forEach((x) => { const t = esc(x.doc || 'PDF') + (x.sheet ? ' · л.' + x.sheet : ''); const u = pdfUrl(x.pdf); if (u) { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; s.append(a); } else s.append(el('span', '', t)); });
+      c.append(s);
+    }
+    const act = el('div', 'pu-act');
+    if (st === 'new') {
+      const inp = el('input'); inp.placeholder = 'Комментарий (по желанию)'; inp.value = typed[d.id] || ''; inp.oninput = () => { typed[d.id] = inp.value; };
+      const ok = el('button', 'b pu-ok', 'Принять'); ok.type = 'button';
+      const no = el('button', 'b pu-no', 'Отклонить'); no.type = 'button';
+      ok.onclick = () => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: inp.value.trim() }, ok);
+      no.onclick = () => decide(d.id, { status: 'rejected', decidedAt: Date.now(), comment: inp.value.trim() }, no);
+      act.append(inp, ok, no);
+    } else {
+      act.append(el('span', 'pu-meta', (st === 'accepted' ? '✓ Принято' : '✕ Отклонено') + (d.decidedAt ? ' ' + dt(d.decidedAt) : '') + (d.comment ? ' · «' + d.comment + '»' : '') +
+        (d.applied ? ' · внесено в РД ' + dt(d.applied) : st === 'accepted' ? ' · будет внесено при следующем расчёте' : '')));
+      if (!d.applied) { const back = el('button', 'b sm', 'Вернуть'); back.type = 'button'; back.onclick = () => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, back); act.append(back); }
+    }
+    c.append(act);
+    return c;
+  }
+  const emptyP = (t) => el('p', 'pu-empty', t);
+  dash.draw('pu-drafts', (box) => {
+    const d = drafts().filter((x) => (x.status || 'new') === 'new').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+    box.replaceChildren(...(d.length ? d.map(card) : [emptyP('Черновиков нет. Новые появятся после кнопки «Обновить сейчас».')]));
+  });
+  dash.draw('pu-done', (box) => {
+    const d = drafts().filter((x) => x.status && x.status !== 'new').sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt));
+    box.replaceChildren(...(d.length ? d.map(card) : [emptyP('Решённых пока нет.')]));
+  });
+
+  // ---------- что нового ----------
+  dash.draw('pu-news', (tb) => {
+    const r = run(), n = r ? arr(r.news) : [];
+    if (!n.length) { const tr = el('tr'); const td = el('td', 'pu-empty', 'Список появится после первого расчёта.'); td.colSpan = 5; tr.append(td); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...n.map((x) => { const tr = el('tr'); [x.mol, x.e, x.w, x.floors, x.what].forEach((v) => tr.append(el('td', '', esc(v)))); return tr; }));
+  });
+
+  // ---------- заявки ----------
+  dash.draw('pu-reqs', (tb) => {
+    const r = rows('pu_requests').slice().sort((a, b) => toMs(b.at) - toMs(a.at));
+    if (!r.length) { const tr = el('tr'); const td = el('td', 'pu-empty', 'Заявок нет.'); td.colSpan = 4; tr.append(td); tb.replaceChildren(tr); return; }
+    tb.replaceChildren(...r.map((x) => {
+      const tr = el('tr'); tr.append(el('td', '', dt(x.at)), el('td', '', x.type === 'plan' ? 'План' : 'Расчёт'));
+      const what = el('td', '', x.type === 'plan' ? esc(x.name) : [x.q, x.e, x.floors, x.g, x.w].filter(Boolean).join(' · '));
+      if (x.comment) what.append(el('div', 'pu-meta', esc(x.comment)));
+      tr.append(what, el('td', '', x.status === 'done' ? '✓ ' + (x.result || 'сделано') : 'в очереди'));
+      return tr;
+    }));
+  });
+
+  // ---------- форма заявки: очередь → корпус → группа → работа (из КС-6) ----------
+  const F = { q: 'СБ3', e: '', g: '' };
+  let IDX = null, IDXsrc = null;
+  function idx() {
+    const d = dash.data('rd'); if (d.status !== 'ok') return null;
+    if (IDX && IDXsrc === d.data) return IDX;
+    const m = new Map();
+    d.data.forEach((r) => { if (!r.w) return; const k = r.q + '|' + r.e; if (!m.has(k)) m.set(k, new Map()); const g = r.g || 'Прочее', mg = m.get(k); if (!mg.has(g)) mg.set(g, new Set()); mg.get(g).add(r.w); });
+    IDX = m; IDXsrc = d.data; return m;
+  }
+  const coll = new Intl.Collator('ru', { numeric: true });
+  const corpsOf = (q) => { const m = idx(); return m ? [...m.keys()].filter((k) => k.split('|')[0] === q).map((k) => k.split('|')[1]).sort(coll.compare) : []; };
+  // группы → работы выбранного корпуса, а если корпус не выбран — всех корпусов очереди
+  const scope = () => { const m = idx(); if (!m) return null; const out = new Map();
+    m.forEach((mg, k) => { const [q, e] = k.split('|'); if (q !== F.q || (F.e && e !== F.e)) return;
+      mg.forEach((ws, g) => { if (!out.has(g)) out.set(g, new Set()); ws.forEach((w) => out.get(g).add(w)); }); });
+    return out; };
+  const groupsOf = () => { const mg = scope(); return mg ? [...mg.keys()].sort(coll.compare) : []; };
+  const worksOf = () => { const mg = scope(); if (!mg) return []; const s = new Set(); mg.forEach((ws, g) => { if (!F.g || g === F.g) ws.forEach((w) => s.add(w)); }); return [...s].sort(coll.compare); };
+  const groupOfWork = (w) => { const mg = scope(); if (!mg) return ''; for (const [g, ws] of mg) if (ws.has(w)) return g; return ''; };
+
+  dash.draw('pu-e', (sel) => {
+    const c = corpsOf(F.q); if (F.e && c.indexOf(F.e) < 0) F.e = '';
+    sel.replaceChildren(new Option(c.length ? 'все корпуса' : 'загрузка…', ''), ...c.map((e) => new Option(e, e)));
+    sel.value = F.e;
+  });
+  dash.draw('pu-g', (sel) => {
+    const g = groupsOf(); if (F.g && g.indexOf(F.g) < 0) F.g = '';
+    sel.replaceChildren(new Option('все группы', ''), ...g.map((x) => new Option(x, x)));
+    sel.value = F.g;
+  });
+  dash.draw('pu-dl', (dl) => { dl.replaceChildren(...worksOf().map((w) => new Option(w))); });
+  dash.draw('pu-wn', (e) => { const n = worksOf().length; e.textContent = n ? n + ' в списке' + (F.e ? '' : ' по всем корпусам ' + F.q) + '. Начните печатать — появятся подсказки. Пусто = вся группа.' : 'загрузка списка…'; });
+  const val = (id) => { const n = document.getElementById(id); return n ? String(n.value || '').trim() : ''; };
+  const setVal = (id, v) => all('#' + id).forEach((n) => { n.value = v; });
+  const setDis = (id, v) => all('#' + id).forEach((n) => { n.disabled = v; });
+  const redrawForm = () => { ['pu-e', 'pu-g', 'pu-dl', 'pu-wn'].forEach((n) => dash.draw(n)); };
+  const msgs = ['#pu-err-gw', '#pu-err-w', '#pu-ok', '#pu-err-save'];
+  const say = (sel) => msgs.forEach((m) => show(m, m === sel));
+  const onChange = (ev) => {
+    const id = ev.target && ev.target.id;
+    if (id === 'pu-q') { F.q = ev.target.value; F.e = ''; F.g = ''; setVal('pu-w', ''); redrawForm(); }
+    else if (id === 'pu-e') { F.e = ev.target.value; F.g = ''; setVal('pu-w', ''); redrawForm(); }
+    else if (id === 'pu-g') { F.g = ev.target.value; const w = val('pu-w'); if (w && worksOf().indexOf(w) < 0) setVal('pu-w', ''); redrawForm(); }
+    else if (id === 'pu-w') { const w = val('pu-w'); if (w && !F.g) { const g = groupOfWork(w); if (g) { F.g = g; redrawForm(); } } }
+  };
+  ['#pu-q', '#pu-e', '#pu-g', '#pu-w'].forEach((sel) => all(sel).forEach((n) => { n.onchange = onChange; }));
+  const BUSY = {};
+  // одинаковая заявка → один и тот же id (повторное нажатие не создаёт дубль)
+  const rid = (doc) => { const s = JSON.stringify([doc.type, doc.q, doc.e, doc.floors, doc.g, doc.w, doc.comment, doc.name]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'r' + h.toString(36) + s.length.toString(36); };
+  const onSubmit = async (ev) => {
+    const f = ev.currentTarget || ev.target; if (!f || (f.id !== 'pu-fr' && f.id !== 'pu-fp')) return;
+    ev.preventDefault();
+    if (BUSY[f.id]) return; BUSY[f.id] = 1; setTimeout(() => { BUSY[f.id] = 0; }, 3000);
+    let doc;
+    if (f.id === 'pu-fr') {
+      const w = val('pu-w');
+      if (!F.g && !w) return say('#pu-err-gw');
+      if (w && worksOf().indexOf(w) < 0) return say('#pu-err-w');
+      doc = { type: 'calc', q: F.q, e: F.e, floors: val('pu-f'), g: F.g, w, comment: val('pu-c') };
+    } else {
+      const n = val('pu-pn'); if (!n) return;
+      doc = { type: 'plan', name: n };
+    }
+    doc.at = Date.now(); doc.status = 'new';
+    try { const d = await getDb(); await d.doc(PB + 'requests/' + rid(doc)).set(doc); }
+    catch (x) { return say(f.id === 'pu-fr' ? '#pu-err-save' : '#pu-err-save'); }
+    if (f.id === 'pu-fr') { setVal('pu-w', ''); setVal('pu-f', ''); setVal('pu-c', ''); F.g = ''; redrawForm(); } else setVal('pu-pn', '');
+    say('#pu-ok');
+  };
+  ['#pu-fr', '#pu-fp'].forEach((sel) => all(sel).forEach((n) => { n.onsubmit = onSubmit; }));
+
+  // ---------- «Обновить сейчас»: команда Google-скрипту, он запускает расчёт Claude ----------
+  const runSt = ['.pu-s-1', '.pu-s-ok', '.pu-s-ewait', '.pu-s-eno', '.pu-s-erun'];
+  const sayR = (sel) => runSt.forEach((m) => show(m, m === sel));
+  let running = false;
+  async function runNow() {
+    if (running) return; running = true;
+    all('.pu-run').forEach((x) => { x.disabled = true; });
+    sayR('.pu-s-1');
+    try { const r = await SV.api('run'); sayR(r.fired ? '.pu-s-ok' : '.pu-s-ewait'); if (r.fired) setTimeout(SV.loadPult, 60000); }
+    catch (e) { sayR(e.code === 'norun' ? '.pu-s-eno' : '.pu-s-erun'); }
+    finally { running = false; setTimeout(() => all('.pu-run').forEach((x) => { x.disabled = false; }), 30000); }
+  }
+  all('.pu-run').forEach((b) => { b.onclick = runNow; });
+})();
+
+</script>
+<script>SV.start()</script>
+</body></html>
