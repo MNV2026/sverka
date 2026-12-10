@@ -33,7 +33,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const D0 = { q: '', e: '', f: '', g: '', w: '', pl: '', sf: '', mol: '', st: '', gp: '', ov: '', grp: 'ew', rdx: '', sel: '' };
   let PR = Object.assign({}, D0);
   try { const h = decodeURIComponent((location.hash || '').slice(1)); if (h) Object.assign(PR, JSON.parse(h)); } catch (e) {}
-  let RD = { status: 'loading', data: null };
+  let RD = { status: 'loading', data: null }, MOLD = { status: 'loading', data: null };
   let PU = { drafts: [], requests: [], run: null, cfg: {} }, PUst = 'loading';
   const calcs = {}, cache = {}, draws = {}, ons = [];
   function inval() { for (const k in cache) delete cache[k]; }
@@ -52,6 +52,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     calc(id, o) { calcs[id] = o; },
     data(id) {
       if (id == 'rd') return RD;
+      if (id == 'mol') return MOLD;
       if (PUDS[id]) return { status: PUst, data: PUst === 'ok' ? PUDS[id]() : null };
       const c = calcs[id]; if (!c) return { status: 'error', data: null };
       if (RD.status !== 'ok') return { status: RD.status, data: null };
@@ -116,6 +117,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     try {
       const j = await api('data');
       RD = { status: 'ok', data: parseCSV(await gunzip(j.csvGz)) };
+      try { MOLD = j.molGz ? { status: 'ok', data: parseCSV(await gunzip(j.molGz)) } : { status: 'none', data: null }; } catch (e) { MOLD = { status: 'none', data: null }; }
       L.remove(); run();
     } catch (e) { loaded = false; L.textContent = 'Не удалось загрузить данные: ' + (e.message || e); }
   }
@@ -648,6 +650,24 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-why .row{display:flex;gap:10px;flex-wrap:wrap}
 .rk .pv-why .err{color:var(--pv-bad);font-size:13.5px;margin:0}
 .rk .pv-cmt{font-size:14px;color:#3a414b;background:var(--pv-bg);border-radius:10px;padding:8px 12px;width:100%}
+.rk .pv-card{gap:14px}
+.rk .pv-short{display:flex;gap:12px;align-items:baseline;background:#f2f5fa;border-radius:10px;padding:10px 14px}
+.rk .pv-short .pv-lbl{flex:none}
+.rk .pv-sf{font-size:15px;color:#1b2b4a;font-variant-numeric:tabular-nums;line-height:1.45}
+.rk .pv-warn1{display:flex;gap:10px;align-items:flex-start;background:var(--pv-warn-soft);border:1px solid var(--pv-warn-line);border-radius:10px;padding:8px 12px;font-size:14px;color:#4d3a12}
+.rk .pv-warn1 i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;background:#fde7b0;color:#8a5200;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.rk .pv-more summary{cursor:pointer;color:var(--pv-mut);font-size:13.5px;font-weight:600}
+.rk .pv-more-b{margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3a414b}
+.rk .pv-more-b p{margin:0}
+.rk .pv-more-b a{color:var(--pv-acc)}
+.rk .pv-fml{background:#f2f5fa;border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.rk .pv-fcap{font-size:13px;color:var(--pv-mut);margin-bottom:6px}
+.rk .pv-frow{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;font-size:15px;line-height:1.5;color:#1b2b4a}
+.rk .pv-frow .o{color:var(--pv-mut);font-weight:700;text-align:center}
+.rk .pv-frow .v{text-align:right;white-space:nowrap;font-weight:600}
+.rk .pv-frow.res{border-top:1px solid #d5dce8;margin-top:4px;padding-top:4px}
+.rk .pv-frow.res .v{font-size:16px;font-weight:800}
+.rk .pv-more-b ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 /* таблицы */
 .rk .pv-tbl{background:#fff;border:1px solid var(--pv-line);border-radius:var(--pv-r);overflow:auto;max-height:70vh}
 .rk .pv-tbl table{width:100%;border-collapse:collapse;font-size:14.5px}
@@ -698,6 +718,85 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   .rk .pv-seg{margin:14px 18px 0}.rk .pv-dlg-h{padding:18px 18px 0}
   .rk .pv-btn{min-height:44px;padding:0 16px}
 }
+/* ---------- Сверка: статусы и подсветка ---------- */
+.rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
+.rk .sv-stbar .rk-lbl{font-size:12px}
+.rk #seg-st{gap:10px}
+.rk #seg-st .b{font-size:14.5px;padding:11px 16px;border-radius:12px!important;border:1px solid #d5dae3!important;background:#fff!important;color:#1b1f24!important;text-decoration:none!important;font-weight:600}
+.rk #seg-st .b[data-n]::after{content:attr(data-n);margin-left:8px;font-weight:700;background:#edf0f4;border-radius:99px;padding:2px 9px;font-size:13px}
+.rk #seg-st .b.on{border-color:#2458d3!important;box-shadow:0 0 0 2px #2458d3 inset!important;background:#eef3fd!important}
+.rk #seg-st .b.k-new{color:#2458d3!important}.rk #seg-st .b.k-new::after{background:#2458d3;color:#fff}
+.rk #seg-st .b.k-nosp{color:#9a5b00!important}.rk #seg-st .b.k-nosp::after{background:#fff1d6;color:#9a5b00}
+.rk #seg-st .b.k-eq{color:#0f5a2e!important}.rk #seg-st .b.k-eq::after{background:#cfe9d8;color:#0f5a2e}
+.rk .chip.s-new{color:#fff;background:#2458d3;font-weight:700}
+.rk .chip.s-nosp{color:#9a5b00;background:#fff1d6;font-weight:600}
+.rk .chip.s-diff{color:#4b525c;border-color:#d5dae3}
+.rk .chip.s-eq{color:#0f5a2e;background:#cfe9d8;font-weight:700}
+.rk td.v-asp{color:#2e9a5a!important;font-weight:500}
+.rk td.v-srd{color:#0b4d26!important;font-weight:800!important;background:#e3f3e8}
+.rk .sp-mark{color:#8a929c}
+.rk td.sp-eq,.rk td.sp-over,.rk td.sp-under{color:inherit;font-weight:inherit}
+.rk tr.is-new td{background:#f3f7ff}
+.rk .rd-new{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#2458d3;border-radius:99px;padding:1px 7px;margin-top:2px}
+.rk .sv-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#4b525c}
+.rk .sv-leg b.a{color:#2e9a5a}.rk .sv-leg b.s{color:#0b4d26;background:#e3f3e8;padding:0 4px;border-radius:4px}
+.rk #t-svod tbody tr.pick.on td{background:#d9e6ff!important;color:#0d2a66;font-weight:600;border-bottom-color:transparent}
+.rk #t-svod tbody tr.pick.on td:first-child{box-shadow:inset 4px 0 0 #2458d3}
+.rk #t-svod tr.det-in>td{padding:0 0 18px;background:#d9e6ff;border-bottom:2px solid #2458d3}
+.rk .det-box{background:#fff;margin:0 10px;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:16px;position:relative}
+.rk .det-x{position:absolute;top:10px;right:12px}
+.rk .det-mol h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.rk .det-mol h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--mc,#5b6470)}
+.rk .det-mol h3.none{color:#9a5b00}.rk .det-mol h3.none::before{background:#f2c66d}
+.rk table.det-t{width:auto;min-width:min(720px,100%);font-size:13.5px}
+.rk table.det-t th{position:static;cursor:default;background:#fafbfc}
+.rk table.det-t td{padding:6px 12px}
+.rk table.det-t tr.sum td{font-weight:700;border-top:2px solid #d5dae3;background:#fafbfc}
+.rk #detail{display:none!important}
+.rk td.mol{max-width:260px}
+.rk .mchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:1.3;margin:0 6px 3px 0;color:#3a414b;white-space:nowrap}
+.rk .mchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mc)}
+.rk .mchip.nosp{color:#9a5b00;font-weight:700;background:#fff1d6;border-radius:99px;padding:1px 8px 1px 6px}
+.rk .mchip.part{color:#9a5b00}
+/* фильтры слева компактно, домики справа */
+.rk .rk-top{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:start}
+.rk .rk-top .rk-filters{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:10px 12px;gap:6px 10px}
+.rk .rk-top .rk-f.wide{flex-direction:column;gap:3px}
+.rk .rk-top .rk-f.wide>.rk-lbl{flex:none;padding-top:0}
+.rk .rk-top .rk-filters .b.sm{padding:3px 7px;font-size:12px}
+.rk .rk-top .rk-filters .sq{height:22px;min-width:24px;font-size:11px}
+.rk .rk-top .rk-lbl{font-size:11.5px}
+.rk .rk-sky{max-width:none}
+.rk .rk-sky .sky{gap:12px 16px;padding:12px;flex-wrap:wrap}
+.rk .rk-sky .sky-row{gap:4px}
+.rk .rk-sky .tower i,.rk .rk-sky .tower-ug i{width:21px;height:4px}
+.rk .rk-sky .tower.tower-pk{min-width:46px}
+.rk .rk-sky .tower.tower-pk i.wroof,.rk .rk-sky .tower-pk+.tower-ug i{width:46px!important}
+@media (max-width:1100px){.rk .rk-top{grid-template-columns:1fr}}
+/* паркинг под домиками */
+.rk .sky-q{align-items:stretch}
+.rk .sky-q>.sky-qn{align-self:flex-start}
+.rk .bld.bld-pk{flex-direction:row;align-items:center;gap:8px;padding:3px 4px;margin-top:2px}
+.rk .bld.bld-pk .tower{display:none}
+.rk .bld.bld-pk .tower-ug{flex:1;margin-top:0;border-top:1px dashed #9aa1aa;border-radius:3px}
+.rk .rk-sky .bld.bld-pk .tower-ug i{width:100%!important}
+.rk .bld.bld-pk .bld-n,.rk .bld.bld-pk .bld-h{order:-1;white-space:nowrap}
+/* очереди отделены друг от друга */
+.rk .rk-sky .sky-q+.sky-q{margin-left:22px;padding-left:22px;border-left:1.5px dashed #c5cad0}
+/* раскрытие строки свода: те же столбцы, итог по МОЛу и его этажи */
+.rk #t-svod tr.det-mh td{background:#eaf1ff;font-weight:600;border-top:1px solid #c9d8f5}
+.rk #t-svod tr.det-row td{background:#f7f9fd;font-size:13px}
+.rk #t-svod tr.det-mh,.rk #t-svod tr.det-row{box-shadow:inset 4px 0 0 #2458d3}
+.rk #t-svod tr.det-row td.w{padding-left:26px}
+.rk .det-fl{font-weight:400}
+.rk .det-doc{display:block;font-size:11px;color:#6b7380}
+.rk .det-mn b{font-weight:700}
+.rk #t-svod tr.det-end td{background:#f7f9fd;text-align:right;padding:6px 10px 10px;box-shadow:inset 4px 0 0 #2458d3;border-bottom:2px solid #2458d3}
+.rk #t-svod tr.det-mh:hover td,.rk #t-svod tr.det-row:hover td{filter:brightness(.98)}
+.rk .det-fl.has-doc{cursor:help;text-decoration:underline dotted #9aa1aa;text-underline-offset:3px}
+.rk #t-svod tr.det-tg{cursor:pointer}
+.rk #t-svod tr.det-tg:hover td{background:#dce8ff}
+.rk .det-ar{display:inline-block;width:14px;color:#2458d3;font-size:12px}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -791,17 +890,6 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       </div>
     </div>
     <div class="rk-f wide">
-      <span class="rk-lbl">Сверка с РД</span>
-      <div class="rk-seg" id="seg-st">
-        <button class="b sm" type="button" data-p="st" data-v="">Все</button>
-        <button class="b sm" type="button" data-p="st" data-v="over">Закрыто больше РД</button>
-        <button class="b sm" type="button" data-p="st" data-v="done">Закрыто по РД</button>
-        <button class="b sm" type="button" data-p="st" data-v="work">Закрыто меньше РД</button>
-        <button class="b sm" type="button" data-p="st" data-v="zero">Не закрыто</button>
-        <button class="b sm" type="button" data-p="st" data-v="nord">Нет РД</button>
-      </div>
-    </div>
-    <div class="rk-f wide">
       <span class="rk-lbl">Строки</span>
       <div class="rk-seg" id="seg-rdx">
         <button class="b sm" type="button" data-p="rdx" data-v="">Работы с объёмом в КС-6</button>
@@ -820,6 +908,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   </section>
   </div>
 
+  <section class="sv-stbar" aria-label="Сверка с РД">
+    <div class="rk-seg" id="seg-st">
+      <button class="b sm" type="button" data-p="st" data-v="">Все</button>
+      <button class="b sm k-new" type="button" data-p="st" data-v="new">Новый РД — внести в КС-6</button>
+      <button class="b sm k-nosp" type="button" data-p="st" data-v="nosp">РД есть, СП нет</button>
+      <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
+      <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
+      <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
+    </div>
+  </section>
+
   <section class="rk-card" id="svod">
     <div class="rk-card-h">
       <h2>Свод по работам</h2>
@@ -828,7 +927,6 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         <button class="b sm" type="button" data-p="grp" data-v="ew">по корпусам</button>
         <button class="b sm" type="button" data-p="grp" data-v="w">итого по работе</button>
       </div>
-      <span class="rk-note"><sup class="calc">расч.</sup>— расчётный объём: прямой цифры в РД нет, как посчитан — в таблице этажей. Нажмите на строку — ниже откроются этажи со ссылками на PDF. Сортировка — по заголовку столбца.</span>
     </div>
     <div class="rk-scroll">
       <table data-source="svod" data-row-key="key" id="t-svod">
@@ -840,6 +938,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
           <th data-field="g" data-sort="g">Группа</th>
           <th data-field="mol" data-sort="mol">МОЛ</th>
           <th class="num" data-field="rd" data-sort="rd">РД</th>
+          <th class="num" data-field="uc" data-sort="uc">АР</th>
           <th class="num" data-field="sp" data-sort="sp">СП</th>
           <th class="num" data-field="cl" data-sort="cl">Закрыто</th>
           <th class="num" data-field="pct" data-sort="pct">Закрыто от РД</th>
@@ -883,7 +982,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     <div class="pv-top-row">
       <div class="pv-status" data-draw="pu-status" data-source="pu_runs">—</div>
       <div class="pv-btns">
-        <span data-draw="pu-xls" data-source="pu_runs"></span>
+        <span data-draw="pu-xls" data-source="pu_drafts"></span>
         <button class="pv-btn pv-acc pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.5 3.5v3.6h-3.6"/></svg>Обновить сейчас</button>
       </div>
@@ -1073,6 +1172,25 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 <script>
 (function () {
   // ---------- расчёты ----------
+  // ---------- новые РД: строки, внесённые расчётом по принятым черновикам пульта ----------
+  const NEWDAYS = 30;
+  function floorsOf(s) { const out = new Set(); String(s || '').split(/[,;]\s*/).forEach((x) => { const m = /^\s*(-?\d+)\s*[–—-]\s*(-?\d+)\s*$/.exec(x); if (m) { for (let i = +m[1]; i <= +m[2]; i++) out.add(String(i)); } else if (x.trim()) out.add(x.trim().replace(/\s*эт\.?$/, '')); }); return out; }
+  function newRd() {
+    const d = dash.data('pu_drafts'), ids = new Map(), keys = new Map();
+    if (d.status !== 'ok' || !Array.isArray(d.data)) return { ids, keys };
+    const lim = Date.now() - NEWDAYS * 864e5;
+    d.data.forEach((x) => {
+      const t = typeof x.applied === 'number' ? x.applied : Date.parse(x.applied || '') || 0;
+      if (!t || t < lim || x.rd == null || x.rd === '') return;
+      const rows = Array.isArray(x.rows) ? x.rows : [];
+      if (rows.length) rows.forEach((id) => ids.set(String(id), Math.max(ids.get(String(id)) || 0, t)));
+      else floorsOf(x.floors).forEach((f) => { const k = [x.q, x.e, x.w, f].join('|'); keys.set(k, Math.max(keys.get(k) || 0, t)); });
+    });
+    return { ids, keys };
+  }
+  const newAt = (N, r) => N.ids.get(String(r.id)) || N.keys.get([r.q, r.e, r.w, r.f].join('|')) || 0;
+  const eq = (a, b) => a != null && b != null && (a === b || Math.abs(a - b) <= 0.005 * Math.max(Math.abs(a), Math.abs(b)));
+
   dash.calc('svod', {
     inputs: ['rd'],
     title: 'Свод по работам',
@@ -1082,6 +1200,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const n = (v) => (v === '' || v == null ? null : +v);
       const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
       const byE = p.grp !== 'w';
+      const N = newRd();
       const m = new Map();
       for (const r of rd) {
         if ((!p.rdx || p.rdx === 'ks') && r.ks !== '1') continue;
@@ -1097,7 +1216,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const e = byE ? r.e : 'все';
         const key = [r.q, e, r.w, r.u].join('|');
         let o = m.get(key);
-        if (!o) m.set(key, (o = { key, q: r.q, e, w: r.w, g: r.g, u: r.u, ks: r.ks, fl: new Set(), fm: new Map(), ov: 0, calc: false, gp: { ended: 0, started: 0, none: 0, nogpr: 0 }, ml: new Set(), lk: new Map(), rd: null, sp: null, cl: null }));
+        if (!o) m.set(key, (o = { key, q: r.q, e, w: r.w, g: r.g, u: r.u, ks: r.ks, fl: new Set(), fm: new Map(), ov: 0, calc: false, gp: { ended: 0, started: 0, none: 0, nogpr: 0 }, ml: new Set(), lk: new Map(), rd: null, sp: null, cl: null, uc: null, na: 0 }));
         if (r.pdf && r.rd !== '' && r.rd != null) {
           if (!o.lk.has(r.pdf)) o.lk.set(r.pdf, { name: (r.doc || 'лист РД') + (r.pg ? ', стр. ' + r.pg : ''), fl: [] });
           o.lk.get(r.pdf).fl.push(r.e + ' ' + r.f);
@@ -1108,28 +1227,31 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         if (r.ovl) o.ov++;
         o.gp[r.gpr === 'СМР окончены' ? 'ended' : r.gpr === 'СМР начаты' ? 'started' : r.gpr === 'Не начаты' ? 'none' : 'nogpr']++;
         String(r.mol || '').split(', ').forEach((x) => { if (x) o.ml.add(x); });
-        const a = n(r.rd), s = n(r.sp), c = n(r.cl);
+        const a = n(r.rd), s = n(r.sp), c = n(r.cl), u = n(r.uc);
+        if (u != null) o.uc = (o.uc || 0) + u;
+        if (a != null) { const t = newAt(N, r); if (t > o.na) o.na = t; }
         if (a != null) o.rd = (o.rd || 0) + a;
         if (s != null) o.sp = (o.sp || 0) + s;
         if (c != null) o.cl = (o.cl || 0) + c;
         // для сравнения с РД — только этажи, где РД есть
         if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
       }
-      const LBL = { over: 'Больше РД', done: 'По РД', work: 'Меньше РД', zero: 'Не закрыто', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const LBL = { new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
       const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
-      const RANK = { over: 0, nord: 1, work: 2, zero: 3, done: 4, rdx: 5 };
+      const RANK = { new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
       const out = [];
       for (const o of m.values()) {
         // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
-        if (!p.rdx && o.ks === '1' && !(o.sp > 0) && !(o.cl > 0)) continue;
+        if (!p.rdx && o.ks === '1' && !(o.sp > 0) && !(o.cl > 0) && !(o.rd > 0)) continue;
         const rdv = r2(o.rd), cl = r2(o.cl), sp = r2(o.sp), clr = r2(o.clr), spr = r2(o.spr);
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
-        const st = o.ks !== '1' ? 'rdx' : !rdv ? 'nord' : !clr ? 'zero' : clr > rdv * 1.005 ? 'over' : clr >= rdv * 0.995 ? 'done' : 'work';
+        const sameSp = eq(spr, rdv);
+        const st = o.ks !== '1' ? 'rdx' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
-        out.push({ nf, nr, clr, spr, fls, ov: o.ov, calc: o.calc, gp, gps: GL[gp], gpr: { ended: 0, started: 1, none: 2, nogpr: 3 }[gp], key: o.key, q: o.q, e: o.e, w: o.w, g: o.g, u: o.u, n: o.fl.size, rd: rdv, sp, cl, pct, st, stt: LBL[st], rank: RANK[st], mol: [...o.ml].sort().join(', '), docs: [...o.lk].map(([pdf, v]) => ({ pdf, name: v.name, fl: v.fl.length > 1 ? v.fl[0] + ' … ' + v.fl[v.fl.length - 1] : v.fl[0] })) });
+        out.push({ nf, nr, clr, spr, fls, ov: o.ov, calc: o.calc, gp, gps: GL[gp], gpr: { ended: 0, started: 1, none: 2, nogpr: 3 }[gp], key: o.key, uc: r2(o.uc), na: o.na, q: o.q, e: o.e, w: o.w, g: o.g, u: o.u, n: o.fl.size, rd: rdv, sp, cl, pct, st, stt: LBL[st], rank: RANK[st], mol: [...o.ml].sort().join(', '), docs: [...o.lk].map(([pdf, v]) => ({ pdf, name: v.name, fl: v.fl.length > 1 ? v.fl[0] + ' … ' + v.fl[v.fl.length - 1] : v.fl[0] })) });
       }
       return out;
     },
@@ -1141,7 +1263,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const coll = new Intl.Collator('ru', { numeric: true });
-  const STCLS = { over: 's-over', done: 's-done', work: 's-work', zero: 's-zero', nord: 's-nord', rdx: 's-rdx' };
+  const STCLS = { new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
 
   // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
@@ -1314,15 +1436,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     el.replaceChildren(spark(demo, v));
   });
 
-  // СП против РД: больше — красным, меньше — жёлтым, с подсказкой о разнице
-  function spCell(td, sp, rd, part) {
-    if (sp == null || rd == null || !rd) return;
-    const d = sp - rd, p = d / rd * 100;
-    if (Math.abs(p) <= 0.5) { td.classList.add('sp-eq', 'tip'); td.dataset.tip = (part ? 'На этажах, где есть РД, с' : 'С') + 'П совпадает с РД'; return; }
-    td.classList.add(d > 0 ? 'sp-over' : 'sp-under', 'tip');
-    const mark = document.createElement('span'); mark.className = 'sp-mark'; mark.textContent = d > 0 ? '▲' : '▼'; td.prepend(mark);
-    td.dataset.tip = (part ? 'На этажах, где есть РД, с' : 'С') + 'П ' + (d > 0 ? 'больше' : 'меньше') + ' РД на ' + fmt(Math.round(Math.abs(d) * 100) / 100) + ' (' + fmt(Math.round(Math.abs(p) * 10) / 10) + ' %)';
-    td.tabIndex = 0;
+  // подсветка чисел: АР = СП — зелёным; СП = РД — тёмно-зелёным (и РД тоже); разница СП и РД — серая стрелка с подсказкой
+  function mark(tdUc, tdSp, tdRd, uc, sp, rd, part) {
+    const pre = part ? 'На этажах, где есть РД: ' : '';
+    if (eq(sp, rd) && rd) { tdSp.classList.add('v-srd', 'tip'); tdRd.classList.add('v-srd'); tdSp.dataset.tip = pre + 'СП = РД'; tdSp.tabIndex = 0; }
+    else if (sp != null && rd) {
+      const d = sp - rd, p = d / rd * 100;
+      const m = document.createElement('span'); m.className = 'sp-mark'; m.textContent = d > 0 ? '▲' : '▼'; tdSp.prepend(m);
+      tdSp.classList.add('tip'); tdSp.tabIndex = 0;
+      tdSp.dataset.tip = pre + 'СП ' + (d > 0 ? 'больше' : 'меньше') + ' РД на ' + fmt(Math.round(Math.abs(d) * 100) / 100) + ' (' + fmt(Math.round(Math.abs(p) * 10) / 10) + ' %)';
+    }
+    if (tdUc && eq(uc, sp) && sp) { tdUc.classList.add('v-asp'); if (!tdSp.classList.contains('v-srd')) tdSp.classList.add('v-asp'); if (!tdSp.dataset.tip) { tdSp.classList.add('tip'); tdSp.dataset.tip = 'АР = СП'; } else tdSp.dataset.tip += ' · АР = СП'; }
   }
 
   const MOLC = { 'Овчинников': '#2f6fb5', 'Джамал': '#1f9aa3', 'Смирнов': '#2e8a5a', 'Элшод': '#7a4fc0' };
@@ -1389,7 +1513,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         bl.onclick = (ev) => { const c = L(P().e); const multi = ev.shiftKey || ev.ctrlKey || ev.metaKey; const nx = multi ? (c.indexOf(e) >= 0 ? c.filter((y) => y !== e) : c.concat(e)) : (c.length === 1 && c[0] === e ? [] : [e]); dash.setParams({ q: q, e: nx.join(','), sel: '' }); };
         row.append(bl);
       });
-      g.append(qn, row); frag.append(g);
+      g.append(qn, row); g.dataset.q = q; frag.append(g);
+    });
+    // паркинг — под домиками своей очереди
+    [...frag.children].forEach((g) => {
+      const m = /^Паркинг\s*(.+)$/.exec(g.dataset.q || ''); if (!m) return;
+      const t = [...frag.children].find((x) => x.dataset.q === m[1]); if (!t) return;
+      g.querySelectorAll('.bld').forEach((b) => { b.classList.add('bld-pk'); t.append(b); });
+      g.remove();
     });
     box.replaceChildren(frag);
   });
@@ -1425,7 +1556,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     if (!rows) { tb.replaceChildren(); return; }
     if (!rows.length) {
       const tr = document.createElement('tr'), td = document.createElement('td');
-      td.colSpan = 12; td.className = 'rk-empty'; td.textContent = 'По выбранным фильтрам работ нет.';
+      td.colSpan = 13; td.className = 'rk-empty'; td.textContent = 'По выбранным фильтрам работ нет.';
       tr.append(td); tb.replaceChildren(tr); return;
     }
     const frag = document.createDocumentFragment();
@@ -1435,12 +1566,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       tr.dataset.key = encodeURIComponent(r.key);
       tr.tabIndex = 0;
       const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); return c; };
-      td(r.q); td(r.e === 'все' ? 'все' : r.e); const wc = td(r.w, 'w'); td(r.u, 'unit'); td(r.g); const mc = td(r.mol || '—', 'mol');
+      td(r.q); td(r.e === 'все' ? 'все' : r.e); const wc = td(r.w, 'w'); td(r.u, 'unit'); td(r.g); const mc = td('', 'mol'); molChips(mc, r);
       if (r.ov) { const ch = document.createElement('span'); ch.className = 'chip ov'; ch.textContent = 'пересечение: ' + r.ov + ' эт.'; ch.title = 'На этих этажах эту работу закрывали несколько МОЛов — разбивка в таблице этажей'; mc.append(document.createElement('br'), ch); } 
             const rc = td(fmt(r.rd), 'num');
+      if (r.na) { const nb = document.createElement('span'); nb.className = 'rd-new'; const dd = new Date(r.na); nb.textContent = 'новый ' + String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0'); nb.title = 'РД внесён расчётом по принятому черновику'; rc.append(document.createElement('br'), nb); tr.classList.add('is-new'); }
       if (r.rd != null && r.nr < r.nf) { const pn = document.createElement('span'); pn.className = 'rd-part'; pn.textContent = r.nr + ' из ' + r.nf + ' эт.'; rc.append(document.createElement('br'), pn); rc.classList.add('tip'); rc.dataset.tip = 'РД есть только на ' + r.nr + ' этажах из ' + r.nf + '. «Закрыто от РД» и подсветка СП считаются только по этим этажам: закрыто там ' + fmt(r.clr || 0) + ', СП ' + fmt(r.spr || 0) + '.'; rc.tabIndex = 0; }
       if (r.rd != null && r.calc) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; sp.title = 'Расчётный объём: прямой цифры в РД нет. Как посчитан — в таблице этажей.'; rc.prepend(sp); }
-      spCell(td(fmt(r.sp), 'num'), r.nr < r.nf ? r.spr : r.sp, r.rd, r.nr < r.nf); td(fmt(r.cl), 'num');
+      const ucc = td(fmt(r.uc), 'num'), spc = td(fmt(r.sp), 'num');
+      mark(ucc, spc, rc, r.uc, r.nr < r.nf ? r.spr : r.sp, r.rd, r.nr < r.nf); td(fmt(r.cl), 'num');
       const pc = document.createElement('td'); pc.className = 'num spk';
       pc.append(spark(r, spV));
       tr.append(pc);
@@ -1459,9 +1592,128 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       tr.onclick = pick;
       tr.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
       frag.append(tr);
+      if (p.sel === r.key) frag.append(detInline(r));
     });
     tb.replaceChildren(frag);
+    const on = tb.querySelector('tr.det-first'); if (on && FOCUS.k !== p.sel) { FOCUS.k = p.sel; const y = on.previousSibling.getBoundingClientRect().top; if (y < 80 || y > innerHeight - 160) on.previousSibling.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   });
+
+  // ---------- этажи работы по МОЛам: из КС-6 по МОЛам; где её нет — из строки сверки, если МОЛ на этаже один ----------
+  const MULTI = 'Несколько МОЛов (сводно)';
+  const PMC = { v: null };   // кэш на одну перерисовку свода
+  function pmCache() {
+    const d = dash.data('rd'), M = dash.data('mol'), p = P();
+    const sig = JSON.stringify(p) + '|' + (M.status);
+    if (PMC.v && PMC.v.d === d.data && PMC.v.m === M.data && PMC.v.sig === sig) return PMC.v;
+    const byKey = new Map(), byE = p.grp !== 'w';
+    if (d.status === 'ok') d.data.forEach((r) => { if (!base(r, p)) return; const k = [r.q, byE ? r.e : 'все', r.w, r.u].join('|'); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(r); });
+    byKey.forEach((l) => l.sort((a, b) => coll.compare(a.e, b.e) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999)));
+    const mi = new Map();
+    if (M.status === 'ok') M.data.forEach((x) => { const k = x.q + '|' + normW(x.w); if (!mi.has(k)) mi.set(k, []); mi.get(k).push(x); });
+    PMC.v = { d: d.data, m: M.data, sig, byKey, mi }; return PMC.v;
+  }
+  const NOKS = 'Нет в КС-6';
+  function perMol(key) {
+    const C = pmCache();
+    const rows = C.byKey.get(key) || [];
+    const by = new Map(), add = (mn, x) => { if (!by.has(mn)) by.set(mn, []); by.get(mn).push(x); };
+    const [q, , w] = key.split('|');
+    const md = new Map(); (C.mi.get(q + '|' + normW(w)) || []).forEach((x) => { const k = x.e + '|' + x.f; if (!md.has(k)) md.set(k, []); md.get(k).push(x); });
+    rows.forEach((x) => {
+      const has = [x.rd, x.uc, x.sp, x.cl].some((v) => num(v) != null); if (!has) return;
+      const ms = String(x.mol || '').split(', ').filter(Boolean);
+      if (ms.length <= 1) { add(ms[0] || NOKS, { e: x.e, f: x.f, b: x, uc: x.uc, sp: x.sp, cl: x.cl }); return; }
+      // этаж делят несколько МОЛов — каждому своя строка: СП и АР из КС-6 по МОЛам, «Закрыто» — из разбивки строки сверки (если есть)
+      const sp = (md.get(x.e + '|' + x.f) || []).filter((m) => ms.indexOf(m.mol) >= 0);
+      const ov = {}; String(x.ovl || '').split('; ').forEach((s2) => { const mm = /^(.*) ([\d\s,.]+)$/.exec(s2); if (mm) ov[mm[1]] = parseFloat(mm[2].replace(/\s/g, '').replace(',', '.')); });
+      const sum = (mn, f) => { let t = null; sp.filter((m) => m.mol === mn).forEach((m) => { const v = num(m[f]); if (v != null) t = (t || 0) + v; }); return t; };
+      ms.forEach((mn) => add(mn, { e: x.e, f: x.f, b: x, uc: sum(mn, 'uc'), sp: sum(mn, 'sp'), cl: ov[mn] != null ? ov[mn] : sum(mn, 'cl'), shared: ms.length }));
+    });
+    return { rows, by };
+  }
+
+  // ---------- МОЛы в строке свода: у кого СП стоит, у кого нет ----------
+  const MIDX = { src: null, m: null };
+  function molIdx() {
+    const M = dash.data('mol'); if (M.status !== 'ok') return null;
+    if (MIDX.src === M.data) return MIDX.m;
+    const m = new Map();
+    M.data.forEach((x) => { const k = x.q + '|' + x.e + '|' + normW(x.w); if (!m.has(k)) m.set(k, new Map()); const mm = m.get(k); const o = mm.get(x.mol) || { sp: 0, fl: 0, nosp: 0 }; o.fl++; const v = num(x.sp); if (v) o.sp += v; else o.nosp++; mm.set(x.mol, o); });
+    MIDX.src = M.data; MIDX.m = m; return m;
+  }
+  function molChips(cell, r) {
+    const { by } = perMol(r.key); by.delete(NOKS);
+    if (!by.size) { cell.textContent = r.mol || '—'; return; }
+    [...by.keys()].sort((x, y) => (x === MULTI) - (y === MULTI) || coll.compare(x, y)).forEach((mn) => {
+      const l = by.get(mn), withSp = l.filter((x) => num(x.sp)).length, ch = document.createElement('span');
+      const none = !withSp, part = withSp && withSp < l.length;
+      ch.className = 'mchip' + (none ? ' nosp' : part ? ' part' : '');
+      ch.style.setProperty('--mc', MOLC[mn] || '#8a929c');
+      ch.textContent = mn + (part ? ' · СП на ' + withSp + ' из ' + l.length + ' эт.' : ''); if (none) ch.title = 'У ' + mn + ' СП нет';
+      cell.append(ch);
+    });
+  }
+
+  // ---------- раскрытие строки свода: этажи по каждому МОЛу отдельно ----------
+  const FOCUS = { k: '' };
+  const normW = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const DCOLL = new Set();   // свёрнутые подрядчики в раскрытой строке
+  function detInline(r) {
+    const frag = document.createDocumentFragment();
+    const { by } = perMol(r.key);
+    const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const stOf = (rd, sp, noks) => (noks ? 'rdx' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
+    const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
+    const line = (cls, o) => {
+      const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
+      td(r.q); td(o.e); const wc = td('', 'w'); wc.append(o.wn); td(r.u, 'unit'); td(r.g);
+      const mc = td('', 'mol'); const ch = mk('span', 'mchip' + (o.st === 'nosp' ? ' nosp' : ''), o.mn); ch.style.setProperty('--mc', MOLC[o.mn] || '#8a929c'); mc.append(ch);
+      const rc = td(fmt(o.rd), 'num'); if (o.calc) { const sp = mk('sup', 'calc', 'расч.'); rc.prepend(sp); }
+      if (o.rdTip) { rc.classList.add('tip'); rc.dataset.tip = o.rdTip; rc.tabIndex = 0; }
+      if (o.pdf) { const a = mk('a', 'b sm pdf pdf-ico'); a.href = 'https://drive.google.com/file/d/' + o.pdf + '/view'; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Открыть PDF: ' + (o.doc || '') + (o.pg ? ', стр. ' + o.pg : ''); a.setAttribute('aria-label', a.title); a.onclick = (ev) => ev.stopPropagation(); wc.append(' ', a); }
+      else if (o.doc) { o.wn.title = 'Лист РД: ' + o.doc + (o.pg ? ', стр. ' + o.pg : ''); o.wn.classList.add('has-doc'); }   // название листа — только при наведении
+      const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
+      const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
+      const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
+      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
+      tr.onclick = (ev) => ev.stopPropagation();
+      return tr;
+    };
+    const selM = L(P().mol);   // выбран подрядчик в фильтре — в раскрытии только он
+    const order = [...by.keys()].filter((mn) => !selM.length || selM.indexOf(mn) >= 0).sort((x, y) => (x === NOKS) - (y === NOKS) || (x === MULTI) - (y === MULTI) || coll.compare(x, y));
+    order.forEach((mn) => {
+      const l = by.get(mn).slice().sort((a, b) => coll.compare(a.e, b.e) || floorKey(a.f) - floorKey(b.f));
+      const noks = mn === NOKS; let sr = 0, su = 0, ss = 0, sc = 0, scr = 0, hr = false, hu = false, hs = false, hc = false, calc = false;
+      const fl = l.map((x) => {
+        const b = x.b, rd = num(b.rd), uc = num(x.uc), sp = num(x.sp), cl = num(x.cl);
+        if (rd != null) { sr += rd; hr = true; } if (uc != null) { su += uc; hu = true; } if (sp != null) { ss += sp; hs = true; } if (cl != null) { sc += cl; hc = true; if (rd != null) scr += cl; }
+        const isCalc = rd != null && /расчёт/.test(b.how || ''); calc = calc || isCalc;
+        const wn = mk('span', 'det-fl', /^-?\d+$/.test(String(b.f)) ? 'этаж ' + b.f : b.f);
+        return line('det-row', { e: b.e, wn, mn, rd, uc, sp, cl, calc: isCalc, pdf: /^[\w-]{10,}$/.test(b.pdf || '') ? b.pdf : '', doc: b.doc, pg: b.pg,
+          rdTip: (x.shared ? 'Этаж делят ' + x.shared + ' МОЛа, РД этажа общий. ' : '') + (rd != null && b.how ? 'Как получен РД: ' + b.how : ''),
+          gp: gpOf(b.gpr), st: stOf(rd, sp, noks) });
+      });
+      const wn = mk('span', 'det-mn'); wn.append(mk('b', '', mn === NOKS ? 'РД есть, в КС-6 нет' : 'Итого'), ' · ' + l.length + ' эт.');
+      const RD = hr ? r2(sr) : null, SP = hs ? r2(ss) : null;
+      const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks) });
+      if (order.length > 1 || noks) {
+        // нажатие на строку подрядчика — свернуть / развернуть его этажи
+        const ck = r.key + '|' + mn, shut = DCOLL.has(ck);
+        const ar = mk('span', 'det-ar', shut ? '▸' : '▾'); wn.prepend(ar);
+        head.classList.add('det-tg'); head.tabIndex = 0; head.title = 'Нажмите, чтобы ' + (shut ? 'развернуть' : 'свернуть') + ' этажи';
+        fl.forEach((x) => { x.hidden = shut; });
+        const tg = (ev) => { ev.stopPropagation(); const now = !DCOLL.has(ck); if (now) DCOLL.add(ck); else DCOLL.delete(ck); fl.forEach((x) => { x.hidden = now; }); ar.textContent = now ? '▸' : '▾'; head.title = 'Нажмите, чтобы ' + (now ? 'развернуть' : 'свернуть') + ' этажи'; };
+        head.onclick = tg; head.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tg(ev); } };
+        frag.append(head);
+      }
+      fl.forEach((x) => frag.append(x));   // один МОЛ — итог уже в строке сверху
+    });
+    if (!order.length) { const tr = mk('tr', 'det-row'); const td = mk('td', 'rk-note', 'По этой работе нет этажей с РД или данными КС-6.'); td.colSpan = 13; tr.append(td); frag.append(tr); }
+    const tr = mk('tr', 'det-end'), td = mk('td'); td.colSpan = 13; const close = mk('button', 'b sm det-x', 'Свернуть'); close.type = 'button'; close.onclick = (ev) => { ev.stopPropagation(); dash.setParams({ sel: '' }); }; td.append(close); tr.append(td); frag.append(tr);
+    if (frag.firstChild) frag.firstChild.classList.add('det-first');
+    return frag;
+  }
 
   // ---------- этажи выбранной работы ----------
   function detRows(sel) {
@@ -1477,8 +1729,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const [q, e, w, u] = s.split('|');
     el.textContent = w + ' · ' + q + (e === 'все' ? '' : ' · ' + e) + ' · ' + u;
   });
+  const NWD = { v: null };
   dash.draw('det', (tb) => {
-    const rows = detRows(P().sel);
+    const rows = detRows(P().sel); NWD.v = newRd();
     const frag = document.createDocumentFragment();
     rows.slice(0, 3000).forEach((r) => {
       const tr = document.createElement('tr');
@@ -1487,7 +1740,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       td(r.e); td(r.f); td(r.u || '—', 'unit');
       const drc = td(fmt(num(r.rd)), 'num');
       if (num(r.rd) != null && /расчёт/.test(r.how || '')) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; drc.prepend(sp); }
-      if (num(r.rd) != null && r.how) { drc.classList.add('tip'); drc.dataset.tip = 'Как получен РД: ' + r.how; drc.tabIndex = 0; } td(fmt(num(r.uc)), 'num'); spCell(td(fmt(num(r.sp)), 'num'), num(r.sp), num(r.rd)); const clc = td(fmt(num(r.cl)), 'num');
+      if (num(r.rd) != null && r.how) { drc.classList.add('tip'); drc.dataset.tip = 'Как получен РД: ' + r.how; drc.tabIndex = 0; }
+      if (num(r.rd) != null && NWD.v) { const t = newAt(NWD.v, r); if (t) { const nb = document.createElement('span'); nb.className = 'rd-new'; const dd = new Date(t); nb.textContent = 'новый ' + String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0'); drc.append(' ', nb); tr.classList.add('is-new'); } }
+      const duc = td(fmt(num(r.uc)), 'num'), dsp = td(fmt(num(r.sp)), 'num'); mark(duc, dsp, drc, num(r.uc), num(r.sp), num(r.rd)); const clc = td(fmt(num(r.cl)), 'num');
       if (/ЗАКРЫТО БОЛЬШЕ/.test(r.chk || '')) { clc.classList.add('tip', 'clover'); clc.dataset.tip = r.chk.split('; ').filter((x) => !/^РД расчётный/.test(x)).join('\n'); clc.tabIndex = 0; }
       const dm = td(r.ovl || r.mol || '—', 'mol'); if (r.ovl) dm.classList.add('ovl');
       td(r.gpr || '—');
@@ -1534,7 +1789,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const cnt = (seg, test) => document.querySelectorAll('#seg-' + seg + ' [data-v]').forEach((b) => {
         if (!b.dataset.v) { b.disabled = false; b.classList.remove('qdim'); b.removeAttribute('aria-valuenow'); return; }
         const n = sv.data.filter((r) => test(r, b.dataset.v)).length;
-        b.setAttribute('aria-valuenow', String(n));
+        b.setAttribute('aria-valuenow', String(n)); b.dataset.n = String(n);
         b.classList.toggle('qdim', n === 0);
         b.disabled = n === 0 && !b.classList.contains('on');
       });
@@ -1561,7 +1816,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       b.classList.toggle('qhas', has);
       b.classList.toggle('qdim', !!p.mol && !!b.dataset.v && !has);
     });
-    document.querySelectorAll('#detail').forEach((s) => { s.hidden = !p.sel; });
+    document.querySelectorAll('#detail').forEach((s) => { s.hidden = true; });
     document.querySelectorAll('#t-svod th[data-sort]').forEach((th) => {
       if (th.dataset.sort === sortKey) th.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending');
       else th.removeAttribute('aria-sort');
@@ -1582,7 +1837,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   document.querySelectorAll('#rk-close').forEach((b) => b.addEventListener('click', () => dash.setParams({ sel: '' })));
   document.querySelectorAll('#t-svod th[data-sort]').forEach((th) => th.addEventListener('click', () => {
     const k = th.dataset.sort;
-    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['rd', 'sp', 'cl', 'pct'].indexOf(k) >= 0 ? -1 : 1; }
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['rd', 'uc', 'sp', 'cl', 'pct'].indexOf(k) >= 0 ? -1 : 1; }
     syncUi(); dash.draw('svod');
   }));
 
@@ -1615,9 +1870,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         .sort((a, b) => coll.compare(a.q, b.q) || coll.compare(a.e, b.e) || coll.compare(a.w, b.w) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999));
       const sheets = [
         {
-          name: 'Свод', pct: [10],
-          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Работа КС-6', w: 48 }, { h: 'Ед.', w: 7 }, { h: 'Группа', w: 14 }, { h: 'МОЛ', w: 20 }, { h: 'РД', w: 12 }, { h: 'РД расчётный', w: 11 }, { h: 'СП', w: 12 }, { h: 'Закрыто', w: 12 }, { h: 'Закрыто от РД', w: 12 }, { h: 'ГПР', w: 16 }, { h: 'Сверка с РД', w: 16 }, { h: 'Этажей с пересечением МОЛов', w: 14 }],
-          rows: svod.map((r) => [r.q, r.e, r.w, r.u, r.g, r.mol, r.rd, r.rd != null && r.calc ? 'да' : '', r.sp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, r.stt, r.ov || null]),
+          name: 'Свод', pct: [11],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Работа КС-6', w: 48 }, { h: 'Ед.', w: 7 }, { h: 'Группа', w: 14 }, { h: 'МОЛ', w: 20 }, { h: 'РД', w: 12 }, { h: 'РД расчётный', w: 11 }, { h: 'АР', w: 12 }, { h: 'СП', w: 12 }, { h: 'Закрыто', w: 12 }, { h: 'Закрыто от РД', w: 12 }, { h: 'ГПР', w: 16 }, { h: 'Сверка с РД', w: 16 }, { h: 'Этажей с пересечением МОЛов', w: 14 }],
+          rows: svod.map((r) => [r.q, r.e, r.w, r.u, r.g, r.mol, r.rd, r.rd != null && r.calc ? 'да' : '', r.uc, r.sp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, r.stt, r.ov || null]),
         },
         {
           name: 'По этажам', pct: [14],
@@ -1674,6 +1929,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
   // ---------- данные ----------
   const drafts = () => rows('pu_drafts');
+  // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
+  const newsList = () => { const r = rows('pu_runs').find((x) => x.id === 'latest'); return r ? arr(r.news).filter((x) => !/закрыто/i.test(x.what || '')) : []; };
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
   const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
   const LIST = {
@@ -1686,7 +1943,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const cnt = {
     drafts: () => LIST.drafts().length, acc: () => LIST.acc().length, applied: () => LIST.applied().length,
     rej: () => LIST.rej().length, nord: () => LIST.nord().length,
-    news: () => { const r = run(); return r ? arr(r.news).length : 0; },
+    news: () => newsList().length,
     req: () => rows('pu_requests').filter((r) => r.status !== 'done').length,
   };
   dash.draw('pu-badge', (e) => { const n = cnt.drafts(); e.textContent = n ? String(n) : ''; });
@@ -1748,13 +2005,34 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     }));
   });
   const XL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2.5h6.5L16 7v10.5H5z"/><path d="M11.5 2.5V7H16"/><path d="m8 10 4 5m0-5-4 5"/></svg>';
+  // Excel пульта — собирается здесь же, из черновиков (без перехода на Диск)
+  const XKIND = { rule: 'По аналогии с другими корпусами', calc: 'Расчёт по чертежам', nord: 'Нет чертежей' };
+  const stName = (d) => d.applied ? 'Записан в РД' : d.status === 'accepted' ? 'Принят' : isRework(d) ? 'На доработку' : d.status === 'rejected' ? 'Отклонён' : 'Черновик — ждёт решения';
+  const numv = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
+  const srcTxt = (v) => { let a = arr(v); if (!a.length && typeof v === 'string') { try { a = JSON.parse(v.replace(/'/g, '"')); } catch (e) { a = []; } } return (Array.isArray(a) ? a : []).map((x) => [x.doc, x.sheet].filter(Boolean).join(', ')).join('; '); };
+  async function saveXls(btn) {
+    const ord = { 'Черновик — ждёт решения': 0, 'На доработку': 1, 'Принят': 2, 'Отклонён': 3, 'Записан в РД': 4 };
+    const list = drafts().slice().sort((a, b) => ord[stName(a)] - ord[stName(b)] || String(a.q).localeCompare(b.q) || String(a.e).localeCompare(b.e, 'ru', { numeric: true }));
+    const sheets = [{
+      name: 'Пульт',
+      cols: [{ h: 'Статус', w: 22 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Объём (итого)', w: 13 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
+      rows: list.map((d) => [stName(d), d.q, d.e, d.floors || '', d.w, d.u, numv(d.total), numv(d.cl), d.mol || '', XKIND[d.kind] || '', srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']),
+    }];
+    const t = btn.textContent; btn.disabled = true;
+    try {
+      const blob = await window.rkXlsx(sheets);
+      const dl = await claude.use('downloads');
+      const n = new Date();
+      if (dl) await dl.save({ filename: 'Пульт сверки ' + p2(n.getDate()) + '.' + p2(n.getMonth() + 1) + '.xlsx', data: blob });
+    } catch (e) { /* отказ от сохранения — ничего не делаем */ } finally { btn.disabled = false; btn.textContent = t; }
+  }
   dash.draw('pu-xls', (e) => {
-    const r = run(); e.replaceChildren();
-    if (r && r.xlsx && /^https:\/\//.test(String(r.xlsx))) {
-      const a = el('a', 'pv-btn'); a.href = r.xlsx; a.target = '_blank'; a.rel = 'noopener';
-      const ic = el('span', 'pv-xl-ico'); ic.append(svg(XL)); ic.firstChild.setAttribute('style', 'width:16px;height:16px');
-      a.append(ic, document.createTextNode('Excel последнего расчёта')); e.append(a);
-    } else { const s = el('span', 'pv-btn pv-off'); s.append(svg(XL), document.createTextNode('Excel появится после расчёта')); e.append(s); }
+    e.replaceChildren();
+    const b = el('button', 'pv-btn'); b.type = 'button';
+    const ic = el('span', 'pv-xl-ico'); ic.append(svg(XL)); ic.firstChild.setAttribute('style', 'width:16px;height:16px');
+    b.append(ic, document.createTextNode('Скачать Excel пульта'));
+    b.title = 'Все черновики и решения одной таблицей';
+    b.disabled = !drafts().length; b.onclick = () => saveXls(b); e.append(b);
   });
 
   // ---------- разбор справки «как посчитано» ----------
@@ -1772,6 +2050,44 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       else out.text.push(x);
     });
     return out;
+  }
+  const cut = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, '') + '…' : t; };
+  const stripP = (t) => { let x = String(t), y; do { y = x; x = x.replace(/\s*\(([^()]*)\)/g, (m, inn) => (/[а-яё]{3,}/i.test(inn) ? '' : '⟨' + inn + '⟩')); } while (x !== y); return x.replace(/⟨/g, '(').replace(/⟩/g, ')').replace(/\s*https?:\/\/\S+/g, '').trim(); };
+  function shortLine(h, nord) {
+    if (nord) return cut(stripP(h.warn.find((x) => /нужен|нужна|нужны|нет/i.test(x)) || h.text[0] || h.warn[0] || ''), 120);
+    const f = h.form.find((x) => !/^итог/i.test(x)) || h.form[0];
+    if (f) { let x = stripP(f); const m = x.match(/^.*=\s*[\d\s.,]+\s*[^\s,;.()]*/); if (m) x = m[0]; return { f: x }; }
+    return cut(stripP(h.text[0] || ''), 140);
+  }
+  // формула в столбик: подпись, каждое слагаемое с новой строки, итог отдельно
+  function fml(str) {
+    let s = String(str).trim(), cap = '';
+    const ci = s.indexOf(':'), di = s.search(/\d/);
+    if (ci > 0 && (di < 0 || ci < di)) { cap = s.slice(0, ci).trim(); s = s.slice(ci + 1).trim(); }
+    const parts = []; let depth = 0, cur = '', op = '';
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '(') depth++; else if (ch === ')') depth--;
+      if (!depth && /[+×÷=−]/.test(ch) && s[i - 1] === ' ' && s[i + 1] === ' ') { parts.push([op, cur.trim()]); op = ch; cur = ''; continue; }
+      cur += ch;
+    }
+    parts.push([op, cur.trim()]);
+    const box = el('div', 'pv-fml');
+    if (cap) box.append(el('div', 'pv-fcap', cap.replace(/^[а-яё]/, (c) => c.toUpperCase())));
+    parts.forEach(([o, t]) => {
+      if (!t) return;
+      const row = el('div', 'pv-frow' + (o === '=' ? ' res' : ''));
+      const m = /^(.*?\S)\s+((?:\d{1,3}(?:\s\d{3})+|\d+)(?:[.,]\d+)?\s*[^\s\d()]*)$/.exec(t);
+      const name = m && /[A-Za-zА-Яа-яЁё]/.test(m[1]) && !/[×+=]/.test(m[1]) ? m[1] : '', val = name ? m[2] : t;
+      row.append(el('span', 'o', o), el('span', 'n', name), el('span', 'v', val));
+      box.append(row);
+    });
+    return box;
+  }
+  function linkify(t) {
+    const p = el('p', ''); let last = 0; const re = /https?:\/\/[^\s),]+/g; let m;
+    while ((m = re.exec(t))) { p.append(document.createTextNode(t.slice(last, m.index))); const a = el('a', '', 'ссылка'); a.href = m[0]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); last = m.index + m[0].length; }
+    p.append(document.createTextNode(t.slice(last))); return p;
   }
   const KIND = { rule: ['По аналогии с другими корпусами', 'b-rule', '≡'], calc: ['Расчёт по чертежам', 'b-calc', '✎'], nord: ['Нет чертежей', 'b-nord', '∅'] };
 
@@ -1826,30 +2142,31 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     }
     if (d.cl != null && d.cl !== '') R.append(el('span', 'c', 'закрыто по КС-6: ' + nf(d.cl)));
     head.append(L, R); c.append(head);
-    // как посчитано
-    if (h.text.length || h.form.length) {
-      const b = el('div', 'pv-blk'); b.append(el('div', 'pv-lbl', d.kind === 'nord' ? 'Почему нет РД' : 'Как посчитано'));
-      if (h.text.length) b.append(el('p', 'pv-txt', h.text.join(' ')));
-      h.form.forEach((f) => b.append(el('div', 'pv-f', f)));
-      c.append(b);
-    }
-    if (h.warn.length) {
-      const w = el('div', 'pv-warn'), body = el('div'), ul = el('ul');
-      h.warn.forEach((x) => ul.append(el('li', '', x)));
-      body.append(el('b', '', d.kind === 'nord' ? 'Чего не хватает' : 'На что обратить внимание / допущения'), ul);
-      w.append(el('i', '', '!'), body); c.append(w);
-    }
+    // коротко: одна строка расчёта; всё остальное — под «Подробнее»
+    const sl = shortLine(h, d.kind === 'nord');
+    if (sl && sl.f) c.append(fml(sl.f));
+    else if (sl) { const b = el('div', 'pv-short'); b.append(el('span', 'pv-lbl', d.kind === 'nord' ? 'Нет чертежей' : 'Расчёт'), el('span', 'pv-sf', sl)); c.append(b); }
+    const alert = h.warn.find((x) => /^(внимание|уточн)|уточнить|проверить/i.test(x));
+    if (alert && d.kind !== 'nord') { const w = el('div', 'pv-warn1'); w.append(el('i', '', '!'), el('span', '', cut(alert, 140))); c.append(w); }
     const src = arr(d.src);
     if (src.length) {
-      const b = el('div', 'pv-blk'); b.append(el('div', 'pv-lbl', 'Источник в РД'));
       const s = el('div', 'pv-src');
       src.forEach((x) => {
         const u = pdfUrl(x.pdf), t = el(u ? 'a' : 'span', 'pv-src-t');
         if (u) { t.href = u; t.target = '_blank'; t.rel = 'noopener'; t.append(el('span', 'pdf', 'PDF')); }
-        t.append(el('b', '', esc(x.doc || 'Документ'))); if (x.sheet) t.append(el('em', '', esc(x.sheet)));
+        t.append(el('b', '', esc(x.doc || 'Документ'))); if (x.sheet) t.append(el('em', '', cut(esc(x.sheet), 40)));
         s.append(t);
       });
-      b.append(s); c.append(b);
+      c.append(s);
+    }
+    if (d.how) {
+      const det = el('details', 'pv-more'); det.append(el('summary', '', 'Подробнее'));
+      const box = el('div', 'pv-more-b');
+      const shown = sl && sl.f ? stripP(sl.f) : String(sl || '');
+      const pts = sentences(String(d.how).replace(/^расч[её]тно\s*:\s*/i, '').replace(/^нет рд\s*:\s*/i, ''))
+        .map((x) => stripP(x)).filter((x) => x && x.length > 3 && shown.indexOf(x.slice(0, 30)) < 0 && x !== alert && !/^итог/i.test(x))
+        .slice(0, 3);
+      if (pts.length) { const ul = el('ul'); pts.forEach((x) => ul.append(el('li', '', cut(x, 110)))); box.append(ul); det.append(box); c.append(det); }
     }
     // действия
     const act = el('div', 'pv-act');
@@ -1891,7 +2208,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     return el('span', 'pv-chg', s);
   };
   dash.draw('pu-news', (tb) => {
-    const r = run(), n = r ? arr(r.news) : [];
+    const n = newsList();
     const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); return tr; };
     if (!n.length) { tb.replaceChildren(tr0('Список появится после первого расчёта.')); return; }
     // фильтр по подрядчику — строкой над таблицей
