@@ -521,6 +521,183 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pu-url{width:100%;max-width:560px;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--rk-line);border-radius:6px;background:var(--color-bg);color:var(--rk-ink);margin-top:4px;display:block}
 .rk .pu-form h3{grid-column:1/-1;margin:0;font-size:15px;color:var(--rk-ink)}
 @media (max-width:600px){.rk .pu-card{grid-template-columns:minmax(0,1fr)}.rk .pu-big{text-align:left}}
+/* ---------- Пульт (новый вид) ---------- */
+.rk .pv,.rk .pv-dlg{--pv-acc:#2458d3;--pv-acc-h:#1c47ad;--pv-acc-soft:#eef3fd;--pv-ok:#15803d;--pv-ok-soft:#ecf8f0;--pv-bad:#c62828;--pv-bad-soft:#fdf0f0;--pv-warn:#a15c00;--pv-warn-line:#f2c66d;--pv-warn-soft:#fffaeb;--pv-line:#e6e9ef;--pv-mut:#5f6773;--pv-bg:#f6f7f9;--pv-r:16px}
+.rk .pv{display:flex;flex-direction:column;gap:24px;font-size:15px;line-height:1.5}
+.rk .pv svg,.rk .pv-dlg svg{width:18px;height:18px;flex:none}
+/* кнопки */
+.rk .pv-btn{font:inherit;font-size:15px;font-weight:600;line-height:1;display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid #d5dae3;background:#fff;color:#1b1f24;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,box-shadow .15s}
+.rk .pv-btn:hover{background:#f3f5f8;border-color:#c3cad6}
+.rk .pv-btn:focus-visible{outline:3px solid rgba(36,88,211,.35);outline-offset:2px}
+.rk .pv-btn[disabled]{opacity:.55;cursor:default}
+.rk .pv-btn.pv-acc{background:var(--pv-acc);border-color:var(--pv-acc);color:#fff;box-shadow:0 2px 8px rgba(36,88,211,.25)}
+.rk .pv-btn.pv-acc:hover{background:var(--pv-acc-h)}
+.rk .pv-btn.pv-new{background:var(--pv-acc-soft);border-color:#c9d8f6;color:var(--pv-acc)}
+.rk .pv-btn.pv-new:hover{background:#e2ebfc}
+.rk .pv-btn.pv-ok{background:var(--pv-ok);border-color:var(--pv-ok);color:#fff}
+.rk .pv-btn.pv-ok:hover{background:#116a32}
+.rk .pv-btn.pv-no{color:var(--pv-bad);border-color:#efc2c2}
+.rk .pv-btn.pv-no:hover{background:var(--pv-bad-soft)}
+.rk .pv-btn.pv-rew{color:var(--pv-warn);border-color:var(--pv-warn-line)}
+.rk .pv-btn.pv-rew:hover{background:var(--pv-warn-soft)}
+.rk .pv-btn.pv-sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+.rk .pv-btn.pv-off{color:var(--pv-mut);cursor:default;background:#fafbfc}
+.rk .pv-xl-ico{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#1d7a46;color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em}
+/* верхняя панель */
+.rk .pv-top{background:#fff;border:1px solid var(--pv-line);border-radius:var(--pv-r);padding:24px 28px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.rk .pv-top-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.rk .pv-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.rk .pv-status{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rk .pv-upd{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.rk .pv-pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;border-radius:99px;padding:6px 14px 6px 12px}
+.rk .pv-pill::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.rk .pv-pill.ok{background:var(--pv-ok-soft);color:var(--pv-ok)}
+.rk .pv-pill.run{background:#fff6d6;color:#9a6700}
+.rk .pv-pill.run::before{animation:pvPulse 1.2s ease-in-out infinite}
+.rk .pv-pill.none{background:#f1f3f6;color:var(--pv-mut)}
+@keyframes pvPulse{50%{opacity:.25}}
+.rk .pv-sub{font-size:13.5px;color:var(--pv-mut)}
+.rk .pv-top .pu-msg{margin:0;font-size:14px;padding:10px 14px;border-radius:10px;background:var(--pv-bg)}
+.rk .pv-top .pu-msg.ok{background:var(--pv-ok-soft);color:var(--pv-ok)}
+.rk .pv-top .pu-msg.bad{background:var(--pv-bad-soft);color:var(--pv-bad)}
+/* показатели */
+.rk .pv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,40%),1fr));gap:14px}
+.rk .pv-kpi{font:inherit;text-align:left;cursor:pointer;background:var(--pv-bg);border:2px solid transparent;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;color:inherit;transition:background .15s,border-color .15s,box-shadow .15s}
+.rk .pv-kpi:hover{background:#eef1f5}
+.rk .pv-kpi:focus-visible{outline:3px solid rgba(36,88,211,.35);outline-offset:2px}
+.rk .pv-kpi b{font-size:34px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk .pv-kpi span{font-size:14px;font-weight:600}
+.rk .pv-kpi small{font-size:12.5px;color:var(--pv-mut);line-height:1.35}
+.rk .pv-kpi.on{background:#fff;border-color:var(--pv-acc);box-shadow:0 4px 14px rgba(36,88,211,.14)}
+.rk .pv-kpi.k-drafts b{color:var(--pv-acc)}
+.rk .pv-kpi.k-acc b{color:var(--pv-ok)}
+.rk .pv-kpi.k-applied b{color:#0f5132}
+.rk .pv-kpi.k-news b{color:#6b3fb8}
+.rk .pv-kpi.k-nord b{color:var(--pv-mut)}
+/* подробности */
+.rk .pv-note{border-top:1px solid var(--pv-line);padding-top:14px}
+.rk .pv-note summary{cursor:pointer;color:var(--pv-mut);font-size:14px;font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:8px}
+.rk .pv-note summary::-webkit-details-marker{display:none}
+.rk .pv-note summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.rk .pv-note[open] summary::before{transform:rotate(45deg)}
+.rk .pv-note ul{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:110ch;color:#3a414b;font-size:14px}
+.rk .pv-note li.w{color:var(--pv-warn)}
+/* основная часть */
+.rk .pv-main{display:flex;flex-direction:column;gap:16px}
+.rk .pv-main-h{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--pv-line)}
+.rk .pv-main-h .pv-btn{margin-bottom:10px}
+.rk .pv .pu-tabs{display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0}
+.rk .pv .pu-tab{font:inherit;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--pv-mut);padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.rk .pv .pu-tab:hover{color:#1b1f24}
+.rk .pv .pu-tab.on{color:#1b1f24;font-weight:600;border-bottom-color:var(--pv-acc)}
+.rk .pv .pu-tab i{font-style:normal;font-size:12.5px;font-weight:600;background:#edf0f4;color:#3a414b;border-radius:99px;padding:2px 9px;margin:0}
+.rk .pv .pu-tab.on i{background:var(--pv-acc);color:#fff}
+.rk .pv .pu-panel{padding:0}
+.rk .pv-hint{margin:0;color:var(--pv-mut);font-size:14px}
+.rk .pv-hint:empty{display:none}
+.rk .pv-empty{color:var(--pv-mut);padding:40px 0;text-align:center;font-size:15px;background:#fff;border:1px dashed #d5dae3;border-radius:var(--pv-r)}
+/* карточки */
+.rk .pv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:20px;align-items:start}
+.rk .pv-card{background:#fff;border:1px solid var(--pv-line);border-radius:var(--pv-r);padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.rk .pv-card.st-accepted{border-top:4px solid var(--pv-ok)}
+.rk .pv-card.st-rejected{border-top:4px solid var(--pv-bad)}
+.rk .pv-card.st-rework{border-top:4px solid var(--pv-warn-line)}
+.rk .pv-card.st-applied{border-top:4px solid #0f5132}
+.rk .pv-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
+.rk .pv-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rk .pv-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 11px;border:1px solid transparent}
+.rk .pv-badge.b-rule{background:#eef3fd;color:#2458d3;border-color:#d3e0fa}
+.rk .pv-badge.b-calc{background:#fff4e0;color:#9a5b00;border-color:#f6dcae}
+.rk .pv-badge.b-nord{background:#f1f3f6;color:#4b525c;border-color:#dfe3e9}
+.rk .pv-badge.b-est{background:#fff;color:#9a5b00;border-color:#f2c66d}
+.rk .pv-card h3{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.012em}
+.rk .pv-where{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14px;color:var(--pv-mut)}
+.rk .pv-where b{color:#1b1f24;font-weight:600}
+.rk .pv-num{text-align:right;white-space:nowrap;background:var(--pv-bg);border-radius:12px;padding:12px 16px;min-width:150px}
+.rk .pv-num .v{font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk .pv-num .u{font-size:16px;font-weight:600;color:var(--pv-mut);margin-left:4px}
+.rk .pv-num .l{display:block;font-size:12.5px;color:var(--pv-mut);margin-top:2px}
+.rk .pv-num .t{display:block;font-size:15px;font-weight:600;margin-top:8px;padding-top:8px;border-top:1px solid #e1e5eb}
+.rk .pv-num .c{display:block;font-size:12.5px;color:var(--pv-mut)}
+.rk .pv-num.none .v{font-size:22px;color:var(--pv-mut)}
+.rk .pv-blk{display:flex;flex-direction:column;gap:10px}
+.rk .pv-lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--pv-mut)}
+.rk .pv-txt{margin:0;font-size:15px;color:#2b3139}
+.rk .pv-f{background:#f2f5fa;border:1px solid #e3e9f2;border-radius:10px;padding:12px 16px;font-size:15px;font-variant-numeric:tabular-nums;color:#1b2b4a;line-height:1.55}
+.rk .pv-f + .pv-f{margin-top:-2px}
+.rk .pv-warn{display:flex;gap:12px;background:var(--pv-warn-soft);border:1px solid var(--pv-warn-line);border-radius:12px;padding:14px 16px}
+.rk .pv-warn > i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#fde7b0;color:#8a5200;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.rk .pv-warn b{display:block;font-size:13px;color:#7a4a00;margin-bottom:4px}
+.rk .pv-warn ul{margin:0;padding-left:18px;font-size:14.5px;color:#4d3a12;display:flex;flex-direction:column;gap:4px}
+.rk .pv-src{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rk .pv-src-t{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;border:1px solid #d5dae3;border-radius:10px;padding:6px 12px;color:#1b1f24;text-decoration:none;background:#fff;max-width:100%}
+.rk .pv-src-t b{font-weight:600}
+.rk .pv-src-t em{font-style:normal;color:var(--pv-mut)}
+.rk a.pv-src-t{color:var(--pv-acc);border-color:#c9d8f6}
+.rk a.pv-src-t:hover{background:var(--pv-acc-soft)}
+.rk .pv-src-t .pdf{font-size:9.5px;font-weight:800;background:#d93a2b;color:#fff;padding:2px 4px;border-radius:4px}
+.rk .pv-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--pv-line);padding-top:18px}
+.rk .pv-act .pv-gap{flex:1}
+.rk .pv-state{font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.rk .pv-state.ok{color:var(--pv-ok)}.rk .pv-state.bad{color:var(--pv-bad)}.rk .pv-state.rew{color:var(--pv-warn)}.rk .pv-state.done{color:#0f5132}
+.rk .pv-state small{font-weight:400;color:var(--pv-mut);font-size:13.5px}
+.rk .pv-why{width:100%;display:flex;flex-direction:column;gap:10px;background:var(--pv-bg);border-radius:12px;padding:14px 16px}
+.rk .pv-why label{font-size:14px;font-weight:600}
+.rk .pv-why textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid #cfd5df;border-radius:10px;resize:vertical;min-height:64px;background:#fff;color:#1b1f24}
+.rk .pv-why textarea:focus{outline:3px solid rgba(36,88,211,.25);border-color:var(--pv-acc)}
+.rk .pv-why .row{display:flex;gap:10px;flex-wrap:wrap}
+.rk .pv-why .err{color:var(--pv-bad);font-size:13.5px;margin:0}
+.rk .pv-cmt{font-size:14px;color:#3a414b;background:var(--pv-bg);border-radius:10px;padding:8px 12px;width:100%}
+/* таблицы */
+.rk .pv-tbl{background:#fff;border:1px solid var(--pv-line);border-radius:var(--pv-r);overflow:auto;max-height:70vh}
+.rk .pv-tbl table{width:100%;border-collapse:collapse;font-size:14.5px}
+.rk .pv-tbl th{position:sticky;top:0;background:#fafbfc;text-align:left;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pv-mut);padding:14px 18px;border-bottom:1px solid var(--pv-line);cursor:default}
+.rk .pv-tbl td{padding:14px 18px;border-bottom:1px solid #f0f2f5;vertical-align:top}
+.rk .pv-tbl tr:last-child td{border-bottom:0}
+.rk .pv-tbl tbody tr:hover td{background:#fafbfd}
+.rk .pv-tbl td.pmol{font-size:14.5px;color:#1b1f24;font-weight:600;white-space:nowrap}
+.rk .pv-tbl td.ef{white-space:nowrap}
+.rk .pv-tbl td.ef small{display:block;color:var(--pv-mut);font-size:13px}
+.rk .pv-chg{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#f1ecfb;color:#5b34a3}
+.rk .pv-chg.gone{background:var(--pv-bad-soft);color:var(--pv-bad)}
+.rk .pv-chg.cl{background:var(--pv-ok-soft);color:var(--pv-ok)}
+.rk .pv-st{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#fff6d6;color:#9a6700;white-space:nowrap}
+.rk .pv-st.done{background:var(--pv-ok-soft);color:var(--pv-ok)}
+.rk .pv-tbl .pv-sub{display:block;margin-top:2px}
+/* окно заявки */
+.rk .pv-dlg{border:0;border-radius:20px;padding:0;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 40px);box-shadow:0 24px 60px rgba(16,24,40,.3);color:#1b1f24}
+.rk .pv-dlg::backdrop{background:rgba(20,28,40,.45)}
+.rk .pv-dlg-h{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 0}
+.rk .pv-dlg-h h2{font-size:22px;font-weight:650;margin:0}
+.rk .pv-x{font:inherit;font-size:18px;border:0;background:#f1f3f6;border-radius:50%;width:38px;height:38px;cursor:pointer;color:#4b525c}
+.rk .pv-x:hover{background:#e5e8ed}
+.rk .pv-seg{display:flex;gap:4px;background:#f1f3f6;border-radius:12px;padding:4px;margin:18px 28px 0}
+.rk .pv-seg button{flex:1;font:inherit;font-size:15px;font-weight:600;border:0;background:none;border-radius:9px;padding:10px 12px;cursor:pointer;color:var(--pv-mut)}
+.rk .pv-seg button.on{background:#fff;color:#1b1f24;box-shadow:0 1px 4px rgba(16,24,40,.12)}
+.rk .pv-dlg .pu-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:none;border:0;border-radius:0;padding:20px 28px 26px;margin:0}
+.rk .pv-dlg .pu-form[hidden]{display:none}
+.rk .pv-dlg .pu-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#1b1f24}
+.rk .pv-dlg .pu-form small{font-size:12.5px;font-weight:400;color:var(--pv-mut)}
+.rk .pv-dlg .pu-form input,.rk .pv-dlg .pu-form select,.rk .pv-dlg .pu-form textarea{font:inherit;font-size:15px;font-weight:400;padding:10px 12px;border:1px solid #cfd5df;border-radius:10px;background:#fff;color:#1b1f24;min-height:44px;box-sizing:border-box;width:100%}
+.rk .pv-dlg .pu-form textarea{resize:vertical}
+.rk .pv-dlg .pu-form :is(input,select,textarea):focus{outline:3px solid rgba(36,88,211,.25);border-color:var(--pv-acc)}
+.rk .pv-dlg .pu-form .wide,.rk .pv-dlg .pu-form .pu-msg,.rk .pv-dlg .pv-lead,.rk .pv-dlg .pv-dlg-f{grid-column:1/-1}
+.rk .pv-dlg .pv-lead{margin:0;font-size:14.5px;color:#3a414b;background:var(--pv-acc-soft);border-radius:12px;padding:12px 16px}
+.rk .pv-dlg .pu-msg{margin:0;font-size:14px;padding:10px 14px;border-radius:10px}
+.rk .pv-dlg .pu-msg.ok{background:var(--pv-ok-soft);color:var(--pv-ok)}
+.rk .pv-dlg .pu-msg.bad{background:var(--pv-bad-soft);color:var(--pv-bad)}
+.rk .pv-dlg-f{display:flex;justify-content:flex-end}
+.rk .pv-dlg .pu-form button{grid-column:auto;justify-self:auto}
+.sv-ro .pv-pto,.sv-ro .pv-act button,.sv-ro .pv-why{display:none!important}
+@media (max-width:720px){
+  .rk .pv-top{padding:18px}
+  .rk .pv-head{grid-template-columns:1fr}
+  .rk .pv-num{text-align:left}
+  .rk .pv-card{padding:18px}
+  .rk .pv-dlg .pu-form{grid-template-columns:1fr;padding:18px}
+  .rk .pv-seg{margin:14px 18px 0}.rk .pv-dlg-h{padding:18px 18px 0}
+  .rk .pv-btn{min-height:44px;padding:0 16px}
+}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -543,7 +720,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   <p class="rk-msg pu-msg pu-s-1" hidden>Отправляю команду на расчёт…</p>
   <p class="rk-msg pu-msg ok pu-s-ok" hidden>Расчёт запущен. Он идёт 10–30 минут: Claude заберёт свежий лист «КС6», внесёт принятые решения и выложит новые черновики. Пульт обновится сам (раз в 2 минуты), РД на Диске — в течение 15 минут после расчёта.</p>
   <p class="rk-msg pu-msg bad pu-s-ewait" hidden>Расчёт уже запускали меньше 10 минут назад — он ещё идёт, подождите.</p>
-  <p class="rk-msg pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 5).</p>
+  <p class="rk-msg pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 6).</p>
   <p class="rk-msg pu-msg bad pu-s-erun" hidden>Не удалось запустить расчёт. Проверьте интернет и нажмите ещё раз; если повторяется — напишите Claude в чат.</p>
   <p class="rk-msg bad" id="rk-msg-err" hidden>Не удалось сохранить файл. Повторите.</p>
 
@@ -701,95 +878,124 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   </div>
 
   <div class="rk-page" id="pg-pult" hidden>
-  <section class="rk-card" id="pu-run" aria-label="Расчёт">
-    <div class="rk-card-h">
-      <h2>Расчёт РД по КС-6</h2>
-      <div class="pu-btns">
+  <div class="pv">
+  <section class="pv-top" id="pu-run" aria-label="Расчёт">
+    <div class="pv-top-row">
+      <div class="pv-status" data-draw="pu-status" data-source="pu_runs">—</div>
+      <div class="pv-btns">
         <span data-draw="pu-xls" data-source="pu_runs"></span>
-        <button class="b pri pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">Обновить сейчас</button>
+        <button class="pv-btn pv-acc pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16.5 3.5v3.6h-3.6"/></svg>Обновить сейчас</button>
       </div>
     </div>
-    <div class="pu-pad">
-      <p class="pu-runline" data-draw="pu-runline" data-source="pu_runs">—</p>
-      <p class="pu-msg pu-s-1" hidden>Отправляю команду на расчёт…</p>
-      <p class="pu-msg ok pu-s-ok" hidden>Расчёт запущен. Он идёт 10–30 минут: Claude заберёт свежий лист «КС6», внесёт принятые решения и выложит новые черновики. Пульт обновится сам (раз в 2 минуты), РД на Диске — в течение 15 минут после расчёта.</p>
-      <p class="pu-msg bad pu-s-ewait" hidden>Расчёт уже запускали меньше 10 минут назад — он ещё идёт, подождите.</p>
-      <p class="pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 5).</p>
-      <p class="pu-msg bad pu-s-erun" hidden>Не удалось запустить расчёт. Проверьте интернет и нажмите ещё раз; если повторяется — напишите Claude в чат.</p>
-      <p class="pu-msg bad" id="pu-m-save" hidden>Не сохранилось. Проверьте интернет и нажмите ещё раз (принимать и отклонять можно только в режиме ПТО).</p>
-      <div class="pu-kpis" data-draw="pu-kpis" data-source="pu_drafts"></div>
-    </div>
+    <p class="pu-msg pu-s-1" hidden>Отправляю команду на расчёт…</p>
+    <p class="pu-msg ok pu-s-ok" hidden>Расчёт запущен. Он идёт 10–30 минут: Claude заберёт свежий лист «КС6», внесёт принятые решения и выложит новые черновики. Пульт обновится сам (раз в 2 минуты), РД на Диске — в течение 15 минут после расчёта.</p>
+    <p class="pu-msg bad pu-s-ewait" hidden>Расчёт уже запускали меньше 10 минут назад — он ещё идёт, подождите.</p>
+    <p class="pu-msg bad pu-s-eno" hidden>Запуск не настроен: в Google-скрипте нет FIRE_URL и FIRE_TOKEN (инструкция, шаг 6).</p>
+    <p class="pu-msg bad pu-s-erun" hidden>Не удалось запустить расчёт. Проверьте интернет и нажмите ещё раз; если повторяется — напишите Claude в чат.</p>
+    <p class="pu-msg bad" id="pu-m-save" hidden>Не сохранилось. Проверьте интернет и нажмите ещё раз (принимать и отклонять можно только в режиме ПТО).</p>
+    <div class="pv-kpis" data-draw="pu-kpis" data-source="pu_drafts" role="tablist" aria-label="Показатели"></div>
+    <details class="pv-note">
+      <summary>Подробности последнего расчёта</summary>
+      <div data-draw="pu-note" data-source="pu_runs"></div>
+    </details>
   </section>
 
-  <section class="rk-card" id="pu-main" aria-label="Черновики и заявки">
-    <div class="pu-tabs" role="tablist">
-      <button class="pu-tab on" type="button" role="tab" aria-selected="true" data-pt="drafts">Черновики<i data-draw="pu-n-drafts" data-source="pu_drafts">—</i></button>
-      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="news">Что нового в КС-6<i data-draw="pu-n-news" data-source="pu_runs">—</i></button>
-      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="req">Заявки и планы<i data-draw="pu-n-req" data-source="pu_requests">—</i></button>
-      <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="done">Решённые<i data-draw="pu-n-done" data-source="pu_drafts">—</i></button>
+  <section class="pv-main" id="pu-main" aria-label="Черновики и заявки">
+    <div class="pv-main-h">
+      <div class="pu-tabs" role="tablist">
+        <button class="pu-tab on" type="button" role="tab" aria-selected="true" data-pt="drafts">Черновики<i data-draw="pu-n-drafts" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="acc">Принято<i data-draw="pu-n-acc" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="applied">Внесено<i data-draw="pu-n-applied" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="rej">Отклонено<i data-draw="pu-n-rej" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="news">Что нового в КС-6<i data-draw="pu-n-news" data-source="pu_runs">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="nord">Без РД<i data-draw="pu-n-nord" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="req">Заявки и альбомы<i data-draw="pu-n-req" data-source="pu_requests">—</i></button>
+      </div>
+      <button class="pv-btn pv-new pv-pto pu-open-req" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>Создать заявку / Загрузить альбом РД</button>
     </div>
-    <div class="pu-panel" data-pt="drafts">
-      <div data-draw="pu-drafts" data-source="pu_drafts"></div>
-    </div>
+    <p class="pv-hint" data-draw="pu-tabhint" data-source="pu_drafts"></p>
+    <div class="pu-panel" data-pt="drafts"><div class="pv-cards" data-draw="pu-drafts" data-source="pu_drafts"></div></div>
+    <div class="pu-panel" data-pt="acc" hidden><div class="pv-cards" data-draw="pu-acc" data-source="pu_drafts"></div></div>
+    <div class="pu-panel" data-pt="applied" hidden><div class="pv-cards" data-draw="pu-applied" data-source="pu_drafts"></div></div>
+    <div class="pu-panel" data-pt="rej" hidden><div class="pv-cards" data-draw="pu-rej" data-source="pu_drafts"></div></div>
+    <div class="pu-panel" data-pt="nord" hidden><div class="pv-cards" data-draw="pu-nord" data-source="pu_drafts"></div></div>
     <div class="pu-panel" data-pt="news" hidden>
-      <div class="rk-scroll">
+      <div class="pv-tbl">
         <table>
-          <thead><tr><th>Подрядчик</th><th>Корпус</th><th>Работа</th><th>Этажи</th><th>Что сделал расчёт</th></tr></thead>
+          <thead><tr><th>Подрядчик</th><th>Корпус и этажи</th><th>Работа</th><th>Что изменилось</th></tr></thead>
           <tbody data-draw="pu-news" data-source="pu_runs"></tbody>
         </table>
       </div>
     </div>
     <div class="pu-panel" data-pt="req" hidden>
-      <p class="sv-ro-only pu-meta">Режим просмотра: заявки подаёт и решения принимает ПТО.</p>
-      <form class="pu-form" id="pu-fr">
-        <h3>Заявка на расчёт</h3>
-        <label>Очередь
-          <select id="pu-q">
-            <option value="СБ3">СБ3</option>
-            <option value="СБ5">СБ5</option>
-            <option value="Паркинг СБ3">Паркинг СБ3</option>
-            <option value="Паркинг СБ5">Паркинг СБ5</option>
-          </select>
-        </label>
-        <label>Корпус
-          <select id="pu-e" data-draw="pu-e" data-source="rd"></select>
-        </label>
-        <label>Этажи
-          <input id="pu-f" placeholder="2–8 (пусто = все)" autocomplete="off">
-        </label>
-        <label class="wide">Группа работ
-          <select id="pu-g" data-draw="pu-g" data-source="rd"></select>
-        </label>
-        <label class="wide">Работа из КС-6<span class="pu-hint" data-draw="pu-wn" data-source="rd">—</span>
-          <input id="pu-w" list="pu-dl" autocomplete="off" placeholder="Начните вводить название работы">
-          <datalist id="pu-dl" data-draw="pu-dl" data-source="rd"></datalist>
-        </label>
-        <label class="wide">Комментарий
-          <input id="pu-c" placeholder="Что важно учесть" autocomplete="off">
-        </label>
-        <p class="pu-msg bad" id="pu-err-gw" hidden>Выберите группу работ или работу из списка.</p>
-        <p class="pu-msg bad" id="pu-err-w" hidden>Такой работы нет в КС-6 — выберите из списка подсказок.</p>
-        <p class="pu-msg bad" id="pu-err-save" hidden>Не сохранилось: оставлять заявки может только редактор дашборда.</p>
-        <p class="pu-msg ok" id="pu-ok" hidden>Заявка сохранена. Нажмите «Обновить сейчас», чтобы посчитать.</p>
-        <button class="b pri" type="submit">Посчитать в первую очередь</button>
-      </form>
-      <form class="pu-form" id="pu-fp">
-        <label class="wide">Добавлен план: название альбома или ссылка на папку / файл на Диске
-          <input id="pu-pn" placeholder="ВЛКЛ03-АР-К9-7 Фасады или https://drive.google.com/…" autocomplete="off" required>
-        </label>
-        <button class="b" type="submit">Отметить «Добавлен план»</button>
-      </form>
-      <div class="rk-scroll">
+      <p class="sv-ro-only pv-hint">Режим просмотра: заявки подаёт и решения принимает ПТО.</p>
+      <div class="pv-tbl">
         <table>
           <thead><tr><th>Когда</th><th>Тип</th><th>Что</th><th>Статус</th></tr></thead>
           <tbody data-draw="pu-reqs" data-source="pu_requests"></tbody>
         </table>
       </div>
     </div>
-    <div class="pu-panel" data-pt="done" hidden>
-      <div data-draw="pu-done" data-source="pu_drafts"></div>
-    </div>
   </section>
+  </div>
+
+  <dialog class="pv-dlg" id="pu-dlg" aria-labelledby="pu-dlg-h">
+    <div class="pv-dlg-h">
+      <h2 id="pu-dlg-h">Новая заявка</h2>
+      <button class="pv-x" type="button" id="pu-dlg-x" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="pv-seg" role="tablist">
+      <button class="on" type="button" data-fm="calc">Посчитать работу</button>
+      <button type="button" data-fm="plan">Добавить альбом РД</button>
+    </div>
+    <form class="pu-form" id="pu-fr" data-fm="calc">
+      <p class="pv-lead">Claude посчитает РД по этой работе первой при следующем расчёте и выложит черновик на проверку.</p>
+      <label>Очередь
+        <select id="pu-q">
+          <option value="СБ3">СБ3</option>
+          <option value="СБ5">СБ5</option>
+          <option value="Паркинг СБ3">Паркинг СБ3</option>
+          <option value="Паркинг СБ5">Паркинг СБ5</option>
+        </select>
+      </label>
+      <label>Корпус
+        <select id="pu-e" data-draw="pu-e" data-source="rd"></select>
+        <small>Не выбран — все корпуса очереди.</small>
+      </label>
+      <label>Этажи
+        <input id="pu-f" placeholder="например 2–8" autocomplete="off">
+        <small>Пусто — все этажи.</small>
+      </label>
+      <label class="wide">Группа работ
+        <select id="pu-g" data-draw="pu-g" data-source="rd"></select>
+      </label>
+      <label class="wide">Работа из КС-6
+        <input id="pu-w" list="pu-dl" autocomplete="off" placeholder="Начните печатать название работы">
+        <datalist id="pu-dl" data-draw="pu-dl" data-source="rd"></datalist>
+        <small data-draw="pu-wn" data-source="rd">—</small>
+      </label>
+      <label class="wide">Комментарий для Claude
+        <textarea id="pu-c" rows="2" placeholder="Что важно учесть: какой лист смотреть, что не задвоить…"></textarea>
+      </label>
+      <p class="pu-msg bad" id="pu-err-gw" hidden>Выберите группу работ или работу из списка.</p>
+      <p class="pu-msg bad" id="pu-err-w" hidden>Такой работы нет в КС-6 — выберите из списка подсказок.</p>
+      <p class="pu-msg bad" id="pu-err-save" hidden>Не сохранилось. Проверьте интернет и нажмите ещё раз.</p>
+      <p class="pu-msg ok" id="pu-ok" hidden>Заявка сохранена. Нажмите «Обновить сейчас», чтобы посчитать сразу.</p>
+      <div class="pv-dlg-f"><button class="pv-btn pv-acc" type="submit">Отправить заявку</button></div>
+    </form>
+    <form class="pu-form" id="pu-fp" data-fm="plan" hidden>
+      <p class="pv-lead">Появился новый альбом или лист РД? Положите PDF в папку на Google Диске и вставьте сюда ссылку (или точное название альбома). Claude найдёт его и пересчитает всё, что было «Нет РД».</p>
+      <label class="wide">Ссылка на папку / файл на Диске или название альбома
+        <input id="pu-pn" placeholder="https://drive.google.com/…  или  ВЛКЛ03-АР-К9-7 Фасады" autocomplete="off" required>
+        <small>Ссылку берите в Диске: правая кнопка мыши по папке → «Поделиться» → «Копировать ссылку».</small>
+      </label>
+      <p class="pu-msg bad" id="pu-err-save2" hidden>Не сохранилось. Проверьте интернет и нажмите ещё раз.</p>
+      <p class="pu-msg ok" id="pu-ok2" hidden>Альбом записан. Claude возьмёт его при следующем расчёте.</p>
+      <div class="pv-dlg-f"><button class="pv-btn pv-acc" type="submit">Добавить альбом</button></div>
+    </form>
+  </dialog>
   </div>
 </div>
 
@@ -1439,144 +1645,296 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
 </script>
 <script>
-/* Пульт внутри дашборда: вкладки страницы, черновики РД, «Что нового», заявки, кнопка «Обновить сейчас». */
+/* Пульт (страница GitHub): статус расчёта, показатели-вкладки, карточки черновиков, «Что нового», заявки. */
 (() => {
-  const PB = 'data/pult/';
   const all = (sel) => [...document.querySelectorAll(sel)];
   const esc = (s) => String(s == null ? '' : s);
   const nf = (v) => (v == null || v === '' || isNaN(+v) ? '—' : (+v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const toMs = (v) => (v == null || v === '' ? 0 : typeof v === 'number' ? v : (Date.parse(v) || 0));
-  const dt = (v) => { const t = toMs(v); if (!t) return ''; const d = new Date(t), p = (x) => String(x).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const p2 = (x) => String(x).padStart(2, '0');
+  const dt = (v) => { const t = toMs(v); if (!t) return ''; const d = new Date(t); return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + ' в ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  const hm = (v) => { const d = new Date(toMs(v)); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
   const rows = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : []; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const svg = (html) => { const s = document.createElement('span'); s.innerHTML = html; return s.firstChild; };
   const pdfUrl = (id) => (/^[\w-]{20,}$/.test(id || '') ? 'https://drive.google.com/file/d/' + id + '/view' : '');
   const arr = (v) => { if (Array.isArray(v)) return v; if (typeof v === 'string' && v.trim().startsWith('[')) { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch (e) { return []; } } return []; };
   const show = (sel, on) => all(sel).forEach((n) => { n.hidden = !on; });
-  let db = null;
   const getDb = async () => SV.db;
+  const LSF = 'sverka_fired';
+  const lsGet = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
 
   // ---------- вкладки страницы: Сверка / Пульт ----------
-  const PAGE = { cur: 'sverka' };
   function openPage(pg) {
-    PAGE.cur = pg;
     show('#pg-sverka', pg === 'sverka'); show('#pg-pult', pg === 'pult');
     all('.rk-pg').forEach((b) => { const on = b.dataset.pg === pg; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    try { dash.setLink(pg === 'pult' ? 'pg-pult' : 'pg-sverka'); } catch (e) {}
   }
   all('.rk-pg').forEach((b) => { b.onclick = () => openPage(b.dataset.pg); });
 
-  // ---------- подвкладки пульта ----------
-  const SUB = { cur: 'drafts' };
-  function openSub(t) {
-    SUB.cur = t;
-    all('.pu-tab').forEach((b) => { const on = b.dataset.pt === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    all('.pu-panel').forEach((p) => { p.hidden = p.dataset.pt !== t; });
-  }
-  all('.pu-tab').forEach((b) => { b.onclick = () => openSub(b.dataset.pt); });
-
+  // ---------- данные ----------
   const drafts = () => rows('pu_drafts');
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
-  const cfg = () => rows('pu_config').find((r) => r.id === 'main') || {};
-
-  // ---------- счётчики ----------
+  const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
+  const LIST = {
+    drafts: () => drafts().filter((d) => (d.status || 'new') === 'new').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
+    acc: () => drafts().filter((d) => d.status === 'accepted' && !d.applied).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    applied: () => drafts().filter((d) => d.applied).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
+    rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    nord: () => drafts().filter((d) => d.kind === 'nord').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
+  };
   const cnt = {
-    drafts: () => drafts().filter((d) => (d.status || 'new') === 'new').length,
-    done: () => drafts().filter((d) => d.status && d.status !== 'new').length,
+    drafts: () => LIST.drafts().length, acc: () => LIST.acc().length, applied: () => LIST.applied().length,
+    rej: () => LIST.rej().length, nord: () => LIST.nord().length,
     news: () => { const r = run(); return r ? arr(r.news).length : 0; },
     req: () => rows('pu_requests').filter((r) => r.status !== 'done').length,
   };
   dash.draw('pu-badge', (e) => { const n = cnt.drafts(); e.textContent = n ? String(n) : ''; });
-  ['drafts', 'news', 'req', 'done'].forEach((k) => dash.draw('pu-n-' + k, (e) => { e.textContent = String(cnt[k]()); }));
+  Object.keys(cnt).forEach((k) => dash.draw('pu-n-' + k, (e) => { e.textContent = String(cnt[k]()); }));
 
-  // ---------- строка последнего расчёта, показатели, Excel ----------
-  dash.draw('pu-runline', (e) => {
+  // ---------- подвкладки ----------
+  const SUB = { cur: 'drafts' };
+  const HINT = {
+    drafts: 'Новые объёмы от Claude. Проверьте расчёт и примите, отклоните или верните на доработку.',
+    acc: 'Принятые объёмы. Они попадут в РД при следующем расчёте (кнопка «Обновить сейчас» или ночью).',
+    applied: 'Эти объёмы уже записаны в РД.',
+    rej: 'Отклонённые и возвращённые на доработку. «Вернуть в черновики» — если передумали.',
+    news: '', nord: 'Позиции, по которым нет чертежей. Когда появится альбом — нажмите «Создать заявку / Загрузить альбом РД».', req: '',
+  };
+  function openSub(t) {
+    SUB.cur = t;
+    all('.pu-tab').forEach((b) => { const on = b.dataset.pt === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    all('.pu-panel').forEach((p) => { p.hidden = p.dataset.pt !== t; });
+    dash.draw('pu-kpis'); dash.draw('pu-tabhint');
+  }
+  all('.pu-tab').forEach((b) => { b.onclick = () => openSub(b.dataset.pt); });
+  dash.draw('pu-tabhint', (e) => { e.textContent = HINT[SUB.cur] || ''; });
+
+  // ---------- статус расчёта ----------
+  dash.draw('pu-status', (box) => {
+    const r = run(), at = r ? toMs(r.at) : 0, fired = lsGet(LSF);
+    const running = fired && fired > at && Date.now() - fired < 60 * 60000;
+    box.replaceChildren();
+    if (!r && !running) { box.append(el('span', 'pv-pill none', 'Расчётов ещё не было'), el('span', 'pv-sub', 'Нажмите «Обновить сейчас».')); return; }
+    if (at) box.append(el('span', 'pv-upd', 'Обновлено: ' + dt(at)));
+    if (running) box.append(el('span', 'pv-pill run', 'Идёт расчёт'), el('span', 'pv-sub', 'запущен в ' + hm(fired) + ', обычно 10–30 минут'));
+    else box.append(el('span', 'pv-pill ok', 'Готово'));
+  });
+  setInterval(() => dash.draw('pu-status'), 30000);
+  const sentences = (t) => String(t || '').split(/(?<=[.!?)])\s+(?=[А-ЯЁA-Z«])/).map((s) => s.trim()).filter(Boolean);
+  dash.draw('pu-note', (box) => {
     const r = run();
-    e.textContent = r ? 'Последний расчёт: ' + dt(r.at) + (r.note ? ' — ' + r.note : '') : 'Расчётов ещё не было. Нажмите «Обновить сейчас».';
+    if (!r || !r.note) { box.replaceChildren(el('p', 'pv-hint', 'Пока пусто.')); return; }
+    const ul = el('ul');
+    sentences(r.note).forEach((s) => ul.append(el('li', /^внимание/i.test(s) ? 'w' : '', s)));
+    box.replaceChildren(ul);
   });
+
+  // ---------- показатели (они же переключают вкладки) ----------
+  const KPI = [
+    ['drafts', 'Черновики', 'ждут вашего решения'],
+    ['acc', 'Принято', 'внесётся при расчёте'],
+    ['applied', 'Внесено', 'уже записано в РД'],
+    ['news', 'Новые в КС-6', 'изменения у подрядчиков'],
+    ['nord', 'Без РД', 'нет чертежей'],
+  ];
   dash.draw('pu-kpis', (box) => {
-    const r = run() || {}, d = drafts();
-    const k = [
-      [cnt.drafts(), 'черновиков ждут решения'],
-      [d.filter((x) => x.status === 'accepted' && !x.applied).length, 'принято, внесётся при расчёте'],
-      [r.applied || 0, 'внесено в РД последним расчётом'],
-      [cnt.news(), 'новых позиций в КС-6'],
-      [r.nord || 0, 'без РД (нет листов)'],
-    ];
-    box.replaceChildren(...k.map(([n, t]) => { const c = el('div', 'pu-kpi'); c.append(el('b', '', String(n)), el('span', '', t)); return c; }));
+    box.replaceChildren(...KPI.map(([k, t, s]) => {
+      const b = el('button', 'pv-kpi k-' + k + (SUB.cur === k ? ' on' : '')); b.type = 'button';
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', SUB.cur === k ? 'true' : 'false');
+      b.append(el('b', '', String(cnt[k]())), el('span', '', t), el('small', '', s));
+      b.onclick = () => { openSub(k); const m = document.getElementById('pu-main'); if (m && m.getBoundingClientRect().top > innerHeight * 0.8) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      return b;
+    }));
   });
+  const XL = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2.5h6.5L16 7v10.5H5z"/><path d="M11.5 2.5V7H16"/><path d="m8 10 4 5m0-5-4 5"/></svg>';
   dash.draw('pu-xls', (e) => {
     const r = run(); e.replaceChildren();
-    if (r && r.xlsx && /^(https:\/\/|\/_blob\/)/.test(String(r.xlsx))) { const a = el('a', 'b', 'Excel последнего расчёта'); a.href = r.xlsx; a.target = '_blank'; a.rel = 'noopener'; e.append(a); }
+    if (r && r.xlsx && /^https:\/\//.test(String(r.xlsx))) {
+      const a = el('a', 'pv-btn'); a.href = r.xlsx; a.target = '_blank'; a.rel = 'noopener';
+      const ic = el('span', 'pv-xl-ico'); ic.append(svg(XL)); ic.firstChild.setAttribute('style', 'width:16px;height:16px');
+      a.append(ic, document.createTextNode('Excel последнего расчёта')); e.append(a);
+    } else { const s = el('span', 'pv-btn pv-off'); s.append(svg(XL), document.createTextNode('Excel появится после расчёта')); e.append(s); }
   });
 
-  // ---------- карточки черновиков ----------
-  const KIND = { rule: ['по правилу', 't-rule'], calc: ['по чертежам', 't-calc'], nord: ['Нет РД', 't-nord'] };
-  const typed = {};   // комментарии, которые человек начал писать (переживают перерисовку)
+  // ---------- разбор справки «как посчитано» ----------
+  const WARN = /^(внимание|не задвоен|допущ|уточн|важно|оговорк)|допущени|принят[аоы]? (высот|допущ|услов)|уточнить|нужен|нужна|нужны|которых у нас нет|не распростран|показано условно|проверьте|вычтен/i;
+  const FORM = /=|\d\s*[×x*÷]\s*\d/;
+  function parseHow(how, nord) {
+    let s = esc(how).trim(), est = false;
+    const m = /^расч[её]тно\s*:\s*/i.exec(s); if (m) { est = true; s = s.slice(m[0].length); }
+    const n = /^нет рд\s*:\s*/i.exec(s); if (n) s = s.slice(n[0].length);
+    const out = { est, text: [], form: [], warn: [] };
+    sentences(s).forEach((x) => {
+      if (/^(внимание|не задвоен)/i.test(x)) out.warn.push(x);
+      else if (!nord && FORM.test(x)) out.form.push(x);
+      else if (WARN.test(x)) out.warn.push(x);
+      else out.text.push(x);
+    });
+    return out;
+  }
+  const KIND = { rule: ['По аналогии с другими корпусами', 'b-rule', '≡'], calc: ['Расчёт по чертежам', 'b-calc', '✎'], nord: ['Нет чертежей', 'b-nord', '∅'] };
+
+  // ---------- решения ----------
+  const redrawCards = () => ['drafts', 'acc', 'applied', 'rej', 'nord'].forEach((k) => dash.draw('pu-' + k));
+  const typed = {}, OPEN = {};   // начатые комментарии и открытые панели (переживают перерисовку)
   async function decide(id, data, btn) {
     btn.disabled = true; show('#pu-m-save', false);
-    try { const d = await getDb(); await d.doc(PB + 'drafts/' + id).update(data); delete typed[id]; }
+    try { const d = await getDb(); await d.doc('data/pult/drafts/' + id).update(data); delete typed[id]; delete OPEN[id]; }
     catch (x) { btn.disabled = false; show('#pu-m-save', true); }
   }
+  const button = (cls, text, fn) => { const b = el('button', 'pv-btn ' + cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };
+  function whyPanel(d) {
+    const mode = OPEN[d.id], rew = mode === 'rew';
+    const w = el('div', 'pv-why');
+    const lab = el('label', '', rew ? 'Что исправить? Claude пересчитает и выложит новый черновик' : 'Почему отклоняете? (обязательно)');
+    const ta = el('textarea'); ta.rows = 2; ta.value = typed[d.id] || '';
+    ta.placeholder = rew ? 'Например: взять ведомость с листа 2.4, без лифтового холла' : 'Например: объём уже учтён в строке «…»';
+    ta.oninput = () => { typed[d.id] = ta.value; };
+    lab.append(ta);
+    const err = el('p', 'err', 'Напишите комментарий — без него не отправится.'); err.hidden = true;
+    const row = el('div', 'row');
+    row.append(
+      button(rew ? 'pv-rew' : 'pv-no', rew ? 'Отправить на доработку' : 'Отклонить', (b) => {
+        const t = ta.value.trim(); if (!t) { err.hidden = false; ta.focus(); return; }
+        decide(d.id, { status: 'rejected', decidedAt: Date.now(), comment: rew ? 'На доработку: ' + t : t }, b);
+      }),
+      button('pv-sm', 'Отмена', () => { delete OPEN[d.id]; redrawCards(); }));
+    w.append(lab, err, row);
+    setTimeout(() => { if (ta.offsetParent && document.activeElement === document.body) ta.focus(); }, 0);
+    return w;
+  }
+
   function card(d) {
     const k = KIND[d.kind] || KIND.calc, st = d.status || 'new';
-    const c = el('div', 'pu-card st-' + st);
-    const head = el('div'); head.append(el('span', 'pu-tag ' + k[1], k[0]), el('h3', '', esc(d.w)),
-      el('div', 'pu-meta', [d.q, d.e, d.floors ? 'этажи ' + d.floors : '', d.mol].filter(Boolean).join(' · ')));
-    const big = el('div', 'pu-big'); big.append(el('b', '', nf(d.rd)), document.createTextNode(' ' + esc(d.u)),
-      el('span', '', 'на этаж' + (d.total != null ? ' · всего ' + nf(d.total) : '') + (d.cl != null ? ' · закрыто ' + nf(d.cl) : '')));
-    c.append(head, big);
-    if (d.how) c.append(el('div', 'pu-how', esc(d.how)));
+    const stc = d.applied ? 'applied' : isRework(d) ? 'rework' : st;
+    const c = el('article', 'pv-card st-' + stc); c.dataset.id = d.id;
+    const h = parseHow(d.how, d.kind === 'nord');
+    // заголовок
+    const head = el('div', 'pv-head'), L = el('div');
+    const bd = el('div', 'pv-badges'); bd.append(el('span', 'pv-badge ' + k[1], k[2] + ' ' + k[0]));
+    if (h.est) bd.append(el('span', 'pv-badge b-est', 'расчётно'));
+    L.append(bd, el('h3', '', esc(d.w)));
+    const wh = el('div', 'pv-where');
+    [['Корпус', [d.q, d.e].filter(Boolean).join(' · ')], ['Этажи', d.floors], ['Подрядчик', d.mol]].forEach(([t, v]) => { if (v) { const s = el('span', '', t + ': '); s.append(el('b', '', esc(v))); wh.append(s); } });
+    L.append(wh);
+    const R = el('div', 'pv-num' + (d.rd == null || d.rd === '' ? ' none' : ''));
+    if (d.rd == null || d.rd === '') { R.append(el('span', 'v', 'Нет РД'), el('span', 'l', 'нужны чертежи')); }
+    else {
+      const v = el('span', 'v', nf(d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', 'на этаж'));
+      if (d.total != null && d.total !== '') R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
+    }
+    if (d.cl != null && d.cl !== '') R.append(el('span', 'c', 'закрыто по КС-6: ' + nf(d.cl)));
+    head.append(L, R); c.append(head);
+    // как посчитано
+    if (h.text.length || h.form.length) {
+      const b = el('div', 'pv-blk'); b.append(el('div', 'pv-lbl', d.kind === 'nord' ? 'Почему нет РД' : 'Как посчитано'));
+      if (h.text.length) b.append(el('p', 'pv-txt', h.text.join(' ')));
+      h.form.forEach((f) => b.append(el('div', 'pv-f', f)));
+      c.append(b);
+    }
+    if (h.warn.length) {
+      const w = el('div', 'pv-warn'), body = el('div'), ul = el('ul');
+      h.warn.forEach((x) => ul.append(el('li', '', x)));
+      body.append(el('b', '', d.kind === 'nord' ? 'Чего не хватает' : 'На что обратить внимание / допущения'), ul);
+      w.append(el('i', '', '!'), body); c.append(w);
+    }
     const src = arr(d.src);
     if (src.length) {
-      const s = el('div', 'pu-src', 'Источник: ');
-      src.forEach((x) => { const t = esc(x.doc || 'PDF') + (x.sheet ? ' · л.' + x.sheet : ''); const u = pdfUrl(x.pdf); if (u) { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; s.append(a); } else s.append(el('span', '', t)); });
-      c.append(s);
+      const b = el('div', 'pv-blk'); b.append(el('div', 'pv-lbl', 'Источник в РД'));
+      const s = el('div', 'pv-src');
+      src.forEach((x) => {
+        const u = pdfUrl(x.pdf), t = el(u ? 'a' : 'span', 'pv-src-t');
+        if (u) { t.href = u; t.target = '_blank'; t.rel = 'noopener'; t.append(el('span', 'pdf', 'PDF')); }
+        t.append(el('b', '', esc(x.doc || 'Документ'))); if (x.sheet) t.append(el('em', '', esc(x.sheet)));
+        s.append(t);
+      });
+      b.append(s); c.append(b);
     }
-    const act = el('div', 'pu-act');
+    // действия
+    const act = el('div', 'pv-act');
     if (st === 'new') {
-      const inp = el('input'); inp.placeholder = 'Комментарий (по желанию)'; inp.value = typed[d.id] || ''; inp.oninput = () => { typed[d.id] = inp.value; };
-      const ok = el('button', 'b pu-ok', 'Принять'); ok.type = 'button';
-      const no = el('button', 'b pu-no', 'Отклонить'); no.type = 'button';
-      ok.onclick = () => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: inp.value.trim() }, ok);
-      no.onclick = () => decide(d.id, { status: 'rejected', decidedAt: Date.now(), comment: inp.value.trim() }, no);
-      act.append(inp, ok, no);
+      if (OPEN[d.id]) act.append(whyPanel(d));
+      else act.append(
+        button('pv-ok', '✓ Принять объём', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: '' }, b)),
+        button('pv-no', '✕ Отклонить', () => { OPEN[d.id] = 'rej'; redrawCards(); }),
+        button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
     } else {
-      act.append(el('span', 'pu-meta', (st === 'accepted' ? '✓ Принято' : '✕ Отклонено') + (d.decidedAt ? ' ' + dt(d.decidedAt) : '') + (d.comment ? ' · «' + d.comment + '»' : '') +
-        (d.applied ? ' · внесено в РД ' + dt(d.applied) : st === 'accepted' ? ' · будет внесено при следующем расчёте' : '')));
-      if (!d.applied) { const back = el('button', 'b sm', 'Вернуть'); back.type = 'button'; back.onclick = () => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, back); act.append(back); }
+      let s;
+      if (d.applied) s = el('span', 'pv-state done', '✓ Внесено в РД ' + dt(d.applied));
+      else if (st === 'accepted') { s = el('span', 'pv-state ok', '✓ Принято ' + dt(d.decidedAt)); s.append(el('small', '', '· внесётся при следующем расчёте')); }
+      else if (isRework(d)) { s = el('span', 'pv-state rew', '↩ На доработке ' + dt(d.decidedAt)); s.append(el('small', '', '· Claude выложит новый черновик')); }
+      else s = el('span', 'pv-state bad', '✕ Отклонено ' + dt(d.decidedAt));
+      act.append(s, el('span', 'pv-gap'));
+      if (!d.applied) act.append(button('pv-sm', 'Вернуть в черновики', (b) => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, b)));
+      if (d.comment) act.append(el('div', 'pv-cmt', '💬 ' + esc(d.comment)));
     }
     c.append(act);
     return c;
   }
-  const emptyP = (t) => el('p', 'pu-empty', t);
-  dash.draw('pu-drafts', (box) => {
-    const d = drafts().filter((x) => (x.status || 'new') === 'new').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
-    box.replaceChildren(...(d.length ? d.map(card) : [emptyP('Черновиков нет. Новые появятся после кнопки «Обновить сейчас».')]));
-  });
-  dash.draw('pu-done', (box) => {
-    const d = drafts().filter((x) => x.status && x.status !== 'new').sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt));
-    box.replaceChildren(...(d.length ? d.map(card) : [emptyP('Решённых пока нет.')]));
-  });
+  const EMPTY = {
+    drafts: 'Черновиков нет. Новые появятся после расчёта.', acc: 'Нет принятых, ожидающих внесения.', applied: 'Пока ничего не внесено.',
+    rej: 'Отклонённых нет.', nord: 'Позиций без РД нет.',
+  };
+  Object.keys(LIST).forEach((k) => dash.draw('pu-' + k, (box) => {
+    const d = LIST[k]();
+    box.replaceChildren(...(d.length ? d.map(card) : [el('p', 'pv-empty', EMPTY[k])]));
+  }));
 
   // ---------- что нового ----------
+  const NEWS = { mol: '' };
+  const chg = (w) => {
+    const s = esc(w), m = /«Закрыто»\s*:\s*([\d.,-]+)\s*→\s*([\d.,-]+)/.exec(s);
+    if (m) return el('span', 'pv-chg cl', 'Закрыто: ' + nf(m[1].replace(',', '.')) + ' → ' + nf(m[2].replace(',', '.')));
+    if (/пропал/i.test(s)) return el('span', 'pv-chg gone', 'Строка пропала');
+    if (/нов/i.test(s)) return el('span', 'pv-chg', 'Новая строка');
+    return el('span', 'pv-chg', s);
+  };
   dash.draw('pu-news', (tb) => {
     const r = run(), n = r ? arr(r.news) : [];
-    if (!n.length) { const tr = el('tr'); const td = el('td', 'pu-empty', 'Список появится после первого расчёта.'); td.colSpan = 5; tr.append(td); tb.replaceChildren(tr); return; }
-    tb.replaceChildren(...n.map((x) => { const tr = el('tr'); [x.mol, x.e, x.w, x.floors, x.what].forEach((v) => tr.append(el('td', '', esc(v)))); return tr; }));
+    const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); return tr; };
+    if (!n.length) { tb.replaceChildren(tr0('Список появится после первого расчёта.')); return; }
+    // фильтр по подрядчику — строкой над таблицей
+    const mols = [...new Set(n.map((x) => x.mol).filter(Boolean))].sort();
+    const tbl = tb.closest('.pv-tbl'); let bar = tbl.previousElementSibling;
+    if (!bar || !bar.classList.contains('pv-src')) { bar = el('div', 'pv-src'); bar.style.marginBottom = '12px'; tbl.before(bar); }
+    bar.replaceChildren(...['', ...mols].map((m) => { const b = el('button', 'pv-btn pv-sm' + (NEWS.mol === m ? ' pv-new' : ''), (m || 'Все подрядчики') + ' · ' + n.filter((x) => !m || x.mol === m).length); b.type = 'button'; b.onclick = () => { NEWS.mol = m; dash.draw('pu-news'); }; return b; }));
+    const rowsN = n.filter((x) => !NEWS.mol || x.mol === NEWS.mol);
+    tb.replaceChildren(...rowsN.map((x) => {
+      const tr = el('tr'); tr.append(el('td', 'pmol', esc(x.mol)));
+      const ef = el('td', 'ef', esc(x.e)); if (x.floors) ef.append(el('small', '', 'этажи ' + esc(x.floors))); tr.append(ef);
+      tr.append(el('td', '', esc(x.w)));
+      const w = el('td'); w.append(chg(x.what)); tr.append(w);
+      return tr;
+    }));
   });
 
   // ---------- заявки ----------
   dash.draw('pu-reqs', (tb) => {
     const r = rows('pu_requests').slice().sort((a, b) => toMs(b.at) - toMs(a.at));
-    if (!r.length) { const tr = el('tr'); const td = el('td', 'pu-empty', 'Заявок нет.'); td.colSpan = 4; tr.append(td); tb.replaceChildren(tr); return; }
+    if (!r.length) { const tr = el('tr'); const td = el('td', 'pv-hint', 'Заявок пока нет. Нажмите «Создать заявку / Загрузить альбом РД».'); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); tb.replaceChildren(tr); return; }
     tb.replaceChildren(...r.map((x) => {
-      const tr = el('tr'); tr.append(el('td', '', dt(x.at)), el('td', '', x.type === 'plan' ? 'План' : 'Расчёт'));
-      const what = el('td', '', x.type === 'plan' ? esc(x.name) : [x.q, x.e, x.floors, x.g, x.w].filter(Boolean).join(' · '));
-      if (x.comment) what.append(el('div', 'pu-meta', esc(x.comment)));
-      tr.append(what, el('td', '', x.status === 'done' ? '✓ ' + (x.result || 'сделано') : 'в очереди'));
+      const tr = el('tr'); tr.append(el('td', 'ef', dt(x.at)), el('td', '', x.type === 'plan' ? 'Альбом РД' : 'Расчёт работы'));
+      const what = el('td', '', x.type === 'plan' ? esc(x.name) : [x.q, x.e, x.floors ? 'эт. ' + x.floors : '', x.g, x.w].filter(Boolean).join(' · '));
+      if (x.comment) what.append(el('span', 'pv-sub', esc(x.comment)));
+      const st = el('td'); st.append(el('span', 'pv-st' + (x.status === 'done' ? ' done' : ''), x.status === 'done' ? '✓ ' + (x.result || 'сделано') : 'в очереди'));
+      tr.append(what, st);
       return tr;
     }));
   });
+
+  // ---------- окно «Создать заявку / Загрузить альбом РД» ----------
+  const dlg = document.getElementById('pu-dlg');
+  function seg(fm) {
+    all('.pv-seg button').forEach((b) => b.classList.toggle('on', b.dataset.fm === fm));
+    all('#pu-dlg form').forEach((f) => { f.hidden = f.dataset.fm !== fm; });
+  }
+  all('.pv-seg button').forEach((b) => { b.onclick = () => seg(b.dataset.fm); });
+  const openDlg = (fm) => { say(''); seg(fm || 'calc'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+  const closeDlg = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+  all('.pu-open-req').forEach((b) => { b.onclick = () => openDlg(SUB.cur === 'nord' ? 'plan' : 'calc'); });
+  document.getElementById('pu-dlg-x').onclick = closeDlg;
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDlg(); });
 
   // ---------- форма заявки: очередь → корпус → группа → работа (из КС-6) ----------
   const F = { q: 'СБ3', e: '', g: '' };
@@ -1590,7 +1948,6 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   const coll = new Intl.Collator('ru', { numeric: true });
   const corpsOf = (q) => { const m = idx(); return m ? [...m.keys()].filter((k) => k.split('|')[0] === q).map((k) => k.split('|')[1]).sort(coll.compare) : []; };
-  // группы → работы выбранного корпуса, а если корпус не выбран — всех корпусов очереди
   const scope = () => { const m = idx(); if (!m) return null; const out = new Map();
     m.forEach((mg, k) => { const [q, e] = k.split('|'); if (q !== F.q || (F.e && e !== F.e)) return;
       mg.forEach((ws, g) => { if (!out.has(g)) out.set(g, new Set()); ws.forEach((w) => out.get(g).add(w)); }); });
@@ -1598,7 +1955,6 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const groupsOf = () => { const mg = scope(); return mg ? [...mg.keys()].sort(coll.compare) : []; };
   const worksOf = () => { const mg = scope(); if (!mg) return []; const s = new Set(); mg.forEach((ws, g) => { if (!F.g || g === F.g) ws.forEach((w) => s.add(w)); }); return [...s].sort(coll.compare); };
   const groupOfWork = (w) => { const mg = scope(); if (!mg) return ''; for (const [g, ws] of mg) if (ws.has(w)) return g; return ''; };
-
   dash.draw('pu-e', (sel) => {
     const c = corpsOf(F.q); if (F.e && c.indexOf(F.e) < 0) F.e = '';
     sel.replaceChildren(new Option(c.length ? 'все корпуса' : 'загрузка…', ''), ...c.map((e) => new Option(e, e)));
@@ -1610,12 +1966,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     sel.value = F.g;
   });
   dash.draw('pu-dl', (dl) => { dl.replaceChildren(...worksOf().map((w) => new Option(w))); });
-  dash.draw('pu-wn', (e) => { const n = worksOf().length; e.textContent = n ? n + ' в списке' + (F.e ? '' : ' по всем корпусам ' + F.q) + '. Начните печатать — появятся подсказки. Пусто = вся группа.' : 'загрузка списка…'; });
+  dash.draw('pu-wn', (e) => { const n = worksOf().length; e.textContent = n ? 'В списке ' + n + (F.e ? '' : ' (все корпуса ' + F.q + ')') + '. Печатайте — появятся подсказки. Пусто — вся группа.' : 'загрузка списка…'; });
   const val = (id) => { const n = document.getElementById(id); return n ? String(n.value || '').trim() : ''; };
   const setVal = (id, v) => all('#' + id).forEach((n) => { n.value = v; });
-  const setDis = (id, v) => all('#' + id).forEach((n) => { n.disabled = v; });
   const redrawForm = () => { ['pu-e', 'pu-g', 'pu-dl', 'pu-wn'].forEach((n) => dash.draw(n)); };
-  const msgs = ['#pu-err-gw', '#pu-err-w', '#pu-ok', '#pu-err-save'];
+  const msgs = ['#pu-err-gw', '#pu-err-w', '#pu-ok', '#pu-err-save', '#pu-ok2', '#pu-err-save2'];
   const say = (sel) => msgs.forEach((m) => show(m, m === sel));
   const onChange = (ev) => {
     const id = ev.target && ev.target.id;
@@ -1626,14 +1981,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   };
   ['#pu-q', '#pu-e', '#pu-g', '#pu-w'].forEach((sel) => all(sel).forEach((n) => { n.onchange = onChange; }));
   const BUSY = {};
-  // одинаковая заявка → один и тот же id (повторное нажатие не создаёт дубль)
   const rid = (doc) => { const s = JSON.stringify([doc.type, doc.q, doc.e, doc.floors, doc.g, doc.w, doc.comment, doc.name]); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'r' + h.toString(36) + s.length.toString(36); };
   const onSubmit = async (ev) => {
     const f = ev.currentTarget || ev.target; if (!f || (f.id !== 'pu-fr' && f.id !== 'pu-fp')) return;
     ev.preventDefault();
     if (BUSY[f.id]) return; BUSY[f.id] = 1; setTimeout(() => { BUSY[f.id] = 0; }, 3000);
+    const calc = f.id === 'pu-fr';
     let doc;
-    if (f.id === 'pu-fr') {
+    if (calc) {
       const w = val('pu-w');
       if (!F.g && !w) return say('#pu-err-gw');
       if (w && worksOf().indexOf(w) < 0) return say('#pu-err-w');
@@ -1643,22 +1998,30 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       doc = { type: 'plan', name: n };
     }
     doc.at = Date.now(); doc.status = 'new';
-    try { const d = await getDb(); await d.doc(PB + 'requests/' + rid(doc)).set(doc); }
-    catch (x) { return say(f.id === 'pu-fr' ? '#pu-err-save' : '#pu-err-save'); }
-    if (f.id === 'pu-fr') { setVal('pu-w', ''); setVal('pu-f', ''); setVal('pu-c', ''); F.g = ''; redrawForm(); } else setVal('pu-pn', '');
-    say('#pu-ok');
+    try { const d = await getDb(); await d.doc('data/pult/requests/' + rid(doc)).set(doc); }
+    catch (x) { return say(calc ? '#pu-err-save' : '#pu-err-save2'); }
+    if (calc) { setVal('pu-w', ''); setVal('pu-f', ''); setVal('pu-c', ''); F.g = ''; redrawForm(); } else setVal('pu-pn', '');
+    say(calc ? '#pu-ok' : '#pu-ok2');
+    setTimeout(() => { closeDlg(); openSub('req'); }, 1600);
   };
   ['#pu-fr', '#pu-fp'].forEach((sel) => all(sel).forEach((n) => { n.onsubmit = onSubmit; }));
 
   // ---------- «Обновить сейчас»: команда Google-скрипту, он запускает расчёт Claude ----------
   const runSt = ['.pu-s-1', '.pu-s-ok', '.pu-s-ewait', '.pu-s-eno', '.pu-s-erun'];
-  const sayR = (sel) => runSt.forEach((m) => show(m, m === sel));
+  let inPult = false;   // сообщение — рядом с той кнопкой, которую нажали
+  const sayR = (sel) => runSt.forEach((m) => { show(m, false); if (m === sel) show(inPult ? '#pu-run ' + m : '.rk-msg' + m, true); });
   let running = false;
-  async function runNow() {
+  async function runNow(ev) {
+    inPult = !!(ev && ev.currentTarget && ev.currentTarget.closest && ev.currentTarget.closest('#pu-run'));
     if (running) return; running = true;
     all('.pu-run').forEach((x) => { x.disabled = true; });
     sayR('.pu-s-1');
-    try { const r = await SV.api('run'); sayR(r.fired ? '.pu-s-ok' : '.pu-s-ewait'); if (r.fired) setTimeout(SV.loadPult, 60000); }
+    try {
+      const r = await SV.api('run');
+      if (r.fired) { lsSet(LSF, Date.now()); sayR('.pu-s-ok'); setTimeout(SV.loadPult, 60000); }
+      else { if (!lsGet(LSF) || lsGet(LSF) < Date.now() - 15 * 60000) lsSet(LSF, Date.now() - ((10 - (r.waitMin || 0)) * 60000)); sayR('.pu-s-ewait'); }
+      dash.draw('pu-status');
+    }
     catch (e) { sayR(e.code === 'norun' ? '.pu-s-eno' : '.pu-s-erun'); }
     finally { running = false; setTimeout(() => all('.pu-run').forEach((x) => { x.disabled = false; }), 30000); }
   }
