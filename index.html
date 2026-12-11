@@ -108,6 +108,20 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     try { const j = await api('login'); return j.role; }
     catch (e) { setKey(old); if (e.code === 'key') return ''; throw e; }
   }
+  // КС-6 по МОЛам: корпус «СБ5 К1» → «К1», «Паркинг» → очередь «Паркинг СБ3/СБ5» (как в файле сверки)
+  function normMol(M) { M.forEach((x) => { const q = x.q || '', e = String(x.e || '').trim(); if (/^паркинг$/i.test(e)) { x.q = 'Паркинг ' + q; x.e = 'Паркинг ' + q; } else x.e = e.replace(/^СБ\d\s+/, ''); }); }
+  // работы КС-6, которых целиком нет в файле сверки (ещё не посчитаны ночным расчётом) — строки «Ждёт расчёта», РД пустой
+  function waitRows(rd, M) {
+    const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const have = new Set(rd.map((r) => r.q + '|' + r.e + '|' + nw(r.w)));
+    const out = [];
+    M.forEach((x, i) => {
+      if (!x.w || have.has(x.q + '|' + x.e + '|' + nw(x.w))) return;
+      const fn = /^-?\d+$/.test(x.f || '') ? x.f : null;
+      out.push({ id: 'w' + i, q: x.q, e: x.e, f: x.f || '—', fn, ks: '1', w: x.w, g: null, pl: null, sf: null, u: x.u, rd: null, rdd: null, how: null, uc: x.uc, sp: x.sp, cl: x.cl, mol: x.mol, doc: null, pg: null, pdf: null, chk: null, gpr: null, ovl: null, wait: '1' });
+    });
+    return out;
+  }
   let loaded = false;
   async function loadAll() {
     $('sv-login').hidden = true;
@@ -118,6 +132,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const j = await api('data');
       RD = { status: 'ok', data: parseCSV(await gunzip(j.csvGz)) };
       try { MOLD = j.molGz ? { status: 'ok', data: parseCSV(await gunzip(j.molGz)) } : { status: 'none', data: null }; } catch (e) { MOLD = { status: 'none', data: null }; }
+      if (MOLD.status === 'ok') { normMol(MOLD.data); RD.data = RD.data.concat(waitRows(RD.data, MOLD.data)); }
       L.remove(); run();
     } catch (e) { loaded = false; L.textContent = 'Не удалось загрузить данные: ' + (e.message || e); }
   }
@@ -797,6 +812,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk #t-svod tr.det-tg{cursor:pointer}
 .rk #t-svod tr.det-tg:hover td{background:#dce8ff}
 .rk .det-ar{display:inline-block;width:14px;color:#2458d3;font-size:12px}
+
+/* ---------- «Ждёт расчёта»: работа есть в КС-6, в сверке ещё нет ---------- */
+.rk #seg-st .b.k-wait{color:#5b3fb3!important}.rk #seg-st .b.k-wait::after{background:#ece7fb;color:#5b3fb3}
+.rk .chip.s-wait{color:#5b3fb3;background:#f3f0fd;border:1px dashed #b9a8ef;font-weight:600}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -911,6 +930,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   <section class="sv-stbar" aria-label="Сверка с РД">
     <div class="rk-seg" id="seg-st">
       <button class="b sm" type="button" data-p="st" data-v="">Все</button>
+      <button class="b sm k-wait" type="button" data-p="st" data-v="wait" title="Работа есть в КС-6, но ночной расчёт её ещё не посчитал. РД пустой — ничего не придумано">Ждёт расчёта</button>
       <button class="b sm k-new" type="button" data-p="st" data-v="new">Новый РД — внести в КС-6</button>
       <button class="b sm k-nosp" type="button" data-p="st" data-v="nosp">РД есть, СП нет</button>
       <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
@@ -1225,6 +1245,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         { const fk = r.e + ' ' + r.f; const x = o.fm.get(fk) || { e: r.e, f: r.f, fn: +r.fn || 999, rd: 0, cl: 0, hr: false }; const ra_ = n(r.rd), ca = n(r.cl); if (ra_ != null) { x.rd += ra_; x.hr = true; } if (ca != null) x.cl += ca; o.fm.set(fk, x); }
         if (r.rd !== '' && r.rd != null && /расчёт/.test(r.how || '')) o.calc = true;
         if (r.ovl) o.ov++;
+        if (r.wait) o.wt = 1;
         o.gp[r.gpr === 'СМР окончены' ? 'ended' : r.gpr === 'СМР начаты' ? 'started' : r.gpr === 'Не начаты' ? 'none' : 'nogpr']++;
         String(r.mol || '').split(', ').forEach((x) => { if (x) o.ml.add(x); });
         const a = n(r.rd), s = n(r.sp), c = n(r.cl), u = n(r.uc);
@@ -1236,9 +1257,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         // для сравнения с РД — только этажи, где РД есть
         if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
       }
-      const LBL = { new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const LBL = { wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
       const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
-      const RANK = { new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
+      const RANK = { wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
       const out = [];
       for (const o of m.values()) {
         // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
@@ -1247,7 +1268,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
         const sameSp = eq(spr, rdv);
-        const st = o.ks !== '1' ? 'rdx' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
+        const st = o.ks !== '1' ? 'rdx' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
@@ -1263,7 +1284,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const coll = new Intl.Collator('ru', { numeric: true });
-  const STCLS = { new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
+  const STCLS = { wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
 
   // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
@@ -1663,7 +1684,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const { by } = perMol(r.key);
     const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
     const r2 = (v) => Math.round(v * 100) / 100;
-    const stOf = (rd, sp, noks) => (noks ? 'rdx' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
+    const stOf = (rd, sp, noks, wt) => (noks ? 'rdx' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
@@ -1676,7 +1697,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
       const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
       const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
-      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
+      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
       tr.onclick = (ev) => ev.stopPropagation();
       return tr;
     };
@@ -1692,11 +1713,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const wn = mk('span', 'det-fl', /^-?\d+$/.test(String(b.f)) ? 'этаж ' + b.f : b.f);
         return line('det-row', { e: b.e, wn, mn, rd, uc, sp, cl, calc: isCalc, pdf: /^[\w-]{10,}$/.test(b.pdf || '') ? b.pdf : '', doc: b.doc, pg: b.pg,
           rdTip: (x.shared ? 'Этаж делят ' + x.shared + ' МОЛа, РД этажа общий. ' : '') + (rd != null && b.how ? 'Как получен РД: ' + b.how : ''),
-          gp: gpOf(b.gpr), st: stOf(rd, sp, noks) });
+          gp: gpOf(b.gpr), st: stOf(rd, sp, noks, b.wait) });
       });
       const wn = mk('span', 'det-mn'); wn.append(mk('b', '', mn === NOKS ? 'РД есть, в КС-6 нет' : 'Итого'), ' · ' + l.length + ' эт.');
       const RD = hr ? r2(sr) : null, SP = hs ? r2(ss) : null;
-      const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks) });
+      const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks, l.some((x) => x.b.wait)) });
       if (order.length > 1 || noks) {
         // нажатие на строку подрядчика — свернуть / развернуть его этажи
         const ck = r.key + '|' + mn, shut = DCOLL.has(ck);
@@ -2184,7 +2205,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       else s = el('span', 'pv-state bad', '✕ Отклонено ' + dt(d.decidedAt));
       act.append(s, el('span', 'pv-gap'));
       if (!d.applied) act.append(button('pv-sm', 'Вернуть в черновики', (b) => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, b)));
-      if (d.comment) act.append(el('div', 'pv-cmt', '💬 ' + esc(d.comment)));
+      if (d.comment && st === 'rejected' && !d.applied) act.append(el('div', 'pv-cmt', '💬 ' + esc(d.comment)));   // только ваша причина отказа / доработки
     }
     c.append(act);
     return c;
