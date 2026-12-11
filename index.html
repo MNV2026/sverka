@@ -733,6 +733,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   .rk .pv-seg{margin:14px 18px 0}.rk .pv-dlg-h{padding:18px 18px 0}
   .rk .pv-btn{min-height:44px;padding:0 16px}
 }
+
+.rk .pv-chg.wait{background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -825,7 +827,6 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       <p class="sv-who"><span id="sv-role">—</span> <button class="b sm" type="button" id="sv-in">Вход ПТО</button></p>
     </div>
     <div class="rk-actions">
-      <button class="b pri pu-run" type="button" title="Запустит расчёт Claude: свежий лист «КС6», принятые решения, новые черновики">Обновить сейчас</button>
       <button class="b rs" type="button" id="rk-reset">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5"/></svg>Сбросить фильтры</button>
       <button class="b xl" type="button" id="rk-xlsx">
@@ -1943,7 +1944,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
   // ---------- вкладки страницы: Сверка / Пульт ----------
   function openPage(pg) {
-    show('#pg-sverka', pg === 'sverka'); show('#pg-pult', pg === 'pult');
+    show('#pg-sverka', pg === 'sverka'); show('#pg-pult', pg === 'pult'); document.querySelectorAll('#rk-xlsx,#rk-reset').forEach((x) => { x.style.display = pg === 'pult' ? 'none' : ''; });
     all('.rk-pg').forEach((b) => { const on = b.dataset.pg === pg; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
   }
   all('.rk-pg').forEach((b) => { b.onclick = () => openPage(b.dataset.pg); });
@@ -1951,7 +1952,29 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // ---------- данные ----------
   const drafts = () => rows('pu_drafts');
   // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
-  const newsList = () => { const r = rows('pu_runs').find((x) => x.id === 'latest'); return r ? arr(r.news).filter((x) => !/закрыто/i.test(x.what || '')) : []; };
+  // работы КС-6, которых ещё нет в сверке (статус «Ждёт расчёта») — видны сразу, до расчёта Claude
+  const waitNews = () => {
+    const d = dash.data('rd'); if (d.status !== 'ok' || !Array.isArray(d.data)) return [];
+    const m = new Map();
+    d.data.forEach((r) => {
+      if (r.wait !== '1') return;
+      const e = /^СБ5/.test(r.q || '') && !/^Паркинг/.test(r.e || '') ? 'СБ5 ' + r.e : r.e;
+      const k = e + '|' + r.w + '|' + (r.mol || '');
+      let o = m.get(k); if (!o) m.set(k, (o = { e, w: r.w, mol: r.mol || '', fl: new Set(), wait: true, what: 'ждёт расчёта' }));
+      if (r.f && r.f !== '—') o.fl.add(String(r.f));
+    });
+    const rng = (a) => { const n = a.filter((x) => /^-?\d+$/.test(x)).map(Number).sort((x, y) => x - y), t = a.filter((x) => !/^-?\d+$/.test(x)), out = [];
+      for (let i = 0; i < n.length; i++) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++; out.push(j > i ? n[i] + '–' + n[j] : String(n[i])); i = j; }
+      return out.concat(t).join(', '); };
+    return [...m.values()].map((o) => Object.assign(o, { floors: rng([...o.fl]) }));
+  };
+  const newsList = () => {
+    const r = rows('pu_runs').find((x) => x.id === 'latest');
+    const n = r ? arr(r.news).filter((x) => !/закрыто/i.test(x.what || '')) : [];
+    const nw = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const have = new Set(n.map((x) => nw(x.e) + '|' + nw(x.w)));
+    return waitNews().filter((x) => !have.has(nw(x.e) + '|' + nw(x.w))).concat(n);
+  };
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
   const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
   const LIST = {
@@ -2221,7 +2244,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
   // ---------- что нового ----------
   const NEWS = { mol: '' };
-  const chg = (w) => {
+  const chg = (w, x) => {
+    if (x && x.wait) return el('span', 'pv-chg wait', 'Новая строка · ждёт расчёта');
     const s = esc(w), m = /«Закрыто»\s*:\s*([\d.,-]+)\s*→\s*([\d.,-]+)/.exec(s);
     if (m) return el('span', 'pv-chg cl', 'Закрыто: ' + nf(m[1].replace(',', '.')) + ' → ' + nf(m[2].replace(',', '.')));
     if (/пропал/i.test(s)) return el('span', 'pv-chg gone', 'Строка пропала');
@@ -2231,7 +2255,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   dash.draw('pu-news', (tb) => {
     const n = newsList();
     const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); return tr; };
-    if (!n.length) { tb.replaceChildren(tr0('Список появится после первого расчёта.')); return; }
+    if (!n.length) { tb.replaceChildren(tr0('Новых строк в КС-6 нет.')); return; }
     // фильтр по подрядчику — строкой над таблицей
     const mols = [...new Set(n.map((x) => x.mol).filter(Boolean))].sort();
     const tbl = tb.closest('.pv-tbl'); let bar = tbl.previousElementSibling;
@@ -2242,7 +2266,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const tr = el('tr'); tr.append(el('td', 'pmol', esc(x.mol)));
       const ef = el('td', 'ef', esc(x.e)); if (x.floors) ef.append(el('small', '', 'этажи ' + esc(x.floors))); tr.append(ef);
       tr.append(el('td', '', esc(x.w)));
-      const w = el('td'); w.append(chg(x.what)); tr.append(w);
+      const w = el('td'); w.append(chg(x.what, x)); tr.append(w);
       return tr;
     }));
   });
