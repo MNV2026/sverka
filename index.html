@@ -818,6 +818,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 /* ---------- «Ждёт расчёта»: работа есть в КС-6, в сверке ещё нет ---------- */
 .rk #seg-st .b.k-wait{color:#5b3fb3!important}.rk #seg-st .b.k-wait::after{background:#ece7fb;color:#5b3fb3}
 .rk .chip.s-wait{color:#5b3fb3;background:#f3f0fd;border:1px dashed #b9a8ef;font-weight:600}
+
+.rk #seg-st .b.k-flr{color:#475467!important}.rk #seg-st .b.k-flr::after{background:#eef0f3;color:#475467}
+.rk .chip.s-flr{color:#475467;background:#f2f4f7;border:1px solid #d0d5dd;font-weight:600}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -937,6 +940,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
       <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
       <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
+      <button class="b sm k-flr" type="button" data-p="st" data-v="flr" title="Работа в КС-6 идёт за этаж (ед. «эт»). В РД её нет и не считается — СП ставится 1 за этаж">За этаж — без РД</button>
     </div>
   </section>
 
@@ -1212,6 +1216,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const newAt = (N, r) => N.ids.get(String(r.id)) || N.keys.get([r.q, r.e, r.w, r.f].join('|')) || 0;
   const eq = (a, b) => a != null && b != null && (a === b || Math.abs(a - b) <= 0.005 * Math.max(Math.abs(a), Math.abs(b)));
 
+  const isFlr = (u) => /^эт(аж)?\.?$/i.test(String(u || '').trim());
   dash.calc('svod', {
     inputs: ['rd'],
     title: 'Свод по работам',
@@ -1258,9 +1263,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         // для сравнения с РД — только этажи, где РД есть
         if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
       }
-      const LBL = { wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const LBL = { flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
       const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
-      const RANK = { wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
+      const RANK = { flr: 6, wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
       const out = [];
       for (const o of m.values()) {
         // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
@@ -1269,7 +1274,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
         const sameSp = eq(spr, rdv);
-        const st = o.ks !== '1' ? 'rdx' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
+        const st = o.ks !== '1' ? 'rdx' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
@@ -1285,7 +1290,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const coll = new Intl.Collator('ru', { numeric: true });
-  const STCLS = { wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
+  const STCLS = { flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
 
   // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
@@ -1685,7 +1690,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const { by } = perMol(r.key);
     const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
     const r2 = (v) => Math.round(v * 100) / 100;
-    const stOf = (rd, sp, noks, wt) => (noks ? 'rdx' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
+    const stOf = (rd, sp, noks, wt) => (noks ? 'rdx' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
@@ -1698,7 +1703,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
       const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
       const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
-      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
+      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
       tr.onclick = (ev) => ev.stopPropagation();
       return tr;
     };
@@ -1957,7 +1962,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const d = dash.data('rd'); if (d.status !== 'ok' || !Array.isArray(d.data)) return [];
     const m = new Map();
     d.data.forEach((r) => {
-      if (r.wait !== '1') return;
+      if (r.wait !== '1' || /^эт(аж)?\.?$/i.test(String(r.u || '').trim())) return;
       const e = /^СБ5/.test(r.q || '') && !/^Паркинг/.test(r.e || '') ? 'СБ5 ' + r.e : r.e;
       const k = e + '|' + r.w + '|' + (r.mol || '');
       let o = m.get(k); if (!o) m.set(k, (o = { e, w: r.w, mol: r.mol || '', fl: new Set(), wait: true, what: 'ждёт расчёта' }));
