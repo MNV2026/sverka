@@ -1975,9 +1975,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const srd = rd && eq(sp, rd), asp = sp && eq(uc, sp);
     return [srd ? { v: rd, st: 'srd' } : rd, asp ? { v: uc, st: 'asp' } : uc, srd ? { v: sp, st: 'srd' } : asp ? { v: sp, st: 'asp' } : sp];
   }
-  function xFloorSt(r) {
+  function xFloorSt(r, N) {
     const rd = num(r.rd), sp = num(r.sp), uc = num(r.uc);
-    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && (r.wait || (window.rkQueuedOf && window.rkQueuedOf(r.q, r.e, r.w))) ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+    const st = r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && (r.wait || (window.rkQueuedOf && window.rkQueuedOf(r.q, r.e, r.w))) ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : uc == null && N && newAt(N, r) ? 'new' : !sp ? 'nosp' : 'diff';
+    return st;
   }
   function msg(id) { document.querySelectorAll('.rk .rk-msg').forEach((m) => { m.hidden = m.id !== id; }); }
   document.querySelectorAll('#rk-xlsx').forEach((btn) => btn.addEventListener('click', async () => {
@@ -1987,6 +1988,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     try {
       const keys = new Set(svod.map((r) => r.key));
       const byE = p.grp !== 'w';
+      const XN = newRd();
       const floors = d.data.filter((r) => keys.has([r.q, byE ? r.e : 'все', r.w, r.u].join('|')) && base(r, p))
         .sort((a, b) => coll.compare(a.q, b.q) || coll.compare(a.e, b.e) || coll.compare(a.w, b.w) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999));
       const sheets = [
@@ -1996,12 +1998,12 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
           rows: svod.map((r) => { const [xr, xu, xs] = xNums(r.uc, r.nr < r.nf ? r.spr : r.sp, r.rd); const xsp = xs && xs.st ? { v: r.sp, st: xs.st } : r.sp; return [r.q, r.e, r.w, r.u, r.g, r.mol, xr, r.rd != null && r.calc ? 'да' : '', xu, xsp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, { v: r.stt, st: r.st }, r.ov || null]; }),
         },
         {
-          name: 'По этажам', pct: [15], sum: [8, 12, 13, 14],
-          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Этаж', w: 8 }, { h: 'Работа КС-6 / как в РД', w: 48 }, { h: 'Группа', w: 14 }, { h: 'Место', w: 12 }, { h: 'Ед.', w: 7 }, { h: 'Статус объёма', w: 26 }, { h: 'РД', w: 11 }, { h: 'РД расчётный', w: 11 }, { h: 'РД в документе', w: 22 }, { h: 'Как получен РД', w: 30 }, { h: 'Учёт (АР)', w: 11 }, { h: 'СП', w: 11 }, { h: 'Закрыто', w: 11 }, { h: 'Закрыто от РД', w: 11 }, { h: 'МОЛ', w: 18 }, { h: 'Пересечение МОЛов (закрыто)', w: 30 }, { h: 'ГПР', w: 16 }, { h: 'Лист РД', w: 22 }, { h: 'Стр. PDF', w: 8 }, { h: 'PDF', w: 10 }, { h: 'Проверить', w: 40 }],
+          name: 'По этажам', pct: [14], sum: [7, 11, 12, 13],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Этаж', w: 8 }, { h: 'Работа КС-6 / как в РД', w: 48 }, { h: 'Группа', w: 14 }, { h: 'Место', w: 12 }, { h: 'Ед.', w: 7 }, { h: 'РД', w: 11 }, { h: 'РД расчётный', w: 11 }, { h: 'РД в документе', w: 22 }, { h: 'Как получен РД', w: 30 }, { h: 'Учёт (АР)', w: 11 }, { h: 'СП', w: 11 }, { h: 'Закрыто', w: 11 }, { h: 'Закрыто от РД', w: 11 }, { h: 'МОЛ', w: 18 }, { h: 'Пересечение МОЛов (закрыто)', w: 30 }, { h: 'ГПР', w: 16 }, { h: 'Статус объёма', w: 26 }, { h: 'Лист РД', w: 22 }, { h: 'Стр. PDF', w: 8 }, { h: 'PDF', w: 10 }, { h: 'Проверить', w: 40 }],
           rows: floors.map((r) => {
             const rd = num(r.rd), cl = num(r.cl);
-            const xst = xFloorSt(r), [xr, xu, xs] = xNums(num(r.uc), num(r.sp), rd);
-            return [r.q, r.e, r.f, r.w, r.g, r.pl, r.u, { v: XLBL[xst], st: xst }, xr, rd != null && /расчёт/.test(r.how || '') ? 'да' : '', r.rdd, r.how, xu, xs, cl, rd ? (cl || 0) / rd : null, r.mol, r.ovl || '', r.gpr || (r.ks === '1' ? 'Нет в ГПР' : ''), r.doc, num(r.pg),
+            const xst = xFloorSt(r, XN), [xr, xu, xs] = xNums(num(r.uc), num(r.sp), rd);
+            return [r.q, r.e, r.f, r.w, r.g, r.pl, r.u, xr, rd != null && /расчёт/.test(r.how || '') ? 'да' : '', r.rdd, r.how, xu, xs, cl, rd ? (cl || 0) / rd : null, r.mol, r.ovl || '', r.gpr || (r.ks === '1' ? 'Нет в ГПР' : ''), { v: XLBL[xst], st: xst }, r.doc, num(r.pg),
               /^[\w-]{10,}$/.test(r.pdf || '') ? { f: 'HYPERLINK("https://drive.google.com/file/d/' + r.pdf + '/view","открыть")', v: 'открыть' } : '', r.chk];
           }),
         },
@@ -2052,7 +2054,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // ---------- данные ----------
   // дефектные акты не считаем (решение 12.12) — старые черновики по ним не показываем
   const isDefD = (d) => /деф\.?\s*акт|дефектн/i.test(String(d.w || '') + ' ' + String(d.how || '').slice(0, 80));
-  const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d));
+  // работы «за этаж» (ед. «эт») не считаем (решение 11.12) — черновики по ним не показываем
+  const isFlrD = (d) => /^эт(аж)?\.?$/i.test(String(d.u || '').trim());
+  const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d) && !isFlrD(d));
   // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
   // работы КС-6, которых ещё нет в сверке (статус «Ждёт расчёта») — видны сразу, до расчёта Claude
   const waitNews = () => {
@@ -2176,16 +2180,35 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const numv = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
   const srcTxt = (v) => { let a = arr(v); if (!a.length && typeof v === 'string') { try { a = JSON.parse(v.replace(/'/g, '"')); } catch (e) { a = []; } } return (Array.isArray(a) ? a : []).map((x) => [x.doc, x.sheet].filter(Boolean).join(', ')).join('; '); };
   const XST = { 'Черновик — ждёт решения': 'wait', 'На доработку': 'nosp', 'Принят': 'ar', 'Отклонён': 'nord', 'Записан в РД': 'eq' };
+  const XSTL = { nord: 'Нет РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД' };
+  // АР и СП из КС-6 по этой работе и корпусу (сумма по этажам)
+  function ksOf(d) {
+    const D = dash.data('rd'), nz = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(), w = nz(d.w);
+    let uc = null, sp = null;
+    if (D.status === 'ok') D.data.forEach((r) => {
+      if (r.ks !== '1' || r.q !== d.q || r.e !== d.e || nz(r.w) !== w) return;
+      if (r.uc !== '' && r.uc != null && !isNaN(+r.uc)) uc = (uc || 0) + +r.uc;
+      if (r.sp !== '' && r.sp != null && !isNaN(+r.sp)) sp = (sp || 0) + +r.sp;
+    });
+    const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+    return { uc: r2(uc), sp: r2(sp) };
+  }
   async function saveXls(btn) {
     const ord = { 'Черновик — ждёт решения': 0, 'На доработку': 1, 'Принят': 2, 'Отклонён': 3, 'Записан в РД': 4 };
     const list = drafts().slice().sort((a, b) => ord[stName(a)] - ord[stName(b)] || String(a.q).localeCompare(b.q) || String(a.e).localeCompare(b.e, 'ru', { numeric: true }));
     const sheets = [{
       name: 'Пульт',
-      sum: [7, 8],
-      cols: [{ h: 'Статус', w: 24 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Статус объёма', w: 22 }, { h: 'Объём (итого)', w: 13 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
-      rows: list.map((d) => { const tv = numv(d.total), cv = numv(d.cl), sn = stName(d), same = tv != null && cv != null && Math.abs(tv - cv) <= 0.005 * Math.max(Math.abs(tv), Math.abs(cv));
-        const vs = tv == null ? ['Нет объёма', 'nord'] : cv == null || cv === 0 ? ['В КС-6 не закрыто', 'nosp'] : same ? ['Объём = закрыто', 'eq'] : ['Объём ≠ закрыто', 'diff'];
-        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: vs[0], st: vs[1] }, same ? { v: tv, st: 'srd' } : tv, same ? { v: cv, st: 'srd' } : cv, d.mol || '', (why(d) ? WHY[why(d)][0] : XKIND[d.kind] || ''), srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']; }),
+      sum: [7, 8, 9, 10],
+      cols: [{ h: 'Статус', w: 24 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Статус объёма', w: 24 }, { h: 'РД (итого по черновику)', w: 14 }, { h: 'АР (КС-6)', w: 12 }, { h: 'СП (КС-6)', w: 12 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
+      rows: list.map((d) => {
+        const rd = numv(d.total), cl = numv(d.cl), sn = stName(d), k = ksOf(d), uc = k.uc, sp = k.sp;
+        const eqv = (a, b) => a != null && b != null && Math.abs(a - b) <= 0.005 * Math.max(Math.abs(a), Math.abs(b));
+        // статусы и цвета — как в таблице сверки: СП = РД — зелёная заливка РД и СП; АР = СП — зелёные цифры
+        const st = rd == null ? 'nord' : eqv(sp, rd) ? 'eq' : uc != null && eqv(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+        const srd = st === 'eq', asp = sp && eqv(uc, sp);
+        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: XSTL[st], st }, srd ? { v: rd, st: 'srd' } : rd, asp ? { v: uc, st: 'asp' } : uc,
+          srd ? { v: sp, st: 'srd' } : asp ? { v: sp, st: 'asp' } : sp, cl, d.mol || '', (why(d) ? WHY[why(d)][0] : XKIND[d.kind] || ''), srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || ''];
+      }),
     }];
     const t = btn.textContent; btn.disabled = true;
     try {
