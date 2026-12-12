@@ -159,7 +159,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const A = new Map();
     M.forEach((x) => {
       const k = x.q + '|' + x.e + '|' + fk(x.f) + '|' + nw(x.w);
-      let a = A.get(k); if (!a) A.set(k, (a = { sp: null, cl: null }));
+      let a = A.get(k); if (!a) A.set(k, (a = { sp: null, cl: null, mol: [] }));
+      if (x.mol && a.mol.indexOf(x.mol) < 0) a.mol.push(x.mol);
       ['sp', 'cl'].forEach((c) => { const v = x[c]; if (v !== '' && v != null && !isNaN(+v)) a[c] = (a[c] || 0) + +v; });
     });
     const f = (v) => (v == null ? '' : String(Math.round(v * 10000) / 10000));
@@ -167,7 +168,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       if (r.ks !== '1') return r;
       const a = A.get(r.q + '|' + r.e + '|' + fk(r.f) + '|' + nw(r.w));
       const sp = a ? f(a.sp) : '', cl = a ? f(a.cl) : '';   // строки нет в КС-6 — значит СП и закрыто пустые
-      return sp === (r.sp || '') && cl === (r.cl || '') ? r : Object.assign({}, r, { sp, cl });
+      const mol = a && a.mol.length ? a.mol.join(', ') : '';   // подрядчик — тоже с листа «КС6общ»; строки там нет — подрядчика нет
+      return sp === (r.sp || '') && cl === (r.cl || '') && mol === r.mol ? r : Object.assign({}, r, { sp, cl, mol });
     });
   }
   async function loadLive() {
@@ -2132,7 +2134,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const isDefD = (d) => /деф\.?\s*акт|дефектн/i.test(String(d.w || '') + ' ' + String(d.how || '').slice(0, 80));
   // работы «за этаж» (ед. «эт») не считаем (решение 11.12) — черновики по ним не показываем
   const isFlrD = (d) => /^эт(аж)?\.?$/i.test(String(d.u || '').trim());
-  const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d) && !isFlrD(d));
+  const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d) && !isFlrD(d) && (d.status !== 'postponed' || d.applied));   // отложено вами — в карточках не показываем, оно во вкладке «Отложено»
   // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
   // работы КС-6, которых ещё нет в сверке (статус «Ждёт расчёта») — видны сразу, до расчёта Claude
   const waitNews = () => {
