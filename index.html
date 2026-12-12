@@ -75,6 +75,16 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     if (!j.ok) { const e = new Error(j.error || 'error'); e.code = j.error; throw e; }
     return j;
   }
+  // отложено пользователем: список пишет ночной расчёт в run.postponed; пока его нет — текущие решения
+  const POST_DEF = [
+    { q: 'СБ3', e: ['К2'], w: 'плитк.*л/к|стяжк.*л/к', note: 'Плитка и стяжка на л/к К2' },
+    { q: 'СБ3', e: ['К1', 'К8'], w: 'фальш-?короб.*гзб', note: 'Фальш-короба ГЗБ К1, К8' },
+    { q: 'СБ3', e: ['К8'], w: 'гкл потолок тамбур', note: 'ГКЛ потолок тамбур-шлюза К8' },
+    { q: 'СБ3', e: ['К12'], w: 'поклейк', note: 'Поклейка К12' },
+    { q: 'СБ3', e: ['К5'], w: 'кладк', not: 'фасад', note: 'Кладка К5 (кроме фасадной)' },
+  ];
+  window.rkPostList = () => (PU.run && Array.isArray(PU.run.postponed) ? PU.run.postponed : POST_DEF);
+  window.rkPostOf = (q, e, w) => { const t = String(w || '').toLowerCase(); return window.rkPostList().find((p) => (!p.q || p.q === q) && (!p.e || !p.e.length || e === 'все' || p.e.indexOf(e) >= 0) && new RegExp(p.w, 'i').test(t) && !(p.not && new RegExp(p.not, 'i').test(t))) || null; };
   function setPult(j) { PU = { drafts: j.drafts || [], requests: j.requests || [], run: j.run || null, cfg: j.cfg || {} }; PUst = 'ok'; sched(); }
   async function loadPult() { try { setPult(await api('pult')); } catch (e) { if (PUst !== 'ok') { PUst = 'error'; sched(); } } }
   const db = {
@@ -758,6 +768,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-grp>summary .pv-btn{min-height:38px}
 .rk .pv-cards.pv-grps{align-items:stretch}
 .rk .pv-badge.b-auto{background:#ecfdf3;color:#067647;border:1px solid #abefc6}
+
+.rk .pv-badge.b-nowork{background:#fdf2f2;color:#8a2c2c;border-color:#f1c9c9}
+.rk .pv-grp-nowork>summary b{color:#8a2c2c}
+.rk .pv-grp-nowork>summary{background:#fdf2f2;border-color:#f1c9c9}
+.rk .pv-badge.b-dep{background:#f3f0fd;color:#5b3fb3;border-color:#d9cff7}
+.rk .pv-grp-dep>summary{background:#f6f3fe;border-color:#d9cff7}
+.rk .pv-grp-dep>summary b{color:#5b3fb3}
+.rk .pv-badge.b-post{background:#f6edd9;color:#6b4e16;border-color:#e6d3ad}
+.rk .pv-post-w{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rk .pv-post-w li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;background:#faf7f0;border-radius:8px;font-size:14px}
+.rk .pv-post-w li b{white-space:nowrap;font-weight:600;color:#6b4e16}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -864,6 +885,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .rk-sky .bld:not(.bld-pk) .tower i.wroof{align-self:stretch}
 @media (max-width:1100px){.rk .rk-top{grid-template-columns:1fr}}
 .rk .rk-sky .bld-h{white-space:nowrap;font-size:9.5px}
+.rk #seg-st .b.k-post{color:#6b4e16!important}.rk #seg-st .b.k-post::after{background:#f6edd9;color:#6b4e16}
+.rk .chip.s-post{color:#6b4e16;background:#f6edd9;border:1px dashed #d6b77a;font-weight:600}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -983,6 +1006,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
       <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
       <button class="b sm k-ar" type="button" data-p="st" data-v="ar">СП = АР</button>
+      <button class="b sm k-post" type="button" data-p="st" data-v="post">Отложено</button>
       <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
       <button class="b sm k-flr" type="button" data-p="st" data-v="flr" title="Работа в КС-6 идёт за этаж (ед. «эт»). В РД её нет и не считается — СП ставится 1 за этаж">За этаж — без РД</button>
       <button class="b sm k-def" type="button" data-p="st" data-v="def" title="Дефектный акт: объём сверх РД, АР и СП, равен факту акта. Не считается и не сверяется">Дефектный акт — сверх РД</button>
@@ -1079,6 +1103,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="rej">Отклонено<i data-draw="pu-n-rej" data-source="pu_drafts">—</i></button>
         <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="news">Что нового в КС-6<i data-draw="pu-n-news" data-source="pu_runs">—</i></button>
         <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="nord">Без РД<i data-draw="pu-n-nord" data-source="pu_drafts">—</i></button>
+        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="post">Отложено<i data-draw="pu-n-post" data-source="pu_runs">—</i></button>
         <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="req">Заявки и альбомы<i data-draw="pu-n-req" data-source="pu_requests">—</i></button>
       </div>
       <button class="pv-btn pv-new pv-pto pu-open-req" type="button">
@@ -1090,6 +1115,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     <div class="pu-panel" data-pt="applied" hidden><div class="pv-cards" data-draw="pu-applied" data-source="pu_drafts"></div></div>
     <div class="pu-panel" data-pt="rej" hidden><div class="pv-cards" data-draw="pu-rej" data-source="pu_drafts"></div></div>
     <div class="pu-panel" data-pt="nord" hidden><div class="pv-cards" data-draw="pu-nord" data-source="pu_drafts"></div></div>
+    <div class="pu-panel" data-pt="post" hidden><div class="pv-cards" data-draw="pu-post" data-source="pu_requests"></div></div>
     <div class="pu-panel" data-pt="news" hidden>
       <div class="pv-tbl">
         <table>
@@ -1176,7 +1202,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''); }
   function col(i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; }
-  var STY = { new: 5, nosp: 6, diff: 7, eq: 8, ar: 9, wait: 10, flr: 11, def: 12, nord: 13, rdx: 14, srd: 15, asp: 16, pct: 3 };
+  var STY = { new: 5, nosp: 6, diff: 7, eq: 8, ar: 9, post: 21, wait: 10, flr: 11, def: 12, nord: 13, rdx: 14, srd: 15, asp: 16, pct: 3 };
   function sheetXml(sh) {
     var all = [sh.cols.map(function (c) { return c.h; })].concat(sh.rows), p = [], O = sh.sum ? 1 : 0, last = all.length + O;
     p.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="' + (1 + O) + '" topLeftCell="A' + (2 + O) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>');
@@ -1234,10 +1260,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
       '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
     var st = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="# ##0.00"/></numFmts>' +
-      '<fonts count="13"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A5B00"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF4B525C"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0F5A2E"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF5B3FB3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF475467"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF98A2B3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B4D26"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF2E9A5A"/><name val="Calibri"/></font></fonts>' +
+      '<fonts count="14"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A5B00"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF4B525C"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0F5A2E"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF5B3FB3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF475467"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF98A2B3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B4D26"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF2E9A5A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF6B4E16"/><name val="Calibri"/></font></fonts>' +
       '' +
-      '<fills count="11"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2458D3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE9D8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F1E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F0FD"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F4F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F3E8"/></patternFill></fill></fills>' +
-      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="20"><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="164" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="3" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="4" fillId="4" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="5" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="5" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="6" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="7" fillId="7" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="8" fillId="8" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="9" fillId="9" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="11" fillId="10" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="12" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      '<fills count="12"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2458D3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE9D8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F1E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F0FD"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F4F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F3E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6EDD9"/></patternFill></fill></fills>' +
+      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="22"><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="164" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="3" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="4" fillId="4" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="5" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="5" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="6" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="7" fillId="7" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="8" fillId="8" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="9" fillId="9" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="11" fillId="10" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="12" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf/><xf fontId="13" fillId="11" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var files = [['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wbr], ['xl/styles.xml', st]];
     sheets.forEach(function (s, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)]); });
     return zip(files);
@@ -1316,9 +1342,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         // для сравнения с РД — только этажи, где РД есть
         if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
       }
-      const LBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const LBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', post: 'Отложено вами', nord: 'Нет РД', rdx: 'Нет в КС-6' };
       const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
-      const RANK = { def: 7, flr: 6, wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, ar: 3, nord: 4, rdx: 5 };
+      const RANK = { def: 7, flr: 6, wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, ar: 3, post: 4, nord: 4, rdx: 5 };
       const out = [];
       for (const o of m.values()) {
         // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
@@ -1327,7 +1353,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
         const sameSp = eq(spr, rdv), ucv = r2(o.uc);
-        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : ucv != null ? (eq(sp, ucv) ? 'ar' : !sp ? 'nosp' : 'diff') : o.na ? 'new' : !spr ? 'nosp' : 'diff';
+        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv && window.rkPostOf && window.rkPostOf(o.q, o.e, o.w) ? 'post' : !rdv ? 'nord' : sameSp ? 'eq' : ucv != null ? (eq(sp, ucv) ? 'ar' : !sp ? 'nosp' : 'diff') : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
@@ -1343,7 +1369,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const coll = new Intl.Collator('ru', { numeric: true });
-  const STCLS = { def: 's-def', flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', ar: 's-ar', nord: 's-nord', rdx: 's-rdx' };
+  const STCLS = { def: 's-def', flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', ar: 's-ar', post: 's-post', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
 
   // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
@@ -1744,7 +1770,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const { by } = perMol(r.key);
     const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
     const r2 = (v) => Math.round(v * 100) / 100;
-    const stOf = (rd, sp, noks, wt, df, uc) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff');
+    const stOf = (rd, sp, noks, wt, df, uc) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff');
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
@@ -1757,7 +1783,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
       const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
       const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
-      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
+      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', post: 'Отложено вами', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
       tr.onclick = (ev) => ev.stopPropagation();
       return tr;
     };
@@ -1939,7 +1965,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }));
 
   // ---------- выгрузка в Excel ----------
-  const XLBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+  const XLBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', post: 'Отложено вами', nord: 'Нет РД', rdx: 'Нет в КС-6' };
   // цвета как в таблице: СП = РД — зелёная заливка РД и СП; АР = СП — зелёный текст
   function xNums(uc, sp, rd) {
     const srd = rd && eq(sp, rd), asp = sp && eq(uc, sp);
@@ -1947,7 +1973,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   function xFloorSt(r) {
     const rd = num(r.rd), sp = num(r.sp), uc = num(r.uc);
-    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && r.wait ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && r.wait ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
   }
   function msg(id) { document.querySelectorAll('.rk .rk-msg').forEach((m) => { m.hidden = m.id !== id; }); }
   document.querySelectorAll('#rk-xlsx').forEach((btn) => btn.addEventListener('click', async () => {
@@ -2020,7 +2046,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   all('.rk-pg').forEach((b) => { b.onclick = () => openPage(b.dataset.pg); });
 
   // ---------- данные ----------
-  const drafts = () => rows('pu_drafts');
+  // дефектные акты не считаем (решение 12.12) — старые черновики по ним не показываем
+  const isDefD = (d) => /деф\.?\s*акт|дефектн/i.test(String(d.w || '') + ' ' + String(d.how || '').slice(0, 80));
+  const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d));
   // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
   // работы КС-6, которых ещё нет в сверке (статус «Ждёт расчёта») — видны сразу, до расчёта Claude
   const waitNews = () => {
@@ -2051,7 +2079,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const isAuto = (d) => (d.status || 'new') === 'new' && d.kind === 'rule' && d.total != null && d.total !== '';
   const LIST = {
     drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
-    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied) || isAuto(d)).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork') || isAuto(d)).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     applied: () => drafts().filter((d) => d.applied).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
     rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     nord: () => drafts().filter((d) => d.kind === 'nord').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
@@ -2061,6 +2089,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     rej: () => LIST.rej().length, nord: () => LIST.nord().length,
     news: () => newsList().length,
     req: () => rows('pu_requests').filter((r) => r.status !== 'done').length,
+    post: () => (window.rkPostList ? window.rkPostList().length : 0),
   };
   dash.draw('pu-badge', (e) => { const n = cnt.drafts(); e.textContent = n ? String(n) : ''; });
   Object.keys(cnt).forEach((k) => dash.draw('pu-n-' + k, (e) => { e.textContent = String(cnt[k]()); }));
@@ -2072,7 +2101,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     acc: 'Попадут в РД при следующем расчёте (ночью или «Обновить сейчас»): принятые вами и посчитанные по аналогии с уже принятым. Если что-то не так — отклоните или верните на доработку до расчёта.',
     applied: 'Эти объёмы уже записаны в РД.',
     rej: 'Отклонённые и возвращённые на доработку. «Вернуть в черновики» — если передумали.',
-    news: '', nord: 'Позиции, по которым нет чертежей. Когда появится альбом — нажмите «Создать заявку / Загрузить альбом РД».', req: '',
+    post: 'Работы, которые вы отложили: их не считают, на сайте статус «Отложено вами». «Снять — посчитать» — ночной расчёт возьмёт работу первой.', news: '', nord: 'Позиции, по которым нет чертежей. Когда появится альбом — нажмите «Создать заявку / Загрузить альбом РД».', req: '',
   };
   function openSub(t) {
     SUB.cur = t;
@@ -2149,7 +2178,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       cols: [{ h: 'Статус', w: 24 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Статус объёма', w: 22 }, { h: 'Объём (итого)', w: 13 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
       rows: list.map((d) => { const tv = numv(d.total), cv = numv(d.cl), sn = stName(d), same = tv != null && cv != null && Math.abs(tv - cv) <= 0.005 * Math.max(Math.abs(tv), Math.abs(cv));
         const vs = tv == null ? ['Нет объёма', 'nord'] : cv == null || cv === 0 ? ['В КС-6 не закрыто', 'nosp'] : same ? ['Объём = закрыто', 'eq'] : ['Объём ≠ закрыто', 'diff'];
-        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: vs[0], st: vs[1] }, same ? { v: tv, st: 'srd' } : tv, same ? { v: cv, st: 'srd' } : cv, d.mol || '', XKIND[d.kind] || '', srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']; }),
+        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: vs[0], st: vs[1] }, same ? { v: tv, st: 'srd' } : tv, same ? { v: cv, st: 'srd' } : cv, d.mol || '', (why(d) ? WHY[why(d)][0] : XKIND[d.kind] || ''), srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']; }),
     }];
     const t = btn.textContent; btn.disabled = true;
     try {
@@ -2263,8 +2292,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     return w;
   }
 
+  // почему нет РД: nodoc — чертежа нет (нужно выложить), nowork — чертёж проверен, такой работы в РД нет
+  const NODOC = /на Диске (нет|не найден)|нет на Диске|не найден|нужн[аыо]?\s|их нет|проверить нельзя|нельзя проверить|в имеющейся РД/i;
+  const noRd = (d) => d.kind === 'nord' || d.total == null || d.total === '';
+  const DEP = /как только (будет|появится)|РД ещё не посчитан|цифру взять не из чего/i;
+  const why = (d) => (!noRd(d) ? '' : ['nodoc', 'nowork', 'dep'].indexOf(d.why) >= 0 ? d.why : DEP.test(d.how || '') ? 'dep' : NODOC.test(d.how || '') ? 'nodoc' : 'nowork');
+  const WHY = { nodoc: ['Нет чертежа', 'b-nord', '∅', 'нужен чертёж'], nowork: ['В РД нет такой работы', 'b-nowork', '⊘', 'чертёж проверен'], dep: ['Ждёт РД другой работы', 'b-dep', '⧗', 'методика'] };
   function card(d) {
-    const k = KIND[d.kind] || KIND.calc, st = d.status || 'new';
+    const wy = why(d), k = wy ? WHY[wy] : KIND[d.kind] || KIND.calc, st = d.status || 'new';
     const stc = d.applied ? 'applied' : isRework(d) ? 'rework' : st;
     const c = el('article', 'pv-card st-' + stc); c.dataset.id = d.id;
     const h = parseHow(d.how, d.kind === 'nord');
@@ -2278,7 +2313,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     [['Корпус', [d.q, d.e].filter(Boolean).join(' · ')], ['Этажи', d.floors], ['Подрядчик', d.mol]].forEach(([t, v]) => { if (v) { const s = el('span', '', t + ': '); s.append(el('b', '', esc(v))); wh.append(s); } });
     L.append(wh);
     const R = el('div', 'pv-num' + (d.rd == null || d.rd === '' ? ' none' : ''));
-    if (d.rd == null || d.rd === '') { R.append(el('span', 'v', 'Нет РД'), el('span', 'l', 'нужны чертежи')); }
+    if (d.rd == null || d.rd === '') { R.append(el('span', 'v', 'Нет РД'), el('span', 'l', wy === 'nowork' ? 'в РД такой работы нет' : wy === 'dep' ? 'ждёт РД связанной работы' : 'нужны чертежи')); }
     else {
       const v = el('span', 'v', nf(d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', 'на этаж'));
       if (d.total != null && d.total !== '') R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
@@ -2288,7 +2323,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     // коротко: одна строка расчёта; всё остальное — под «Подробнее»
     const sl = shortLine(h, d.kind === 'nord');
     if (sl && sl.f) c.append(fml(sl.f));
-    else if (sl) { const b = el('div', 'pv-short'); b.append(el('span', 'pv-lbl', d.kind === 'nord' ? 'Нет чертежей' : 'Расчёт'), el('span', 'pv-sf', sl)); c.append(b); }
+    else if (sl) { const b = el('div', 'pv-short'); b.append(el('span', 'pv-lbl', wy === 'nowork' ? 'В РД нет' : wy === 'dep' ? 'Методика' : wy ? 'Нет чертежа' : 'Расчёт'), el('span', 'pv-sf', sl)); c.append(b); }
     const alert = h.warn.find((x) => /^(внимание|уточн)|уточнить|проверить/i.test(x));
     if (alert && d.kind !== 'nord') { const w = el('div', 'pv-warn1'); w.append(el('i', '', '!'), el('span', '', cut(alert, 140))); c.append(w); }
     const src = arr(d.src);
@@ -2314,6 +2349,15 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const act = el('div', 'pv-act');
     if (st === 'new') {
       if (OPEN[d.id]) act.append(whyPanel(d));
+      else if (wy === 'nowork') act.append(
+        button('pv-ok', '✓ Согласна: в РД нет', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: 'Нет РД подтверждено' }, b)),
+        button('pv-rew', '↩ Работа есть в РД — найти', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
+      else if (wy === 'dep') act.append(
+        button('pv-ok', '✓ Принять методику', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: 'Методика принята' }, b)),
+        button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
+      else if (wy === 'nodoc') act.append(
+        button('pv-ok', '+ Загрузить чертёж', () => openDlg('plan')),
+        button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
       else act.append(
         button('pv-ok', '✓ Принять объём', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: '' }, b)),
         button('pv-no', '✕ Отклонить', () => { OPEN[d.id] = 'rej'; redrawCards(); }),
@@ -2321,6 +2365,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     } else {
       let s;
       if (d.applied) s = el('span', 'pv-state done', '✓ Внесено в РД ' + dt(d.applied));
+      else if (st === 'accepted' && wy === 'dep') s = el('span', 'pv-state ok', '✓ Методика принята ' + dt(d.decidedAt) + ' · объём появится, когда будет РД связанной работы');
+      else if (st === 'accepted' && wy === 'nowork') s = el('span', 'pv-state ok', '✓ Нет РД подтверждено ' + dt(d.decidedAt));
       else if (st === 'accepted') { s = el('span', 'pv-state ok', '✓ Принято ' + dt(d.decidedAt)); s.append(el('small', '', '· внесётся при следующем расчёте')); }
       else if (isRework(d)) { s = el('span', 'pv-state rew', '↩ На доработке ' + dt(d.decidedAt)); s.append(el('small', '', '· Claude выложит новый черновик')); }
       else s = el('span', 'pv-state bad', '✕ Отклонено ' + dt(d.decidedAt));
@@ -2336,6 +2382,37 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     c.append(act);
     return c;
   }
+  // ---------- отложено пользователем ----------
+  const postReq = (p) => rows('pu_requests').find((r) => String(r.comment || '') === 'Снять «отложено»: ' + p.note) || null;
+  function postWorks(p) {
+    const d = dash.data('rd'), m = new Map();
+    if (d.status !== 'ok') return [];
+    d.data.forEach((r) => {
+      if (r.ks !== '1' || (p.q && r.q !== p.q) || (p.e && p.e.length && p.e.indexOf(r.e) < 0)) return;
+      const t = String(r.w || '').toLowerCase();
+      if (!new RegExp(p.w, 'i').test(t) || (p.not && new RegExp(p.not, 'i').test(t))) return;
+      const k = r.e + '|' + r.w; const o = m.get(k) || { e: r.e, w: r.w, u: r.u, cl: 0, n: 0 }; o.cl += +r.cl || 0; o.n++; m.set(k, o);
+    });
+    return [...m.values()].sort((a, b) => String(a.e).localeCompare(b.e, 'ru', { numeric: true }) || String(a.w).localeCompare(b.w));
+  }
+  function postCard(p) {
+    const c = el('article', 'pv-card pv-post'), ws = postWorks(p), rq = postReq(p);
+    const bd = el('div', 'pv-badges'); bd.append(el('span', 'pv-badge b-post', '⏸ Отложено вами'));
+    c.append(bd, el('h3', '', esc(p.note)));
+    const wh = el('div', 'pv-where'); const s1 = el('span', '', 'Корпус: '); s1.append(el('b', '', esc([p.q, (p.e || []).join(', ')].filter(Boolean).join(' · ')))); wh.append(s1); c.append(wh);
+    if (ws.length) { const ul = el('ul', 'pv-post-w'); ws.forEach((x) => { const li = el('li'); li.append(el('span', '', esc(x.e + ' · ' + x.w)), el('b', '', 'закрыто ' + nf(Math.round(x.cl * 100) / 100) + ' ' + esc(x.u || ''))); ul.append(li); }); c.append(ul); }
+    else c.append(el('p', 'pv-hint', 'Работ с этим названием в КС-6 сейчас нет.'));
+    const act = el('div', 'pv-act');
+    if (rq && rq.status === 'done') act.append(el('span', 'pv-state ok', '✓ Снято · ' + esc(rq.result || 'посчитано')));
+    else if (rq) act.append(el('span', 'pv-state rew', '↻ Снято — посчитается при следующем расчёте'));
+    else if (ws.length) act.append(button('pv-ok', '▶ Снять — посчитать', async (b) => {
+      b.disabled = true; show('#pu-m-save', false);
+      const doc = { type: 'calc', q: p.q || '', e: ws[0].e, floors: '', g: '', w: ws[0].w, comment: 'Снять «отложено»: ' + p.note, at: Date.now(), status: 'new' };
+      try { const db = await getDb(); await db.doc('data/pult/requests/' + rid(doc)).set(doc); dash.draw('pu-post'); } catch (x) { b.disabled = false; show('#pu-m-save', true); }
+    }));
+    c.append(act); return c;
+  }
+  dash.draw('pu-post', (box) => { const L = window.rkPostList ? window.rkPostList() : []; box.replaceChildren(...(L.length ? L.map(postCard) : [el('p', 'pv-empty', 'Отложенных работ нет.')])); });
   const EMPTY = {
     drafts: 'Черновиков нет. Новые появятся после расчёта.', acc: 'Нет принятых, ожидающих внесения.', applied: 'Пока ничего не внесено.',
     rej: 'Отклонённых нет.', nord: 'Позиций без РД нет.',
@@ -2343,13 +2420,15 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // черновики — по группам: что с ними делать
   const GRP = [
     ['calc', 'Проверить расчёт', 'Посчитано по чертежам — проверьте формулу и лист, примите или верните на доработку.'],
-    ['nord', 'Добавить чертёж', 'Чертежей нет — посчитать нельзя. Загрузите альбом РД, и расчёт возьмёт эти работы сам.'],
+    ['nord', 'Добавить чертёж', 'Чертежа нет — посчитать нельзя. Загрузите альбом РД, и расчёт возьмёт эти работы сам.'],
+    ['dep', 'Ждёт РД другой работы', 'Методика понятна, но цифру брать не из чего: РД связанной работы ещё не посчитан. Примите методику — объём появится сам, когда будет РД той работы.'],
+    ['nowork', 'В РД нет такой работы', 'Чертёж есть и проверен, но такой работы в нём нет. Подтвердите или верните, если она есть на другом листе.'],
   ];
   const GOPEN = {};
   function grouped(list) {
     const out = [];
     GRP.forEach(([kind, t, s]) => {
-      const gk = (d) => (d.kind === 'nord' || d.total == null || d.total === '' ? 'nord' : 'calc');
+      const gk = (d) => (why(d) === 'nowork' || why(d) === 'dep' ? why(d) : noRd(d) ? 'nord' : 'calc');
       const g = list.filter((d) => gk(d) === kind);
       if (!g.length) return;
       const det = el('details', 'pv-grp pv-grp-' + kind); det.open = GOPEN[kind] !== false;
