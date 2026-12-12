@@ -846,6 +846,24 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .chip.s-flr{color:#475467;background:#f2f4f7;border:1px solid #d0d5dd;font-weight:600}
 .rk #seg-st .b.k-def{color:#9a3412!important}.rk #seg-st .b.k-def::after{background:#ffedd5;color:#9a3412}
 .rk .chip.s-def{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;font-weight:600}
+
+.rk #seg-st .b.k-ar{color:#0f5a2e!important}.rk #seg-st .b.k-ar::after{background:#e3f1e8;color:#0f5a2e}
+.rk .chip.s-ar{color:#0f5a2e;background:#e3f1e8;font-weight:700;border:1px dashed #7fbf98}
+/* верх: фильтры и домики — пополам, домики тянутся на всю ширину своей половины */
+.rk .rk-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.rk .rk-top>.rk-sky{display:flex;flex-direction:column;min-width:0}
+.rk .rk-sky .sky{flex:1;align-items:flex-end;align-content:flex-end}
+.rk .rk-sky .sky{container-type:inline-size;justify-content:space-between;flex-wrap:nowrap}
+.rk .rk-top>.rk-filters{align-content:start}
+.rk .rk-sky .sky-q{flex:none;min-width:0}
+.rk .rk-sky .sky-row{gap:4px}
+/* одна ширина домика для всех очередей: ширина панели делится на число корпусов */
+.rk .rk-sky .sky-row>.bld:not(.bld-pk){flex:none;width:clamp(18px,calc((100cqw - 12px - (var(--g,1) - 1) * 66px - var(--n,1) * 6px) / var(--n,1)),60px);padding-left:2px;padding-right:2px}
+.rk .rk-sky .bld:not(.bld-pk) .tower,.rk .rk-sky .bld:not(.bld-pk) .tower-ug{align-self:stretch}
+.rk .rk-sky .bld:not(.bld-pk) .tower i,.rk .rk-sky .bld:not(.bld-pk) .tower-ug i{width:auto!important;min-width:10px}
+.rk .rk-sky .bld:not(.bld-pk) .tower i.wroof{align-self:stretch}
+@media (max-width:1100px){.rk .rk-top{grid-template-columns:1fr}}
+.rk .rk-sky .bld-h{white-space:nowrap;font-size:9.5px}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -964,6 +982,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       <button class="b sm k-nosp" type="button" data-p="st" data-v="nosp">РД есть, СП нет</button>
       <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
       <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
+      <button class="b sm k-ar" type="button" data-p="st" data-v="ar">СП = АР</button>
       <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
       <button class="b sm k-flr" type="button" data-p="st" data-v="flr" title="Работа в КС-6 идёт за этаж (ед. «эт»). В РД её нет и не считается — СП ставится 1 за этаж">За этаж — без РД</button>
       <button class="b sm k-def" type="button" data-p="st" data-v="def" title="Дефектный акт: объём сверх РД, АР и СП, равен факту акта. Не считается и не сверяется">Дефектный акт — сверх РД</button>
@@ -1157,24 +1176,29 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ''); }
   function col(i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; }
+  var STY = { new: 5, nosp: 6, diff: 7, eq: 8, ar: 9, wait: 10, flr: 11, def: 12, nord: 13, rdx: 14, srd: 15, asp: 16, pct: 3 };
   function sheetXml(sh) {
-    var all = [sh.cols.map(function (c) { return c.h; })].concat(sh.rows), p = [];
-    p.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>');
+    var all = [sh.cols.map(function (c) { return c.h; })].concat(sh.rows), p = [], O = sh.sum ? 1 : 0, last = all.length + O;
+    p.push('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="' + (1 + O) + '" topLeftCell="A' + (2 + O) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>');
     sh.cols.forEach(function (c, i) { p.push('<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (c.w || 14) + '" customWidth="1"/>'); });
     p.push('</cols><sheetData>');
+    if (O) { var t = '<row r="1"><c r="A1" t="inlineStr" s="17"><is><t>Итого по фильтру</t></is></c>';
+      sh.sum.forEach(function (ci) { var L = col(ci); t += '<c r="' + L + '1" s="18"><f>SUBTOTAL(9,' + L + '3:' + L + last + ')</f></c>'; });
+      p.push(t + '</row>'); }
     all.forEach(function (r, ri) {
-      var x = '<row r="' + (ri + 1) + '">';
+      var R = ri + 1 + O, x = '<row r="' + R + '">';
       r.forEach(function (v, ci) {
-        if (v == null || v === '') return;
-        var ref = col(ci) + (ri + 1);
+        if (v == null || v === '') return; if (typeof v === 'object' && v.st != null && (v.v == null || v.v === '') && !v.keep) return;
+        var ref = col(ci) + R;
         if (ri === 0) x += '<c r="' + ref + '" t="inlineStr" s="1"><is><t>' + esc(v) + '</t></is></c>';
         else if (typeof v === 'number') x += '<c r="' + ref + '"' + (sh.pct && sh.pct.indexOf(ci) >= 0 ? ' s="3"' : ' s="4"') + '><v>' + v + '</v></c>';
+        else if (typeof v === 'object' && v.st != null) { var si = STY[v.st] || 0; if (v.v == null || v.v === '') x += '<c r="' + ref + '" s="' + si + '"/>'; else if (typeof v.v === 'number') x += '<c r="' + ref + '" s="' + si + '"><v>' + v.v + '</v></c>'; else x += '<c r="' + ref + '" t="inlineStr" s="' + si + '"><is><t xml:space="preserve">' + esc(v.v) + '</t></is></c>'; }
         else if (typeof v === 'object' && v.f) x += '<c r="' + ref + '" t="str" s="2"><f>' + esc(v.f) + '</f><v>' + esc(v.v) + '</v></c>';
         else x += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
       });
       p.push(x + '</row>');
     });
-    p.push('</sheetData><autoFilter ref="A1:' + col(sh.cols.length - 1) + all.length + '"/></worksheet>');
+    p.push('</sheetData><autoFilter ref="A' + (1 + O) + ':' + col(sh.cols.length - 1) + last + '"/></worksheet>');
     return p.join('');
   }
   async function deflate(u8) {
@@ -1205,14 +1229,15 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
     var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
       sheets.map(function (s, i) { return '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><definedNames>' +
-      sheets.map(function (s, i) { return '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + esc(s.name) + '\'!$A$1:$' + col(s.cols.length - 1) + '$' + (s.rows.length + 1) + '</definedName>'; }).join('') + '</definedNames></workbook>';
+      sheets.map(function (s, i) { return '<definedName name="_xlnm._FilterDatabase" localSheetId="' + i + '" hidden="1">\'' + esc(s.name) + '\'!$A$' + (s.sum ? 2 : 1) + ':$' + col(s.cols.length - 1) + '$' + (s.rows.length + 1 + (s.sum ? 1 : 0)) + '</definedName>'; }).join('') + '</definedNames></workbook>';
     var wbr = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       sheets.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
       '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
     var st = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="# ##0.00"/></numFmts>' +
-      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font></fonts>' +
-      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill></fills>' +
-      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      '<fonts count="13"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A5B00"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF4B525C"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0F5A2E"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF5B3FB3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF475467"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF98A2B3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B4D26"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF2E9A5A"/><name val="Calibri"/></font></fonts>' +
+      '' +
+      '<fills count="11"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2458D3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE9D8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F1E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F0FD"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F4F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F3E8"/></patternFill></fill></fills>' +
+      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="19"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf fontId="3" fillId="3" applyFont="1" applyFill="1"/><xf fontId="4" fillId="4" applyFont="1" applyFill="1"/><xf fontId="5" fillId="0" applyFont="1" applyFill="1"/><xf fontId="6" fillId="5" applyFont="1" applyFill="1"/><xf fontId="6" fillId="6" applyFont="1" applyFill="1"/><xf fontId="7" fillId="7" applyFont="1" applyFill="1"/><xf fontId="8" fillId="8" applyFont="1" applyFill="1"/><xf fontId="9" fillId="9" applyFont="1" applyFill="1"/><xf fontId="10" fillId="0" applyFont="1" applyFill="1"/><xf fontId="10" fillId="0" applyFont="1" applyFill="1"/><xf numFmtId="165" applyNumberFormat="1" fontId="11" fillId="10" applyFont="1" applyFill="1"/><xf numFmtId="165" applyNumberFormat="1" fontId="12" fillId="0" applyFont="1" applyFill="1"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="165" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var files = [['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wbr], ['xl/styles.xml', st]];
     sheets.forEach(function (s, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)]); });
     return zip(files);
@@ -1291,9 +1316,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         // для сравнения с РД — только этажи, где РД есть
         if (a != null) { o.nr = (o.nr || 0) + 1; if (s != null) o.spr = (o.spr || 0) + s; if (c != null) o.clr = (o.clr || 0) + c; }
       }
-      const LBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+      const LBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' };
       const GL = { ended: 'СМР окончены', started: 'СМР начаты', none: 'Не начаты', nogpr: 'Нет в ГПР' };
-      const RANK = { def: 7, flr: 6, wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, nord: 4, rdx: 5 };
+      const RANK = { def: 7, flr: 6, wait: -1, new: 0, nosp: 1, diff: 2, eq: 3, ar: 3, nord: 4, rdx: 5 };
       const out = [];
       for (const o of m.values()) {
         // по умолчанию — только работы, по которым в КС-6 есть объём (СП или закрыто); остальные — по запросу
@@ -1301,8 +1326,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const rdv = r2(o.rd), cl = r2(o.cl), sp = r2(o.sp), clr = r2(o.clr), spr = r2(o.spr);
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
-        const sameSp = eq(spr, rdv);
-        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : o.na ? 'new' : !spr ? 'nosp' : 'diff';
+        const sameSp = eq(spr, rdv), ucv = r2(o.uc);
+        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv ? 'nord' : sameSp ? 'eq' : ucv != null ? (eq(sp, ucv) ? 'ar' : !sp ? 'nosp' : 'diff') : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
@@ -1318,7 +1343,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const coll = new Intl.Collator('ru', { numeric: true });
-  const STCLS = { def: 's-def', flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', nord: 's-nord', rdx: 's-rdx' };
+  const STCLS = { def: 's-def', flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', ar: 's-ar', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
 
   // строка проходит все фильтры, кроме skip (чтобы список фильтра показывал свои варианты)
@@ -1577,6 +1602,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       g.querySelectorAll('.bld').forEach((b) => { b.classList.add('bld-pk'); t.append(b); });
       g.remove();
     });
+    box.style.setProperty('--n', String(Math.max(1, frag.querySelectorAll('.bld:not(.bld-pk)').length))); box.style.setProperty('--g', String(Math.max(1, [...frag.children].filter((g) => g.querySelector('.bld:not(.bld-pk)')).length)));
     box.replaceChildren(frag);
   });
 
@@ -1718,7 +1744,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const { by } = perMol(r.key);
     const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
     const r2 = (v) => Math.round(v * 100) / 100;
-    const stOf = (rd, sp, noks, wt, df) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : !sp ? 'nosp' : 'diff');
+    const stOf = (rd, sp, noks, wt, df, uc) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff');
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
@@ -1731,7 +1757,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
       const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
       const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
-      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
+      const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
       tr.onclick = (ev) => ev.stopPropagation();
       return tr;
     };
@@ -1747,11 +1773,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const wn = mk('span', 'det-fl', /^-?\d+$/.test(String(b.f)) ? 'этаж ' + b.f : b.f);
         return line('det-row', { e: b.e, wn, mn, rd, uc, sp, cl, calc: isCalc, pdf: /^[\w-]{10,}$/.test(b.pdf || '') ? b.pdf : '', doc: b.doc, pg: b.pg,
           rdTip: (x.shared ? 'Этаж делят ' + x.shared + ' МОЛа, РД этажа общий. ' : '') + (rd != null && b.how ? 'Как получен РД: ' + b.how : ''),
-          gp: gpOf(b.gpr), st: stOf(rd, sp, noks, b.wait, b.da === '1' || isDef(b.w)) });
+          gp: gpOf(b.gpr), st: stOf(rd, sp, noks, b.wait, b.da === '1' || isDef(b.w), uc) });
       });
       const wn = mk('span', 'det-mn'); wn.append(mk('b', '', mn === NOKS ? 'РД есть, в КС-6 нет' : 'Итого'), ' · ' + l.length + ' эт.');
       const RD = hr ? r2(sr) : null, SP = hs ? r2(ss) : null;
-      const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks, l.some((x) => x.b.wait), l.length > 0 && l.every((x) => x.b.da === '1' || isDef(x.b.w))) });
+      const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks, l.some((x) => x.b.wait), l.length > 0 && l.every((x) => x.b.da === '1' || isDef(x.b.w)), hu ? r2(su) : null) });
       if (order.length > 1 || noks) {
         // нажатие на строку подрядчика — свернуть / развернуть его этажи
         const ck = r.key + '|' + mn, shut = DCOLL.has(ck);
@@ -1913,6 +1939,16 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }));
 
   // ---------- выгрузка в Excel ----------
+  const XLBL = { def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: 'Новый РД — внести в КС-6', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nord: 'Нет РД', rdx: 'Нет в КС-6' };
+  // цвета как в таблице: СП = РД — зелёная заливка РД и СП; АР = СП — зелёный текст
+  function xNums(uc, sp, rd) {
+    const srd = rd && eq(sp, rd), asp = sp && eq(uc, sp);
+    return [srd ? { v: rd, st: 'srd' } : rd, asp ? { v: uc, st: 'asp' } : uc, srd ? { v: sp, st: 'srd' } : asp ? { v: sp, st: 'asp' } : sp];
+  }
+  function xFloorSt(r) {
+    const rd = num(r.rd), sp = num(r.sp), uc = num(r.uc);
+    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && r.wait ? 'wait' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+  }
   function msg(id) { document.querySelectorAll('.rk .rk-msg').forEach((m) => { m.hidden = m.id !== id; }); }
   document.querySelectorAll('#rk-xlsx').forEach((btn) => btn.addEventListener('click', async () => {
     const svod = svodRows(), d = dash.data('rd'), p = P();
@@ -1925,16 +1961,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         .sort((a, b) => coll.compare(a.q, b.q) || coll.compare(a.e, b.e) || coll.compare(a.w, b.w) || (num(a.fn) ?? 999) - (num(b.fn) ?? 999));
       const sheets = [
         {
-          name: 'Свод', pct: [11],
-          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Работа КС-6', w: 48 }, { h: 'Ед.', w: 7 }, { h: 'Группа', w: 14 }, { h: 'МОЛ', w: 20 }, { h: 'РД', w: 12 }, { h: 'РД расчётный', w: 11 }, { h: 'АР', w: 12 }, { h: 'СП', w: 12 }, { h: 'Закрыто', w: 12 }, { h: 'Закрыто от РД', w: 12 }, { h: 'ГПР', w: 16 }, { h: 'Сверка с РД', w: 16 }, { h: 'Этажей с пересечением МОЛов', w: 14 }],
-          rows: svod.map((r) => [r.q, r.e, r.w, r.u, r.g, r.mol, r.rd, r.rd != null && r.calc ? 'да' : '', r.uc, r.sp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, r.stt, r.ov || null]),
+          name: 'Свод', pct: [11], sum: [6, 8, 9, 10],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Работа КС-6', w: 48 }, { h: 'Ед.', w: 7 }, { h: 'Группа', w: 14 }, { h: 'МОЛ', w: 20 }, { h: 'РД', w: 12 }, { h: 'РД расчётный', w: 11 }, { h: 'АР', w: 12 }, { h: 'СП', w: 12 }, { h: 'Закрыто', w: 12 }, { h: 'Закрыто от РД', w: 12 }, { h: 'ГПР', w: 16 }, { h: 'Статус объёма', w: 26 }, { h: 'Этажей с пересечением МОЛов', w: 14 }],
+          rows: svod.map((r) => { const [xr, xu, xs] = xNums(r.uc, r.nr < r.nf ? r.spr : r.sp, r.rd); const xsp = xs && xs.st ? { v: r.sp, st: xs.st } : r.sp; return [r.q, r.e, r.w, r.u, r.g, r.mol, xr, r.rd != null && r.calc ? 'да' : '', xu, xsp, r.cl, r.pct == null ? null : r.pct / 100, r.gps, { v: r.stt, st: r.st }, r.ov || null]; }),
         },
         {
-          name: 'По этажам', pct: [14],
-          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Этаж', w: 8 }, { h: 'Работа КС-6 / как в РД', w: 48 }, { h: 'Группа', w: 14 }, { h: 'Место', w: 12 }, { h: 'Ед.', w: 7 }, { h: 'РД', w: 11 }, { h: 'РД расчётный', w: 11 }, { h: 'РД в документе', w: 22 }, { h: 'Как получен РД', w: 30 }, { h: 'Учёт (АР)', w: 11 }, { h: 'СП', w: 11 }, { h: 'Закрыто', w: 11 }, { h: 'Закрыто от РД', w: 11 }, { h: 'МОЛ', w: 18 }, { h: 'Пересечение МОЛов (закрыто)', w: 30 }, { h: 'ГПР', w: 16 }, { h: 'Лист РД', w: 22 }, { h: 'Стр. PDF', w: 8 }, { h: 'PDF', w: 10 }, { h: 'Проверить', w: 40 }],
+          name: 'По этажам', pct: [15], sum: [8, 12, 13, 14],
+          cols: [{ h: 'Очередь', w: 12 }, { h: 'Корпус', w: 9 }, { h: 'Этаж', w: 8 }, { h: 'Работа КС-6 / как в РД', w: 48 }, { h: 'Группа', w: 14 }, { h: 'Место', w: 12 }, { h: 'Ед.', w: 7 }, { h: 'Статус объёма', w: 26 }, { h: 'РД', w: 11 }, { h: 'РД расчётный', w: 11 }, { h: 'РД в документе', w: 22 }, { h: 'Как получен РД', w: 30 }, { h: 'Учёт (АР)', w: 11 }, { h: 'СП', w: 11 }, { h: 'Закрыто', w: 11 }, { h: 'Закрыто от РД', w: 11 }, { h: 'МОЛ', w: 18 }, { h: 'Пересечение МОЛов (закрыто)', w: 30 }, { h: 'ГПР', w: 16 }, { h: 'Лист РД', w: 22 }, { h: 'Стр. PDF', w: 8 }, { h: 'PDF', w: 10 }, { h: 'Проверить', w: 40 }],
           rows: floors.map((r) => {
             const rd = num(r.rd), cl = num(r.cl);
-            return [r.q, r.e, r.f, r.w, r.g, r.pl, r.u, rd, rd != null && /расчёт/.test(r.how || '') ? 'да' : '', r.rdd, r.how, num(r.uc), num(r.sp), cl, rd ? (cl || 0) / rd : null, r.mol, r.ovl || '', r.gpr || (r.ks === '1' ? 'Нет в ГПР' : ''), r.doc, num(r.pg),
+            const xst = xFloorSt(r), [xr, xu, xs] = xNums(num(r.uc), num(r.sp), rd);
+            return [r.q, r.e, r.f, r.w, r.g, r.pl, r.u, { v: XLBL[xst], st: xst }, xr, rd != null && /расчёт/.test(r.how || '') ? 'да' : '', r.rdd, r.how, xu, xs, cl, rd ? (cl || 0) / rd : null, r.mol, r.ovl || '', r.gpr || (r.ks === '1' ? 'Нет в ГПР' : ''), r.doc, num(r.pg),
               /^[\w-]{10,}$/.test(r.pdf || '') ? { f: 'HYPERLINK("https://drive.google.com/file/d/' + r.pdf + '/view","открыть")', v: 'открыть' } : '', r.chk];
           }),
         },
@@ -2102,13 +2139,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const stName = (d) => d.applied ? 'Записан в РД' : d.status === 'accepted' ? 'Принят' : isRework(d) ? 'На доработку' : d.status === 'rejected' ? 'Отклонён' : 'Черновик — ждёт решения';
   const numv = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
   const srcTxt = (v) => { let a = arr(v); if (!a.length && typeof v === 'string') { try { a = JSON.parse(v.replace(/'/g, '"')); } catch (e) { a = []; } } return (Array.isArray(a) ? a : []).map((x) => [x.doc, x.sheet].filter(Boolean).join(', ')).join('; '); };
+  const XST = { 'Черновик — ждёт решения': 'wait', 'На доработку': 'nosp', 'Принят': 'ar', 'Отклонён': 'nord', 'Записан в РД': 'eq' };
   async function saveXls(btn) {
     const ord = { 'Черновик — ждёт решения': 0, 'На доработку': 1, 'Принят': 2, 'Отклонён': 3, 'Записан в РД': 4 };
     const list = drafts().slice().sort((a, b) => ord[stName(a)] - ord[stName(b)] || String(a.q).localeCompare(b.q) || String(a.e).localeCompare(b.e, 'ru', { numeric: true }));
     const sheets = [{
       name: 'Пульт',
-      cols: [{ h: 'Статус', w: 22 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Объём (итого)', w: 13 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
-      rows: list.map((d) => [stName(d), d.q, d.e, d.floors || '', d.w, d.u, numv(d.total), numv(d.cl), d.mol || '', XKIND[d.kind] || '', srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']),
+      sum: [7, 8],
+      cols: [{ h: 'Статус', w: 24 }, { h: 'Очередь', w: 9 }, { h: 'Корпус', w: 8 }, { h: 'Этажи', w: 10 }, { h: 'Работа', w: 44 }, { h: 'Ед.', w: 6 }, { h: 'Статус объёма', w: 22 }, { h: 'Объём (итого)', w: 13 }, { h: 'Закрыто по КС-6', w: 13 }, { h: 'Подрядчик', w: 16 }, { h: 'Откуда объём', w: 26 }, { h: 'Лист РД', w: 34 }, { h: 'Как посчитано', w: 70 }, { h: 'Комментарий', w: 30 }],
+      rows: list.map((d) => { const tv = numv(d.total), cv = numv(d.cl), sn = stName(d), same = tv != null && cv != null && Math.abs(tv - cv) <= 0.005 * Math.max(Math.abs(tv), Math.abs(cv));
+        const vs = tv == null ? ['Нет объёма', 'nord'] : cv == null || cv === 0 ? ['В КС-6 не закрыто', 'nosp'] : same ? ['Объём = закрыто', 'eq'] : ['Объём ≠ закрыто', 'diff'];
+        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: vs[0], st: vs[1] }, same ? { v: tv, st: 'srd' } : tv, same ? { v: cv, st: 'srd' } : cv, d.mol || '', XKIND[d.kind] || '', srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || '']; }),
     }];
     const t = btn.textContent; btn.disabled = true;
     try {
