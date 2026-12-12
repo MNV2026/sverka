@@ -159,17 +159,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const A = new Map();
     M.forEach((x) => {
       const k = x.q + '|' + x.e + '|' + fk(x.f) + '|' + nw(x.w);
-      let a = A.get(k); if (!a) A.set(k, (a = { sp: null, cl: null, mol: [] }));
+      let a = A.get(k); if (!a) A.set(k, (a = { uc: null, sp: null, cl: null, mol: [] }));
       if (x.mol && a.mol.indexOf(x.mol) < 0) a.mol.push(x.mol);
-      ['sp', 'cl'].forEach((c) => { const v = x[c]; if (v !== '' && v != null && !isNaN(+v)) a[c] = (a[c] || 0) + +v; });
+      ['uc', 'sp', 'cl'].forEach((c) => { const v = x[c]; if (v !== '' && v != null && !isNaN(+v)) a[c] = (a[c] || 0) + +v; });
     });
     const f = (v) => (v == null ? '' : String(Math.round(v * 10000) / 10000));
     return rows.map((r) => {
       if (r.ks !== '1') return r;
       const a = A.get(r.q + '|' + r.e + '|' + fk(r.f) + '|' + nw(r.w));
-      const sp = a ? f(a.sp) : '', cl = a ? f(a.cl) : '';   // строки нет в КС-6 — значит СП и закрыто пустые
+      const uc = a ? f(a.uc) : '', sp = a ? f(a.sp) : '', cl = a ? f(a.cl) : '';   // АР, СП, закрыто — с листа «КС6общ»; строки нет — пусто
       const mol = a && a.mol.length ? a.mol.join(', ') : '';   // подрядчик — тоже с листа «КС6общ»; строки там нет — подрядчика нет
-      return sp === (r.sp || '') && cl === (r.cl || '') && mol === r.mol ? r : Object.assign({}, r, { sp, cl, mol });
+      return uc === (r.uc || '') && sp === (r.sp || '') && cl === (r.cl || '') && mol === r.mol ? r : Object.assign({}, r, { uc, sp, cl, mol });
     });
   }
   async function loadLive() {
@@ -185,7 +185,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       RD = { status: 'ok', data: rd.concat(waitRows(rd, M)) };
       window.SV.liveAt = j.liveAt;
       const el = document.getElementById('sv-live');
-      if (el) { const d = new Date(j.liveAt); el.textContent = 'СП и закрыто — из «КС6общ» на ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); el.hidden = false; }
+      if (el) { const d = new Date(j.liveAt); el.textContent = 'АР, СП, закрыто и подрядчик — из «КС6общ» на ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); el.hidden = false; }
       sched();
     } catch (e) { /* нет action 'live' в скрипте или лист не прочитан — работаем по файлу сверки */ }
   }
