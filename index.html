@@ -83,7 +83,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     { q: 'СБ3', e: ['К12'], w: 'поклейк', note: 'Поклейка К12' },
     { q: 'СБ3', e: ['К5'], w: 'кладк', not: 'фасад', note: 'Кладка К5 (кроме фасадной)' },
   ];
-  window.rkPostList = () => (PU.run && Array.isArray(PU.run.postponed) ? PU.run.postponed : POST_DEF);
+  // снятые вами («Снять — посчитать») — уже в очереди на расчёт: в «Отложено» их нет
+  const unpost = (p) => PU.requests.some((r) => String(r.comment || '') === 'Снять «отложено»: ' + p.note);
+  window.rkPostAll = () => (PU.run && Array.isArray(PU.run.postponed) ? PU.run.postponed : POST_DEF);
+  window.rkPostList = () => window.rkPostAll().filter((p) => !unpost(p));
+  window.rkQueuedOf = (q, e, w) => { const t = String(w || '').toLowerCase(); return window.rkPostAll().some((p) => unpost(p) && (!p.q || p.q === q) && (!p.e || !p.e.length || e === 'все' || p.e.indexOf(e) >= 0) && new RegExp(p.w, 'i').test(t) && !(p.not && new RegExp(p.not, 'i').test(t))); };
   window.rkPostOf = (q, e, w) => { const t = String(w || '').toLowerCase(); return window.rkPostList().find((p) => (!p.q || p.q === q) && (!p.e || !p.e.length || e === 'все' || p.e.indexOf(e) >= 0) && new RegExp(p.w, 'i').test(t) && !(p.not && new RegExp(p.not, 'i').test(t))) || null; };
   function setPult(j) { PU = { drafts: j.drafts || [], requests: j.requests || [], run: j.run || null, cfg: j.cfg || {} }; PUst = 'ok'; sched(); }
   async function loadPult() { try { setPult(await api('pult')); } catch (e) { if (PUst !== 'ok') { PUst = 'error'; sched(); } } }
@@ -1353,7 +1357,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const nf = o.fl.size, nr = o.nr || 0;
         const pct = rdv ? Math.round(((clr || 0) / rdv) * 1000) / 10 : null;
         const sameSp = eq(spr, rdv), ucv = r2(o.uc);
-        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && o.wt ? 'wait' : !rdv && window.rkPostOf && window.rkPostOf(o.q, o.e, o.w) ? 'post' : !rdv ? 'nord' : sameSp ? 'eq' : ucv != null ? (eq(sp, ucv) ? 'ar' : !sp ? 'nosp' : 'diff') : o.na ? 'new' : !spr ? 'nosp' : 'diff';
+        const st = o.ks !== '1' ? 'rdx' : !rdv && o.dan && !o.ndan ? 'def' : !rdv && isFlr(o.u) ? 'flr' : !rdv && (o.wt || (window.rkQueuedOf && window.rkQueuedOf(o.q, o.e, o.w))) ? 'wait' : !rdv && window.rkPostOf && window.rkPostOf(o.q, o.e, o.w) ? 'post' : !rdv ? 'nord' : sameSp ? 'eq' : ucv != null ? (eq(sp, ucv) ? 'ar' : !sp ? 'nosp' : 'diff') : o.na ? 'new' : !spr ? 'nosp' : 'diff';
         const g = o.gp, inG = g.ended + g.started + g.none;
         const gp = !inG ? 'nogpr' : g.ended === inG ? 'ended' : g.ended + g.started > 0 ? 'started' : 'none';
         const fls = [...o.fm.values()].sort((x, y) => (x.e < y.e ? -1 : x.e > y.e ? 1 : 0) || x.fn - y.fn).map((x) => [x.e + ' эт. ' + x.f, x.hr ? Math.round(x.rd * 100) / 100 : null, Math.round(x.cl * 100) / 100]);
@@ -1770,7 +1774,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const { by } = perMol(r.key);
     const mk = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
     const r2 = (v) => Math.round(v * 100) / 100;
-    const stOf = (rd, sp, noks, wt, df, uc) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && wt ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff');
+    const stOf = (rd, sp, noks, wt, df, uc) => (noks ? 'rdx' : !rd && df ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && (wt || (window.rkQueuedOf && window.rkQueuedOf(r.q, r.e, r.w))) ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff');
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
@@ -1973,7 +1977,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   function xFloorSt(r) {
     const rd = num(r.rd), sp = num(r.sp), uc = num(r.uc);
-    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && r.wait ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+    return r.ks !== '1' ? 'rdx' : !rd && (r.da === '1' || isDef(r.w)) ? 'def' : !rd && isFlr(r.u) ? 'flr' : !rd && (r.wait || (window.rkQueuedOf && window.rkQueuedOf(r.q, r.e, r.w))) ? 'wait' : !rd && window.rkPostOf && window.rkPostOf(r.q, r.e, r.w) ? 'post' : !rd ? 'nord' : eq(sp, rd) ? 'eq' : uc != null && eq(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
   }
   function msg(id) { document.querySelectorAll('.rk .rk-msg').forEach((m) => { m.hidden = m.id !== id; }); }
   document.querySelectorAll('#rk-xlsx').forEach((btn) => btn.addEventListener('click', async () => {
@@ -2074,15 +2078,18 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     return waitNews().filter((x) => !have.has(nw(x.e) + '|' + nw(x.w))).concat(n);
   };
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
+  // у возвращённого на доработку уже есть новая версия (<id>-2, -3…) — старую в «Отклонено» не показываем
+  const hasNext = (d) => { const id = String(d.id || ''); return !!id && rows('pu_drafts').some((x) => { const xi = String(x.id || ''); return xi !== id && xi.indexOf(id + '-') === 0 && /^\d+$/.test(xi.slice(id.length + 1)); }); };
   const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
   // «по аналогии» с уже принятым — не ждёт решения: внесётся при следующем расчёте сам
   const isAuto = (d) => (d.status || 'new') === 'new' && d.kind === 'rule' && d.total != null && d.total !== '';
   const LIST = {
     drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
     acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork') || isAuto(d)).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
-    applied: () => drafts().filter((d) => d.applied).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
-    rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
-    nord: () => drafts().filter((d) => d.kind === 'nord').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
+    applied: () => drafts().filter((d) => d.applied && !(hasNext(d) && (d.rd == null || d.rd === ''))).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
+    rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied && !(isRework(d) && hasNext(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    // «Без РД» — только то, по чему расчёта не будет: без новой версии, не внесено, не «ждёт другой работы»
+    nord: () => drafts().filter((d) => d.kind === 'nord' && !hasNext(d) && !d.applied && !isRework(d) && why(d) !== 'dep').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
   };
   const cnt = {
     drafts: () => LIST.drafts().length, acc: () => LIST.acc().length, applied: () => LIST.applied().length,
@@ -2101,7 +2108,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     acc: 'Попадут в РД при следующем расчёте (ночью или «Обновить сейчас»): принятые вами и посчитанные по аналогии с уже принятым. Если что-то не так — отклоните или верните на доработку до расчёта.',
     applied: 'Эти объёмы уже записаны в РД.',
     rej: 'Отклонённые и возвращённые на доработку. «Вернуть в черновики» — если передумали.',
-    post: 'Работы, которые вы отложили: их не считают, на сайте статус «Отложено вами». «Снять — посчитать» — ночной расчёт возьмёт работу первой.', news: '', nord: 'Позиции, по которым нет чертежей. Когда появится альбом — нажмите «Создать заявку / Загрузить альбом РД».', req: '',
+    post: 'Работы, которые вы отложили: их не считают, на сайте статус «Отложено вами». «Снять — посчитать» — ночной расчёт возьмёт работу первой.', news: '', nord: 'Работы, по которым расчёта не будет: нет чертежа или в РД нет такой работы. То, что ждёт пересчёта или РД другой работы, здесь не показывается.', req: '',
   };
   function openSub(t) {
     SUB.cur = t;
