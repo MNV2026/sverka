@@ -12,6 +12,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 #gas-load{position:fixed;top:12px;right:16px;font:13px Inter,sans-serif;color:#5b6470;background:#fff;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(20,30,50,.12);z-index:99}
 .sv-who{margin:4px 0 0;font-size:13px;color:#4b525c;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #sv-role{font-weight:600}
+.sv-live{font-size:12px;color:#0f5a2e;background:#e3f1e8;border-radius:10px;padding:2px 8px;margin-left:6px}
 .sv-login{position:fixed;inset:0;background:rgba(20,28,40,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .sv-login[hidden]{display:none}
 .sv-box{background:#fff;border-radius:14px;padding:24px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px;font-family:Inter,system-ui,sans-serif}
@@ -128,8 +129,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // дефектные акты: признак — комментарий «Дефектный акт» в листе «КС6» (столбец da в ks6_mol), переносим на строки сверки
   function markDef(rd, M) {
     const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    const D = new Set(M.filter((x) => x.da === '1').map((x) => x.q + '|' + x.e + '|' + String(x.f || '').trim() + '|' + nw(x.w)));   // по этажу: та же работа может быть и обычной, и актом
-    if (D.size) rd.forEach((r) => { if (D.has(r.q + '|' + r.e + '|' + String(r.f || '').trim() + '|' + nw(r.w))) r.da = '1'; });
+    const fk = (f) => { const t = String(f || '').trim(); return t === '' || t === '—' ? '—' : t; };
+    const D = new Set(M.filter((x) => x.da === '1').map((x) => x.q + '|' + x.e + '|' + fk(x.f) + '|' + nw(x.w)));   // по этажу: та же работа может быть и обычной, и актом
+    if (D.size) rd.forEach((r) => { if (D.has(r.q + '|' + r.e + '|' + fk(r.f) + '|' + nw(r.w))) r.da = '1'; });
   }
   function waitRows(rd, M) {
     const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -142,6 +144,42 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     });
     return out;
   }
+  // свежие СП и «Закрыто» прямо с листа «КС6общ» (через Google-скрипт, action 'live'); старый скрипт без 'live' — остаётся как было
+  let BASE = null;
+  function overlayLive(rows, M) {
+    const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const fk = (f) => { const t = String(f || '').trim(); return t === '' || t === '—' ? '—' : t; };   // без этажа: «—» в сверке = пусто в КС-6
+    const A = new Map();
+    M.forEach((x) => {
+      const k = x.q + '|' + x.e + '|' + fk(x.f) + '|' + nw(x.w);
+      let a = A.get(k); if (!a) A.set(k, (a = { sp: null, cl: null }));
+      ['sp', 'cl'].forEach((c) => { const v = x[c]; if (v !== '' && v != null && !isNaN(+v)) a[c] = (a[c] || 0) + +v; });
+    });
+    const f = (v) => (v == null ? '' : String(Math.round(v * 10000) / 10000));
+    return rows.map((r) => {
+      if (r.ks !== '1') return r;
+      const a = A.get(r.q + '|' + r.e + '|' + fk(r.f) + '|' + nw(r.w));
+      const sp = a ? f(a.sp) : '', cl = a ? f(a.cl) : '';   // строки нет в КС-6 — значит СП и закрыто пустые
+      return sp === (r.sp || '') && cl === (r.cl || '') ? r : Object.assign({}, r, { sp, cl });
+    });
+  }
+  async function loadLive() {
+    try {
+      const j = await api('live');
+      if (!j || !j.liveGz) return;
+      const M = parseCSV(await gunzip(j.liveGz));
+      if (!M || M.length < 500) return;               // лист прочитан не целиком — не трогаем
+      normMol(M);
+      const rd = overlayLive(BASE.map((r) => Object.assign({}, r, { da: '' })), M);
+      markDef(rd, M);
+      MOLD = { status: 'ok', data: M };
+      RD = { status: 'ok', data: rd.concat(waitRows(rd, M)) };
+      window.SV.liveAt = j.liveAt;
+      const el = document.getElementById('sv-live');
+      if (el) { const d = new Date(j.liveAt); el.textContent = 'СП и закрыто — из «КС6общ» на ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); el.hidden = false; }
+      sched();
+    } catch (e) { /* нет action 'live' в скрипте или лист не прочитан — работаем по файлу сверки */ }
+  }
   let loaded = false;
   async function loadAll() {
     $('sv-login').hidden = true;
@@ -152,8 +190,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const j = await api('data');
       RD = { status: 'ok', data: parseCSV(await gunzip(j.csvGz)) };
       try { MOLD = j.molGz ? { status: 'ok', data: parseCSV(await gunzip(j.molGz)) } : { status: 'none', data: null }; } catch (e) { MOLD = { status: 'none', data: null }; }
+      BASE = RD.data;
       if (MOLD.status === 'ok') { normMol(MOLD.data); markDef(RD.data, MOLD.data); RD.data = RD.data.concat(waitRows(RD.data, MOLD.data)); }
       L.remove(); run();
+      loadLive();
     } catch (e) { loaded = false; L.textContent = 'Не удалось загрузить данные: ' + (e.message || e); }
   }
   window.SV = {
@@ -897,7 +937,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   <header class="rk-head" id="top">
     <div>
       <h1>Сверка РД и КС-6</h1>
-      <p class="sv-who"><span id="sv-role">—</span> <button class="b sm" type="button" id="sv-in">Вход ПТО</button></p>
+      <p class="sv-who"><span id="sv-role">—</span> <button class="b sm" type="button" id="sv-in">Вход ПТО</button> <span id="sv-live" class="sv-live" hidden></span></p>
     </div>
     <div class="rk-actions">
       <button class="b rs" type="button" id="rk-reset">
@@ -2162,7 +2202,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     ['acc', 'В следующий расчёт', 'принято и по аналогии'],
     ['applied', 'Внесено', 'уже записано в РД'],
     ['news', 'Новые в КС-6', 'изменения у подрядчиков'],
-    ['nord', 'Без РД', 'нет чертежей'],
+    ['nord', 'Без РД', 'нет чертежа или работы в РД'],
   ];
   dash.draw('pu-kpis', (box) => {
     box.replaceChildren(...KPI.map(([k, t, s]) => {
@@ -2180,6 +2220,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const numv = (v) => (v == null || v === '' || isNaN(+v) ? null : +v);
   const srcTxt = (v) => { let a = arr(v); if (!a.length && typeof v === 'string') { try { a = JSON.parse(v.replace(/'/g, '"')); } catch (e) { a = []; } } return (Array.isArray(a) ? a : []).map((x) => [x.doc, x.sheet].filter(Boolean).join(', ')).join('; '); };
   const XST = { 'Черновик — ждёт решения': 'wait', 'На доработку': 'nosp', 'Принят': 'ar', 'Отклонён': 'nord', 'Записан в РД': 'eq' };
+  const XWHY = { nodoc: ['Нет РД: нет чертежа', 'nord'], nowork: ['Нет РД: в РД нет такой работы', 'def'], dep: ['Нет РД: ждёт РД другой работы', 'wait'] };
   const XSTL = { nord: 'Нет РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД' };
   // АР и СП из КС-6 по этой работе и корпусу (сумма по этажам)
   function ksOf(d) {
@@ -2204,9 +2245,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         const rd = numv(d.total), cl = numv(d.cl), sn = stName(d), k = ksOf(d), uc = k.uc, sp = k.sp;
         const eqv = (a, b) => a != null && b != null && Math.abs(a - b) <= 0.005 * Math.max(Math.abs(a), Math.abs(b));
         // статусы и цвета — как в таблице сверки: СП = РД — зелёная заливка РД и СП; АР = СП — зелёные цифры
-        const st = rd == null ? 'nord' : eqv(sp, rd) ? 'eq' : uc != null && eqv(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
+        const wy = rd == null ? (why(d) || 'nodoc') : '';
+        const st = rd == null ? XWHY[wy][1] : eqv(sp, rd) ? 'eq' : uc != null && eqv(sp, uc) ? 'ar' : !sp ? 'nosp' : 'diff';
         const srd = st === 'eq', asp = sp && eqv(uc, sp);
-        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: XSTL[st], st }, srd ? { v: rd, st: 'srd' } : rd, asp ? { v: uc, st: 'asp' } : uc,
+        return [{ v: sn, st: XST[sn] }, d.q, d.e, d.floors || '', d.w, d.u, { v: wy ? XWHY[wy][0] : XSTL[st], st }, srd ? { v: rd, st: 'srd' } : rd, asp ? { v: uc, st: 'asp' } : uc,
           srd ? { v: sp, st: 'srd' } : asp ? { v: sp, st: 'asp' } : sp, cl, d.mol || '', (why(d) ? WHY[why(d)][0] : XKIND[d.kind] || ''), srcTxt(d.src), String(d.how || '').replace(/https?:\/\/\S+/g, '').trim(), d.comment || ''];
       }),
     }];
@@ -2328,6 +2370,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const DEP = /как только (будет|появится)|РД ещё не посчитан|цифру взять не из чего/i;
   const why = (d) => (!noRd(d) ? '' : ['nodoc', 'nowork', 'dep'].indexOf(d.why) >= 0 ? d.why : DEP.test(d.how || '') ? 'dep' : NODOC.test(d.how || '') ? 'nodoc' : 'nowork');
   const WHY = { nodoc: ['Нет чертежа', 'b-nord', '∅', 'нужен чертёж'], nowork: ['В РД нет такой работы', 'b-nowork', '⊘', 'чертёж проверен'], dep: ['Ждёт РД другой работы', 'b-dep', '⧗', 'методика'] };
+  // число этажей: итого ÷ на этаж, иначе — из поля «Этажи» (2–47, 2, 4–10)
+  function nFloors(d) {
+    const t = numv(d.total), r = numv(d.rd);
+    if (t && r) { const k = Math.round(t / r); if (k >= 1 && Math.abs(k * r - t) <= 0.01 * t) return k; }
+    let n = 0;
+    String(d.floors || '').split(',').forEach((p) => { const m = p.match(/^\s*(\d+)\s*(?:[–-]\s*(\d+))?\s*$/); if (m) n += m[2] ? +m[2] - +m[1] + 1 : 1; });
+    return n;
+  }
   function card(d) {
     const wy = why(d), k = wy ? WHY[wy] : KIND[d.kind] || KIND.calc, st = d.status || 'new';
     const stc = d.applied ? 'applied' : isRework(d) ? 'rework' : st;
@@ -2348,7 +2398,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const v = el('span', 'v', nf(d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', 'на этаж'));
       if (d.total != null && d.total !== '') R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
     }
-    if (d.cl != null && d.cl !== '') R.append(el('span', 'c', 'закрыто по КС-6: ' + nf(d.cl)));
+    if (d.cl != null && d.cl !== '') {
+      R.append(el('span', 'c', 'закрыто по КС-6: ' + nf(d.cl)));
+      const nF = nFloors(d), cl = numv(d.cl);
+      if (nF > 1 && cl) R.append(el('span', 'c', 'в среднем на этаж: ' + nf(Math.round(cl / nF * 100) / 100) + ' (' + nF + ' эт.)'));
+    }
     head.append(L, R); c.append(head);
     // коротко: одна строка расчёта; всё остальное — под «Подробнее»
     const sl = shortLine(h, d.kind === 'nord');
@@ -2455,9 +2509,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     ['nowork', 'В РД нет такой работы', 'Чертёж есть и проверен, но такой работы в нём нет. Подтвердите или верните, если она есть на другом листе.'],
   ];
   const GOPEN = {};
-  function grouped(list) {
+  // «Без РД» — две группы: нет чертежа / в РД нет такой работы
+  const GRP_NORD = [
+    ['nord', 'Нет чертежа', 'Чертёж есть, но нужного размера в нём нет (или листа нет на Диске). Загрузите лист — расчёт возьмёт работу сам.'],
+    ['nowork', 'В РД нет такой работы', 'Чертёж проверен: такой работы в РД нет.'],
+  ];
+  function grouped(list, G) {
     const out = [];
-    GRP.forEach(([kind, t, s]) => {
+    (G || GRP).forEach(([kind, t, s]) => {
       const gk = (d) => (why(d) === 'nowork' || why(d) === 'dep' ? why(d) : noRd(d) ? 'nord' : 'calc');
       const g = list.filter((d) => gk(d) === kind);
       if (!g.length) return;
@@ -2477,6 +2536,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   Object.keys(LIST).forEach((k) => dash.draw('pu-' + k, (box) => {
     const d = LIST[k]();
     if (k === 'drafts' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d)); return; }
+    if (k === 'nord' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_NORD)); return; }
     box.classList.remove('pv-grps');
     box.replaceChildren(...(d.length ? d.map(card) : [el('p', 'pv-empty', EMPTY[k])]));
   }));
