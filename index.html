@@ -1194,7 +1194,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         else if (typeof v === 'number') x += '<c r="' + ref + '"' + (sh.pct && sh.pct.indexOf(ci) >= 0 ? ' s="3"' : ' s="4"') + '><v>' + v + '</v></c>';
         else if (typeof v === 'object' && v.st != null) { var si = STY[v.st] || 0; if (v.v == null || v.v === '') x += '<c r="' + ref + '" s="' + si + '"/>'; else if (typeof v.v === 'number') x += '<c r="' + ref + '" s="' + si + '"><v>' + v.v + '</v></c>'; else x += '<c r="' + ref + '" t="inlineStr" s="' + si + '"><is><t xml:space="preserve">' + esc(v.v) + '</t></is></c>'; }
         else if (typeof v === 'object' && v.f) x += '<c r="' + ref + '" t="str" s="2"><f>' + esc(v.f) + '</f><v>' + esc(v.v) + '</v></c>';
-        else x += '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+        else x += '<c r="' + ref + '" t="inlineStr" s="19"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
       });
       p.push(x + '</row>');
     });
@@ -1237,7 +1237,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       '<fonts count="13"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF1F5FBF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A5B00"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF4B525C"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0F5A2E"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF5B3FB3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF475467"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF9A3412"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF98A2B3"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF0B4D26"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF2E9A5A"/><name val="Calibri"/></font></fonts>' +
       '' +
       '<fills count="11"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2458D3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1D6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE9D8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F1E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F0FD"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F4F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF7ED"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3F3E8"/></patternFill></fill></fills>' +
-      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="19"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf fontId="3" fillId="3" applyFont="1" applyFill="1"/><xf fontId="4" fillId="4" applyFont="1" applyFill="1"/><xf fontId="5" fillId="0" applyFont="1" applyFill="1"/><xf fontId="6" fillId="5" applyFont="1" applyFill="1"/><xf fontId="6" fillId="6" applyFont="1" applyFill="1"/><xf fontId="7" fillId="7" applyFont="1" applyFill="1"/><xf fontId="8" fillId="8" applyFont="1" applyFill="1"/><xf fontId="9" fillId="9" applyFont="1" applyFill="1"/><xf fontId="10" fillId="0" applyFont="1" applyFill="1"/><xf fontId="10" fillId="0" applyFont="1" applyFill="1"/><xf numFmtId="165" applyNumberFormat="1" fontId="11" fillId="10" applyFont="1" applyFill="1"/><xf numFmtId="165" applyNumberFormat="1" fontId="12" fillId="0" applyFont="1" applyFill="1"/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="165" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="20"><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1"><alignment wrapText="1" vertical="center"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="164" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="3" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="4" fillId="4" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="5" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="5" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="6" fillId="6" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="7" fillId="7" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="8" fillId="8" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="9" fillId="9" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="10" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="11" fillId="10" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" applyNumberFormat="1" fontId="12" fillId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="165" fontId="1" fillId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
     var files = [['[Content_Types].xml', ct], ['_rels/.rels', rels], ['xl/workbook.xml', wb], ['xl/_rels/workbook.xml.rels', wbr], ['xl/styles.xml', st]];
     sheets.forEach(function (s, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)]); });
     return zip(files);
@@ -2232,20 +2232,29 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     try { const d = await getDb(); await d.doc('data/pult/drafts/' + id).update(data); delete typed[id]; delete OPEN[id]; }
     catch (x) { btn.disabled = false; show('#pu-m-save', true); }
   }
+  // внесённый в РД расчёт оказался ошибочным: заявка «Пересмотр <id>: …» — ночной расчёт уберёт РД, пересчитает и выложит новый черновик
+  const fixPending = (id) => rows('pu_requests').some((r) => r.status !== 'done' && String(r.comment || '').indexOf('Пересмотр ' + id + ':') === 0);
+  async function sendFix(d, t, btn) {
+    btn.disabled = true; show('#pu-m-save', false);
+    const doc = { type: 'calc', q: d.q, e: d.e, floors: d.floors || '', g: '', w: d.w, comment: 'Пересмотр ' + d.id + ': ' + t, at: Date.now(), status: 'new' };
+    try { const db = await getDb(); await db.doc('data/pult/requests/' + rid(doc)).set(doc); delete typed[d.id]; delete OPEN[d.id]; redrawCards(); }
+    catch (x) { btn.disabled = false; show('#pu-m-save', true); }
+  }
   const button = (cls, text, fn) => { const b = el('button', 'pv-btn ' + cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };
   function whyPanel(d) {
-    const mode = OPEN[d.id], rew = mode === 'rew';
+    const mode = OPEN[d.id], rew = mode === 'rew', fix = mode === 'fix';
     const w = el('div', 'pv-why');
-    const lab = el('label', '', rew ? 'Что исправить? Claude пересчитает и выложит новый черновик' : 'Почему отклоняете? (обязательно)');
+    const lab = el('label', '', fix ? 'Что не так в расчёте? Claude уберёт внесённый РД, пересчитает и выложит новый черновик (и проверит корпуса, куда это решение перенесено по аналогии)' : rew ? 'Что исправить? Claude пересчитает и выложит новый черновик' : 'Почему отклоняете? (обязательно)');
     const ta = el('textarea'); ta.rows = 2; ta.value = typed[d.id] || '';
-    ta.placeholder = rew ? 'Например: взять ведомость с листа 2.4, без лифтового холла' : 'Например: объём уже учтён в строке «…»';
+    ta.placeholder = fix ? 'Например: ошибочно взяли 2 двери на этаж, должна быть 1' : rew ? 'Например: взять ведомость с листа 2.4, без лифтового холла' : 'Например: объём уже учтён в строке «…»';
     ta.oninput = () => { typed[d.id] = ta.value; };
     lab.append(ta);
     const err = el('p', 'err', 'Напишите комментарий — без него не отправится.'); err.hidden = true;
     const row = el('div', 'row');
     row.append(
-      button(rew ? 'pv-rew' : 'pv-no', rew ? 'Отправить на доработку' : 'Отклонить', (b) => {
+      button(rew || fix ? 'pv-rew' : 'pv-no', rew || fix ? 'Отправить на доработку' : 'Отклонить', (b) => {
         const t = ta.value.trim(); if (!t) { err.hidden = false; ta.focus(); return; }
+        if (fix) { sendFix(d, t, b); return; }
         decide(d.id, { status: 'rejected', decidedAt: Date.now(), comment: rew ? 'На доработку: ' + t : t }, b);
       }),
       button('pv-sm', 'Отмена', () => { delete OPEN[d.id]; redrawCards(); }));
@@ -2316,6 +2325,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       else if (isRework(d)) { s = el('span', 'pv-state rew', '↩ На доработке ' + dt(d.decidedAt)); s.append(el('small', '', '· Claude выложит новый черновик')); }
       else s = el('span', 'pv-state bad', '✕ Отклонено ' + dt(d.decidedAt));
       act.append(s, el('span', 'pv-gap'));
+      if (d.applied) {
+        if (fixPending(d.id)) act.append(el('span', 'pv-state rew', '↩ На пересмотре · Claude пересчитает при следующем расчёте'));
+        else if (OPEN[d.id] === 'fix') act.append(whyPanel(d));
+        else act.append(button('pv-sm', '↩ Ошибка в расчёте — вернуть на доработку', () => { OPEN[d.id] = 'fix'; redrawCards(); }));
+      }
       if (!d.applied) act.append(button('pv-sm', 'Вернуть в черновики', (b) => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, b)));
       if (d.comment && st === 'rejected' && !d.applied) act.append(el('div', 'pv-cmt', '💬 ' + esc(d.comment)));   // только ваша причина отказа / доработки
     }
