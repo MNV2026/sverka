@@ -133,6 +133,13 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const D = new Set(M.filter((x) => x.da === '1').map((x) => x.q + '|' + x.e + '|' + fk(x.f) + '|' + nw(x.w)));   // по этажу: та же работа может быть и обычной, и актом
     if (D.size) rd.forEach((r) => { if (D.has(r.q + '|' + r.e + '|' + fk(r.f) + '|' + nw(r.w))) r.da = '1'; });
   }
+  // работа числится в КС-6 (ks=1), но ни у одного подрядчика в листе её нет — это «Нет в КС-6», а не «РД есть, СП нет»
+  function markNoKs(rd, M) {
+    const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const have = new Set(M.map((x) => x.q + '|' + x.e + '|' + nw(x.w)));
+    if (have.size < 100) return;
+    rd.forEach((r) => { if (r.ks === '1' && !r.wait && !+r.sp && !+r.cl && !have.has(r.q + '|' + r.e + '|' + nw(r.w))) { r.ks = '0'; r.noks = '1'; } });
+  }
   function waitRows(rd, M) {
     const nw = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
     const have = new Set(rd.map((r) => r.q + '|' + r.e + '|' + nw(r.w)));
@@ -170,8 +177,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const M = parseCSV(await gunzip(j.liveGz));
       if (!M || M.length < 500) return;               // лист прочитан не целиком — не трогаем
       normMol(M);
-      const rd = overlayLive(BASE.map((r) => Object.assign({}, r, { da: '' })), M);
-      markDef(rd, M);
+      const rd = overlayLive(BASE.map((r) => Object.assign({}, r, { da: '' }, r.noks ? { ks: '1', noks: '' } : {})), M);
+      markDef(rd, M); markNoKs(rd, M);
       MOLD = { status: 'ok', data: M };
       RD = { status: 'ok', data: rd.concat(waitRows(rd, M)) };
       window.SV.liveAt = j.liveAt;
@@ -191,7 +198,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       RD = { status: 'ok', data: parseCSV(await gunzip(j.csvGz)) };
       try { MOLD = j.molGz ? { status: 'ok', data: parseCSV(await gunzip(j.molGz)) } : { status: 'none', data: null }; } catch (e) { MOLD = { status: 'none', data: null }; }
       BASE = RD.data;
-      if (MOLD.status === 'ok') { normMol(MOLD.data); markDef(RD.data, MOLD.data); RD.data = RD.data.concat(waitRows(RD.data, MOLD.data)); }
+      if (MOLD.status === 'ok') { normMol(MOLD.data); markDef(RD.data, MOLD.data); markNoKs(RD.data, MOLD.data); RD.data = RD.data.concat(waitRows(RD.data, MOLD.data)); }
       L.remove(); run();
       loadLive();
     } catch (e) { loaded = false; L.textContent = 'Не удалось загрузить данные: ' + (e.message || e); }
@@ -823,6 +830,19 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-post-w{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rk .pv-post-w li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;background:#faf7f0;border-radius:8px;font-size:14px}
 .rk .pv-post-w li b{white-space:nowrap;font-weight:600;color:#6b4e16}
+.rk .pv-state.wait{color:#5b3fb3}
+.rk .pv-btn.pv-up{background:#fff;color:#1a7f45;border:1px solid #9fd3b4}
+.rk .pv-btn.pv-up:hover{background:#eef8f2}
+.rk .pu-pctx{background:#eef8f2;border-radius:8px;padding:8px 10px;color:#0f5a2e}
+.rk .pv-num .v.rng{font-size:26px}
+.rk .pu-srch{margin:6px 0 4px;border:1px solid var(--rk-line,#dfe3e9);border-radius:10px;background:var(--rk-panel,#fff)}
+.rk .pu-srch>summary{cursor:pointer;padding:7px 12px;font-weight:600;font-size:13px;list-style:none}
+.rk .pu-srch>summary::before{content:"🔍 ";font-weight:400}
+.rk .pu-srch>summary span{font-weight:400;color:#1a7f45}
+.rk .pu-srch-f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:4px 12px 12px}
+.rk .pu-srch-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--rk-muted,#667085);min-width:0}
+.rk .pu-srch-f input,.rk .pu-srch-f select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rk-line,#dfe3e9);border-radius:8px;background:var(--rk-panel,#fff);color:inherit;min-width:140px}
+.rk .pu-srch-f input{min-width:220px}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -931,6 +951,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .rk-sky .bld-h{white-space:nowrap;font-size:9.5px}
 .rk #seg-st .b.k-post{color:#6b4e16!important}.rk #seg-st .b.k-post::after{background:#f6edd9;color:#6b4e16}
 .rk .chip.s-post{color:#6b4e16;background:#f6edd9;border:1px dashed #d6b77a;font-weight:600}
+/* подсказка «Как получен РД»: непрозрачный фон и поверх соседних ячеек */
+.rk td.tip:hover,.rk td.tip:focus{z-index:40}
+.rk td.tip:hover::after,.rk td.tip:focus::after{z-index:41;background:#fff;color:#1d2430;max-width:420px;max-height:320px;overflow:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rk td.tip:hover::after,:root:not([data-theme="light"]) .rk td.tip:focus::after{background:#1f2530;color:#e6e9ef}}
+:root[data-theme="dark"] .rk td.tip:hover::after,:root[data-theme="dark"] .rk td.tip:focus::after{background:#1f2530;color:#e6e9ef}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -1153,6 +1178,16 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       <button class="pv-btn pv-new pv-pto pu-open-req" type="button">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>Создать заявку / Загрузить альбом РД</button>
     </div>
+    <details class="pu-srch" id="pu-srch">
+      <summary>Поиск <span id="pu-srch-on"></span></summary>
+      <div class="pu-srch-f">
+        <label>Работа<input id="pu-s-t" type="search" placeholder="например: откосы ЛК" autocomplete="off"></label>
+        <label>Очередь<select id="pu-s-q"><option value="">все</option><option value="СБ3">СБ3</option><option value="СБ5">СБ5</option><option value="park">Паркинги</option></select></label>
+        <label>Корпус<select id="pu-s-e"><option value="">все</option></select></label>
+        <label>Подрядчик (МОЛ)<select id="pu-s-m"><option value="">все</option></select></label>
+        <button class="pv-btn pv-sm" type="button" id="pu-s-x">Сбросить</button>
+      </div>
+    </details>
     <p class="pv-hint" data-draw="pu-tabhint" data-source="pu_drafts"></p>
     <div class="pu-panel" data-pt="drafts"><div class="pv-cards" data-draw="pu-drafts" data-source="pu_drafts"></div></div>
     <div class="pu-panel" data-pt="acc" hidden><div class="pv-cards" data-draw="pu-acc" data-source="pu_drafts"></div></div>
@@ -1226,6 +1261,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     </form>
     <form class="pu-form" id="pu-fp" data-fm="plan" hidden>
       <p class="pv-lead">Появился новый альбом или лист РД? Положите PDF в папку на Google Диске и вставьте сюда ссылку (или точное название альбома). Claude найдёт его и пересчитает всё, что было «Нет РД».</p>
+      <p class="pv-lead pu-pctx" id="pu-pctx" hidden></p>
       <label class="wide">Ссылка на папку / файл на Диске или название альбома
         <input id="pu-pn" placeholder="https://drive.google.com/…  или  ВЛКЛ03-АР-К9-7 Фасады" autocomplete="off" required>
         <small>Ссылку берите в Диске: правая кнопка мыши по папке → «Поделиться» → «Копировать ссылку».</small>
@@ -2124,23 +2160,38 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
   // у возвращённого на доработку уже есть новая версия (<id>-2, -3…) — старую в «Отклонено» не показываем
   const hasNext = (d) => { const id = String(d.id || ''); return !!id && rows('pu_drafts').some((x) => { const xi = String(x.id || ''); return xi !== id && xi.indexOf(id + '-') === 0 && /^\d+$/.test(xi.slice(id.length + 1)); }); };
+  // чертёж загружен из карточки — работа ждёт пересчёта (заявка «Чертёж загружен <id>: …»)
+  const upPending = (d) => !!d.id && rows('pu_requests').some((r) => r.status !== 'done' && String(r.comment || '').indexOf('Чертёж загружен ' + d.id + ':') === 0);
   const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
   // «по аналогии» с уже принятым — не ждёт решения: внесётся при следующем расчёте сам
   const isAuto = (d) => (d.status || 'new') === 'new' && d.kind === 'rule' && d.total != null && d.total !== '';
   const LIST = {
-    drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
-    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork') || isAuto(d)).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d) && !upPending(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
+    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork') || isAuto(d) || ((d.status || 'new') === 'new' && upPending(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     applied: () => drafts().filter((d) => d.applied && !(hasNext(d) && (d.rd == null || d.rd === ''))).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
     rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied && !(isRework(d) && hasNext(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     // «Без РД» — только то, по чему расчёта не будет: без новой версии, не внесено, не «ждёт другой работы»
-    nord: () => drafts().filter((d) => d.kind === 'nord' && !hasNext(d) && !d.applied && !isRework(d) && why(d) !== 'dep').sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
+    nord: () => drafts().filter((d) => d.kind === 'nord' && !hasNext(d) && !d.applied && !isRework(d) && why(d) !== 'dep' && !upPending(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
   };
+  // ---------- поиск по работе, очереди / паркингу, корпусу, МОЛу (свёрнут; действует на все вкладки и на Excel) ----------
+  const SR = { t: '', q: '', e: '', m: '' };
+  const sPark = (o) => /паркинг/i.test((o.q || '') + ' ' + (o.e || ''));
+  const sQ = (o) => (o.q ? String(o.q).replace(/^Паркинг\s*/i, '') : /^СБ5/.test(o.e || '') ? 'СБ5' : 'СБ3');
+  const sE = (o) => String(o.e || '').replace(/^СБ\d\s+/, '').trim();
+  const sMatch = (o) => {
+    if (SR.q === 'park' ? !sPark(o) : SR.q && (sPark(o) || sQ(o) !== SR.q)) return false;
+    if (SR.e && sE(o) !== SR.e) return false;
+    if (SR.m && String(o.mol || '').indexOf(SR.m) < 0) return false;
+    if (SR.t) { const h = [o.w, o.note, o.e, o.mol, o.floors].join(' ').toLowerCase(); if (!SR.t.toLowerCase().split(/\s+/).every((x) => h.indexOf(x) >= 0)) return false; }
+    return true;
+  };
+  Object.keys(LIST).forEach((k) => { const f = LIST[k]; LIST[k] = () => f().filter(sMatch); });
   const cnt = {
     drafts: () => LIST.drafts().length, acc: () => LIST.acc().length, applied: () => LIST.applied().length,
     rej: () => LIST.rej().length, nord: () => LIST.nord().length,
-    news: () => newsList().length,
+    news: () => newsList().filter(sMatch).length,
     req: () => rows('pu_requests').filter((r) => r.status !== 'done').length,
-    post: () => (window.rkPostList ? window.rkPostList().length : 0),
+    post: () => (window.rkPostList ? window.rkPostList().filter(sMatch).length : 0),
   };
   dash.draw('pu-badge', (e) => { const n = cnt.drafts(); e.textContent = n ? String(n) : ''; });
   Object.keys(cnt).forEach((k) => dash.draw('pu-n-' + k, (e) => { e.textContent = String(cnt[k]()); }));
@@ -2395,7 +2446,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const R = el('div', 'pv-num' + (d.rd == null || d.rd === '' ? ' none' : ''));
     if (d.rd == null || d.rd === '') { R.append(el('span', 'v', 'Нет РД'), el('span', 'l', wy === 'nowork' ? 'в РД такой работы нет' : wy === 'dep' ? 'ждёт РД связанной работы' : 'нужны чертежи')); }
     else {
-      const v = el('span', 'v', nf(d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', 'на этаж'));
+      const rv = String(d.rd).split(';').map((x) => +String(x).replace(',', '.')).filter((x) => !isNaN(x));
+      const mn = Math.min(...rv), mx = Math.max(...rv), many = rv.length > 1 && mn !== mx;   // по этажам разное — «5,06–7,36»
+      const v = el('span', 'v' + (many ? ' rng' : ''), many ? nf(mn) + '–' + nf(mx) : nf(rv.length ? rv[0] : d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', many ? 'на этаж, по этажам разное' : 'на этаж'));
       if (d.total != null && d.total !== '') R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
     }
     if (d.cl != null && d.cl !== '') {
@@ -2431,18 +2484,20 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     }
     // действия
     const act = el('div', 'pv-act');
-    if (st === 'new') {
+    if (st === 'new' && upPending(d)) act.append(el('span', 'pv-state wait', '⧗ Чертёж загружен — Claude пересчитает при следующем расчёте'));
+    else if (st === 'new') {
       if (OPEN[d.id]) act.append(whyPanel(d));
       else if (wy === 'nowork') act.append(
-        button('pv-ok', '✓ Согласна: в РД нет', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: 'Нет РД подтверждено' }, b)),
+        button('pv-ok', '✓ Согласовано: в РД нет', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: 'Нет РД подтверждено' }, b)),
         button('pv-rew', '↩ Работа есть в РД — найти', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
       else if (wy === 'dep') act.append(
         button('pv-ok', '✓ Принять методику', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: 'Методика принята' }, b)),
         button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
       else if (wy === 'nodoc') act.append(
-        button('pv-ok', '+ Загрузить чертёж', () => openDlg('plan')),
+        button('pv-ok', '+ Загрузить чертёж', () => openDlg('plan', d)),
         button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
       else act.append(
+        ...(/Загрузить чертёж|загрузите/i.test(d.how || '') ? [button('pv-up', '+ Загрузить чертёж', () => openDlg('plan', d))] : []),
         button('pv-ok', '✓ Принять объём', (b) => decide(d.id, { status: 'accepted', decidedAt: Date.now(), comment: '' }, b)),
         button('pv-no', '✕ Отклонить', () => { OPEN[d.id] = 'rej'; redrawCards(); }),
         button('pv-rew', '↩ Вернуть на доработку', () => { OPEN[d.id] = 'rew'; redrawCards(); }));
@@ -2496,7 +2551,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     }));
     c.append(act); return c;
   }
-  dash.draw('pu-post', (box) => { const L = window.rkPostList ? window.rkPostList() : []; box.replaceChildren(...(L.length ? L.map(postCard) : [el('p', 'pv-empty', 'Отложенных работ нет.')])); });
+  dash.draw('pu-post', (box) => { const L = window.rkPostList ? window.rkPostList().filter(sMatch) : []; box.replaceChildren(...(L.length ? L.map(postCard) : [el('p', 'pv-empty', 'Отложенных работ нет.')])); });
   const EMPTY = {
     drafts: 'Черновиков нет. Новые появятся после расчёта.', acc: 'Нет принятых, ожидающих внесения.', applied: 'Пока ничего не внесено.',
     rej: 'Отклонённых нет.', nord: 'Позиций без РД нет.',
@@ -2552,7 +2607,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     return el('span', 'pv-chg', s);
   };
   dash.draw('pu-news', (tb) => {
-    const n = newsList();
+    const n = newsList().filter(sMatch);
     const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); return tr; };
     if (!n.length) { tb.replaceChildren(tr0('Новых строк в КС-6 нет.')); return; }
     // фильтр по подрядчику — строкой над таблицей
@@ -2591,7 +2646,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     all('#pu-dlg form').forEach((f) => { f.hidden = f.dataset.fm !== fm; });
   }
   all('.pv-seg button').forEach((b) => { b.onclick = () => seg(b.dataset.fm); });
-  const openDlg = (fm) => { say(''); seg(fm || 'calc'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+  let UPCTX = null;   // карточка, из которой загружают чертёж
+  const openDlg = (fm, d) => {
+    UPCTX = fm === 'plan' && d ? d : null;
+    all('#pu-pctx').forEach((n) => { n.hidden = !UPCTX; n.textContent = UPCTX ? 'Для работы: ' + [UPCTX.q, UPCTX.e, UPCTX.floors ? 'эт. ' + UPCTX.floors : '', UPCTX.w].filter(Boolean).join(' · ') + '. После загрузки карточка перейдёт в «В следующий расчёт», Claude пересчитает её по новому чертежу.' : ''; });
+    say(''); seg(fm || 'calc'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
   const closeDlg = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
   all('.pu-open-req').forEach((b) => { b.onclick = () => openDlg(SUB.cur === 'nord' ? 'plan' : 'calc'); });
   document.getElementById('pu-dlg-x').onclick = closeDlg;
@@ -2661,6 +2720,11 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     doc.at = Date.now(); doc.status = 'new';
     try { const d = await getDb(); await d.doc('data/pult/requests/' + rid(doc)).set(doc); }
     catch (x) { return say(calc ? '#pu-err-save' : '#pu-err-save2'); }
+    if (!calc && UPCTX) {
+      const u = UPCTX, cd = { type: 'calc', q: u.q, e: u.e, floors: u.floors || '', g: '', w: u.w, comment: 'Чертёж загружен ' + u.id + ': «' + doc.name + '» — пересчитать по нему', at: Date.now(), status: 'new' };
+      try { const d = await getDb(); await d.doc('data/pult/requests/' + rid(cd)).set(cd); } catch (x) { return say('#pu-err-save2'); }
+      UPCTX = null;
+    }
     if (calc) { setVal('pu-w', ''); setVal('pu-f', ''); setVal('pu-c', ''); F.g = ''; redrawForm(); } else setVal('pu-pn', '');
     say(calc ? '#pu-ok' : '#pu-ok2');
     setTimeout(() => { closeDlg(); openSub('req'); }, 1600);
@@ -2687,6 +2751,27 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     finally { running = false; setTimeout(() => all('.pu-run').forEach((x) => { x.disabled = false; }), 30000); }
   }
   all('.pu-run').forEach((b) => { b.onclick = runNow; });
+  // поиск: варианты корпусов и МОЛов — из черновиков и «Что нового»
+  (function () {
+    const $ = (id) => document.getElementById(id); if (!$('pu-srch')) return;
+    const fill = () => {
+      const all = drafts().concat(newsList());
+      const es = [...new Set(all.map(sE).filter(Boolean))].sort(coll.compare);
+      const ms = [...new Set(all.flatMap((o) => String(o.mol || '').split(/\s*,\s*/)).filter(Boolean))].sort(coll.compare);
+      [['pu-s-e', es, SR.e], ['pu-s-m', ms, SR.m]].forEach(([id, L, v]) => { const s = $(id); s.replaceChildren(new Option('все', ''), ...L.map((x) => new Option(x, x))); s.value = L.indexOf(v) >= 0 ? v : ''; });
+    };
+    const go = () => {
+      SR.t = $('pu-s-t').value.trim(); SR.q = $('pu-s-q').value; SR.e = $('pu-s-e').value; SR.m = $('pu-s-m').value;
+      const on = [SR.t && '«' + SR.t + '»', SR.q === 'park' ? 'Паркинги' : SR.q, SR.e, SR.m].filter(Boolean);
+      $('pu-srch-on').textContent = on.length ? '· ' + on.join(' · ') : '';
+      ['drafts', 'acc', 'applied', 'rej', 'nord', 'news', 'post'].forEach((k) => { dash.draw('pu-' + k); dash.draw('pu-n-' + k); });
+      dash.draw('pu-xls');
+    };
+    $('pu-srch').addEventListener('toggle', fill);
+    $('pu-s-t').addEventListener('input', go);
+    ['pu-s-q', 'pu-s-e', 'pu-s-m'].forEach((id) => $(id).addEventListener('change', go));
+    $('pu-s-x').onclick = () => { $('pu-s-t').value = ''; $('pu-s-q').value = ''; $('pu-s-e').value = ''; $('pu-s-m').value = ''; go(); };
+  })();
 })();
 
 </script>
