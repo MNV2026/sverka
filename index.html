@@ -1075,6 +1075,8 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-anch .pv-fold{margin-left:auto}
 .rk .pv-anch .pv-anc-up+.pv-fold{margin-left:0}
 .rk .pv-anc-fix{border-color:var(--pv-warn-line);background:var(--pv-warn-soft)}
+.rk .pv-fl-each{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:600;color:#2458d3;background:none;border:0;padding:0 0 0 6px;cursor:pointer}
+.rk .pv-fl-each:hover{text-decoration:underline}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -2363,6 +2365,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
 (() => {
   const all = (sel) => [...document.querySelectorAll(sel)];
   const esc = (s) => String(s == null ? '' : s);
+  const uD = (s) => esc(s).replace(/м2(?![0-9])/g, 'м²').replace(/м3(?![0-9])/g, 'м³');   // единицы — только при показе
   const nf = (v) => (v == null || v === '' || isNaN(+v) ? '—' : (+v).toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
   const toMs = (v) => (v == null || v === '' ? 0 : typeof v === 'number' ? v : (Date.parse(v) || 0));
   const p2 = (x) => String(x).padStart(2, '0');
@@ -2787,11 +2790,11 @@ a.pv-drw-a:hover{background:#f6f8fb}
     const rv = rdNums(d.rd);
     if (rv) {
       const mn = Math.min(...rv), mx = Math.max(...rv), many = rv.length > 1 && mn !== mx;   // по этажам разное — «5,06–7,36»
-      R.append(el('span', 'v' + (many ? ' rng' : ''), many ? nf(mn) + '–' + nf(mx) : nf(rv[0])), el('span', 'u', esc(d.u)), el('span', 'l', many ? 'на этаж, по этажам разное' : 'на этаж'));
-      if (hasV(d.total)) R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
+      R.append(el('span', 'v' + (many ? ' rng' : ''), many ? nf(mn) + '–' + nf(mx) : nf(rv[0])), el('span', 'u', uD(d.u)), el('span', 'l', many ? 'на этаж, по этажам разное' : 'на этаж'));
+      if (hasV(d.total)) R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + uD(d.u)));
     } else if (hasV(d.total)) {
       // на этаж одним числом не выражается (1 эт., тех. этаж, кровля — свои) — строку «на этаж» не показываем
-      R.append(el('span', 'v', nf(d.total)), el('span', 'u', esc(d.u)), el('span', 'l', 'итого'));
+      R.append(el('span', 'v', nf(d.total)), el('span', 'u', uD(d.u)), el('span', 'l', 'итого'));
       const t = rdText(d.rd); if (t && /\d/.test(t)) R.append(el('span', 'c pv-rdt', t));
     } else { R.classList.add('none'); R.append(el('span', 'v', 'Нет итога'), el('span', 'l', rdText(d.rd))); }
     return R;
@@ -2920,7 +2923,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
     const R = el('div', 'pv-num pv-wsum'), st = el('div', 'pv-ws cl');
     st.append(el('span', 'pv-ws-l', 'Закрыто КС-6'));
     const byU = new Map(); ws.forEach((x) => { const u = uKey(x.u) || x.u || ''; byU.set(u, (byU.get(u) || 0) + x.cl); });
-    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + esc(u))); st.append(x); });
+    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + uD(u))); st.append(x); });
     else st.append(el('span', 'pv-ws-v', '—'));
     R.append(st, el('span', 'pv-ws-n', ws.length ? 'не считается, пока отложено' : 'работ с этим названием в КС-6 нет'));
     head.append(L, R); c.append(head);
@@ -2976,7 +2979,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
   };
   const molsOf = (ds) => uniq(ds.flatMap((d) => String(d.mol || '').split(/\s*[,;]\s*/))).join(', ');
   // «На этаж» — только если вычисляется одним числом (или диапазоном), иначе пусто
-  const perFl = (d) => { const rv = rdNums(d.rd); if (!rv) return ''; const mn = Math.min(...rv), mx = Math.max(...rv); return (mn !== mx ? nf(mn) + '–' + nf(mx) : nf(rv[0])) + ' ' + esc(d.u) + '/эт'; };
+  const perFl = (d) => { const rv = rdNums(d.rd); if (!rv) return ''; const mn = Math.min(...rv), mx = Math.max(...rv); return (mn !== mx ? nf(mn) + '–' + nf(mx) : nf(rv[0])) + ' ' + uD(d.u) + '/эт'; };
   const stOf = (d) => (d.applied ? 'applied' : isRework(d) ? 'rework' : d.status || 'new');
   // решение сразу по нескольким корпусам
   async function decideMany(list, btn) {
@@ -3133,32 +3136,37 @@ a.pv-drw-a:hover{background:#f6f8fb}
   let RIX = null, RIXsrc = null;
   const rdById = () => { const D = dash.data('rd'); if (D.status !== 'ok' || !Array.isArray(D.data)) return null; if (RIX && RIXsrc === D.data) return RIX; RIX = new Map(D.data.map((r) => [String(r.id), r])); RIXsrc = D.data; return RIX; };
   const flOrd = (f) => (/^-?\d+$/.test(f) ? [0, +f] : /тех/i.test(f) ? [1, 0] : /кровл/i.test(f) ? [2, 0] : [3, 0]);
-  function floorsOf(d) {
+  function floorsOf(d, each) {
     const pf = d.perFloor && typeof d.perFloor === 'object' ? d.perFloor : {}, m = new Map();
     const get = (f) => { const k = String(f).trim(); if (!m.has(k)) m.set(k, { f: k, rd: null, cl: null }); return m.get(k); };
     Object.keys(pf).forEach((f) => { const v = numv(pf[f]); if (v != null) get(f).rd = v; });
     const ix = rdById();
     if (ix) arr(d.rows).forEach((id) => { const r = ix.get(String(id)); if (!r || r.f == null || r.f === '') return; const v = numv(r.cl); const o = get(r.f); if (v != null) o.cl = (o.cl || 0) + v; });
+    // РД дан одной цифрой «на этаж» без разбивки: если итог = цифра × число этажей с КС-6 — ставим её на каждый такой этаж
+    const one = rdNums(d.rd), tot = numv(d.total), have = [...m.values()].filter((o) => o.cl != null);
+    if (!Object.keys(pf).length && one && one.length === 1 && have.length && tot != null && Math.abs(one[0] * have.length - tot) < 0.02) have.forEach((o) => { o.rd = one[0]; });
     const L = [...m.values()].sort((a, b) => { const x = flOrd(a.f), y = flOrd(b.f); return x[0] - y[0] || x[1] - y[1] || coll.compare(a.f, b.f); });
     // подряд идущие этажи с одинаковыми РД и закрыто — одной строкой «2–46»
     const out = [];
     L.forEach((o) => {
       const p = out[out.length - 1], num = /^-?\d+$/.test(o.f);
-      if (p && num && p.num && +o.f === p.to + 1 && p.rd === o.rd && p.cl === o.cl) { p.to = +o.f; p.n++; return; }
+      if (!each && p && num && p.num && +o.f === p.to + 1 && p.rd === o.rd && p.cl === o.cl) { p.to = +o.f; p.n++; return; }
       out.push(Object.assign({}, o, { num, from: num ? +o.f : null, to: num ? +o.f : null, n: 1 }));
     });
     return out;
   }
   const FLOPEN = {};   // раскрытые разбивки по этажам
+  const FLEACH = {};   // false — одинаковые подряд этажи одной строкой; по умолчанию каждый этаж отдельно
   function floorTable(d) {
-    const L = floorsOf(d), box = el('div', 'pv-fl');
+    const each = FLEACH[d.id] !== false, L = floorsOf(d, each), box = el('div', 'pv-fl'), grp = each ? floorsOf(d, false).some((o) => o.n > 1) : L.some((o) => o.n > 1);
     if (!L.length) { box.append(el('p', 'pv-hint', 'Разбивки по этажам нет.')); return box; }
-    const h = el('div', 'pv-fl-r pv-fl-h'); h.append(el('span', '', 'По этажам'), el('span', 'r', 'РД на этаж'), el('span', 'r', 'Закрыто на этаж'), el('span', 'r', '')); box.append(h);
+    const h = el('div', 'pv-fl-r pv-fl-h'); const h1 = el('span', '', 'По этажам'); if (grp) { const tb = el('button', 'pv-fl-each', each ? '▴ объединить одинаковые' : '▾ каждый этаж'); tb.type = 'button'; tb.onclick = () => { FLEACH[d.id] = !each; redrawCards(); }; h1.append(' ', tb); }
+    h.append(h1, el('span', 'r', 'РД на этаж'), el('span', 'r', 'Закрыто на этаж'), el('span', 'r', '')); box.append(h);
     L.forEach((o) => {
       const r = el('div', 'pv-fl-r');
       const nm = o.num ? (o.n > 1 ? o.from + '–' + o.to + ' эт.' : o.from + ' эт.') : o.f;
       const c1 = el('span', ''); c1.append(el('b', '', nm)); if (o.n > 1) c1.append(el('small', '', ' · ' + o.n + ' эт.'));
-      const v = (x) => { const c = el('span', 'r'); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + esc(d.u))); return c; };
+      const v = (x) => { const c = el('span', 'r'); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + uD(d.u))); return c; };
       const dl = el('span', 'r'); dl.append(o.rd != null && o.cl != null ? dBadge(o.rd, o.cl) : o.rd != null && o.cl == null ? el('span', 'pv-dlt', 'нет в КС-6') : el('span', 'pv-dlt', '—'));
       r.append(c1, v(o.rd), v(o.cl), dl, el('span', 'pv-fl-e'));
       box.append(r);
@@ -3254,7 +3262,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
       const nT = uniq(withT.map(qeOf)).length;
       // три подписанных числа рядом: РД · Закрыто КС-6 · Разница
       R.classList.add('pv-wsum');
-      const stat = (lab, val, u, cls) => { const x = el('div', 'pv-ws ' + (cls || '')); x.append(el('span', 'pv-ws-l', lab)); const v = el('span', 'pv-ws-v'); if (typeof val === 'string') { v.append(el('b', '', val)); if (u) v.append(el('small', '', ' ' + esc(u))); } else v.append(val); x.append(v); return x; };
+      const stat = (lab, val, u, cls) => { const x = el('div', 'pv-ws ' + (cls || '')); x.append(el('span', 'pv-ws-l', lab)); const v = el('span', 'pv-ws-v'); if (typeof val === 'string') { v.append(el('b', '', val)); if (u) v.append(el('small', '', ' ' + uD(u))); } else v.append(val); x.append(v); return x; };
       R.append(stat('РД', nf(Math.round(tot * 100) / 100), d0.u, 'rd'));
       const withC = withT.filter((d) => numv(d.cl) != null);
       if (withC.length) {
@@ -3296,7 +3304,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
       const cell = (v, cls, lab) => {
         const c2 = el('span', 'r pv-wt-t ' + cls); c2.setAttribute('data-l', lab);
         if (v == null) { c2.append(el('small', '', cls === 'rd' ? 'нет РД' : '—')); return c2; }
-        c2.append(el('b', '', nf(v)), el('small', '', ' ' + esc(d.u)));
+        c2.append(el('b', '', nf(v)), el('small', '', ' ' + uD(d.u)));
         if (nF > 1) c2.append(el('span', 'pv-wt-av', avg(v, nF) + ' /эт'));
         return c2;
       };
@@ -3361,7 +3369,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
     const R = el('div', 'pv-num pv-wsum');
     const byU = new Map(); rws.forEach((d) => { const v = numv(d.cl); if (v == null) return; const u = uKey(d.u) || d.u; byU.set(u, (byU.get(u) || 0) + v); });
     const st = el('div', 'pv-ws cl'); st.append(el('span', 'pv-ws-l', 'Закрыто КС-6, РД нет'));
-    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + esc(u))); st.append(x); });
+    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + uD(u))); st.append(x); });
     else st.append(el('span', 'pv-ws-v', '—'));
     const n10 = rws.length % 10, n100 = rws.length % 100, wd = n10 === 1 && n100 !== 11 ? 'строка' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'строки' : 'строк';
     R.append(st, el('span', 'pv-ws-n', rws.length + ' ' + wd + ' КС-6 без РД'));
@@ -3380,7 +3388,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
       const lnk = el('div', 'pv-wt-lks'); lnk.append(lk); nm.append(lnk);
       r.append(nm);
       const cl = el('span', 'r pv-wt-t cl'); cl.setAttribute('data-l', 'Закрыто КС-6');
-      if (numv(d.cl) != null) cl.append(el('b', '', nf(d.cl)), el('small', '', ' ' + esc(d.u))); else cl.append(el('small', '', '—'));
+      if (numv(d.cl) != null) cl.append(el('b', '', nf(d.cl)), el('small', '', ' ' + uD(d.u))); else cl.append(el('small', '', '—'));
       r.append(cl);
       const ax = el('div', 'pv-wt-a'); ax.append(...rowActs(d, false).filter((b) => !/Чертёж/.test(b.textContent || ''))); r.append(ax);
       if (OPEN[d.id]) { const w = el('div', 'pv-gl-act'); w.append(whyPanel(d)); r.append(w); }
