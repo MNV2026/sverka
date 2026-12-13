@@ -924,7 +924,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 /* «Внесено»: одна карточка на работу */
 .rk .pv-wcard{grid-column:1/-1}
 .rk .pv-wt{display:flex;flex-direction:column;border:1px solid var(--pv-line);border-radius:12px;overflow:hidden}
-.rk .pv-wt-h,.rk .pv-wt-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(140px,auto) minmax(72px,auto) minmax(170px,auto);gap:4px 16px;padding:10px 14px;align-items:center}
+.rk .pv-wt-h,.rk .pv-wt-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(100px,auto) minmax(140px,auto) minmax(72px,auto) minmax(170px,auto);gap:4px 16px;padding:10px 14px;align-items:center}
 .rk .pv-wt-h{background:#fafbfc;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pv-mut)}
 .rk .pv-wt-r{border-top:1px solid #f0f2f5}
 .rk .pv-wt-r.old{background:#fafbfc;color:var(--pv-mut)}
@@ -1015,8 +1015,8 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-dlt.hi{background:#fdeaea;color:#b42318}
 .rk .pv-wcl{margin-top:6px}
 .rk .pv-wcl .pv-dlt{margin-left:4px}
-@media (max-width:1100px){.rk .pv-wt-h,.rk .pv-wt-r{grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(120px,auto) minmax(64px,auto)}.rk .pv-wt-h .a{display:none}.rk .pv-wt-a{grid-column:1/-1;justify-content:flex-start}}
-@media (max-width:760px){.rk .pv-wt-h{display:none}.rk .pv-wt-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rk .pv-wt-n{grid-column:1/-1}.rk .pv-wt-r .r{text-align:left}.rk .pv-wt-r .r::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--pv-mut);font-weight:600}}
+@media (max-width:1100px){.rk .pv-wt-h,.rk .pv-wt-r{grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(90px,auto) minmax(120px,auto) minmax(64px,auto)}.rk .pv-wt-h .a{display:none}.rk .pv-wt-a{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:760px){.rk .pv-wt-h{display:none}.rk .pv-wt-r{grid-template-columns:repeat(2,minmax(0,1fr))}.rk .pv-wt-n{grid-column:1/-1}.rk .pv-wt-r .r{text-align:left}.rk .pv-wt-r .r::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--pv-mut);font-weight:600}}
 
 /* итог работы: РД · Закрыто КС-6 · Разница — подписанные числа в ряд */
 .rk .pv-wcard .pv-num.pv-wsum{display:grid;grid-template-columns:repeat(3,auto);gap:4px 22px;align-items:end;text-align:left;padding:12px 18px}
@@ -1042,7 +1042,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-fl .pv-dlt{font-size:12px;padding:1px 7px}
 .rk .pv-fl > p{grid-column:1/-1;padding:6px 14px}
 @media (max-width:1100px){.rk .pv-fl-e{display:none}}
-@media (max-width:760px){.rk .pv-fl,.rk .pv-fl-r{grid-template-columns:minmax(0,1fr) auto auto auto}.rk .pv-fl-r{gap:4px 10px}.rk .pv-fl-r>:first-child{text-align:left;padding-right:0}.rk .pv-fl-r .r{text-align:right}.rk .pv-fl-r .r::before{content:none}}
+@media (max-width:760px){.rk .pv-fl,.rk .pv-fl-r{grid-template-columns:minmax(0,1fr) auto auto auto auto}.rk .pv-fl-r{gap:4px 10px}.rk .pv-fl-r>:first-child{text-align:left;padding-right:0}.rk .pv-fl-r .r{text-align:right}.rk .pv-fl-r .r::before{content:none}}
 
 /* «Нет чертежа»: какой альбом ждём */
 .rk .pv-need{display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-size:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:6px 12px;width:fit-content;max-width:100%}
@@ -1077,6 +1077,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-anc-fix{border-color:var(--pv-warn-line);background:var(--pv-warn-soft)}
 .rk .pv-fl-each{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:600;color:#2458d3;background:none;border:0;padding:0 0 0 6px;cursor:pointer}
 .rk .pv-fl-each:hover{text-decoration:underline}
+.rk .pv-wt-t.ar b{color:#3a414b;font-weight:600}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -3138,37 +3139,39 @@ a.pv-drw-a:hover{background:#f6f8fb}
   const flOrd = (f) => (/^-?\d+$/.test(f) ? [0, +f] : /тех/i.test(f) ? [1, 0] : /кровл/i.test(f) ? [2, 0] : [3, 0]);
   function floorsOf(d, each) {
     const pf = d.perFloor && typeof d.perFloor === 'object' ? d.perFloor : {}, m = new Map();
-    const get = (f) => { const k = String(f).trim(); if (!m.has(k)) m.set(k, { f: k, rd: null, cl: null }); return m.get(k); };
+    const get = (f) => { const k = String(f).trim(); if (!m.has(k)) m.set(k, { f: k, rd: null, ar: null, cl: null }); return m.get(k); };
     Object.keys(pf).forEach((f) => { const v = numv(pf[f]); if (v != null) get(f).rd = v; });
     const ix = rdById();
-    if (ix) arr(d.rows).forEach((id) => { const r = ix.get(String(id)); if (!r || r.f == null || r.f === '') return; const v = numv(r.cl); const o = get(r.f); if (v != null) o.cl = (o.cl || 0) + v; });
+    if (ix) arr(d.rows).forEach((id) => { const r = ix.get(String(id)); if (!r || r.f == null || r.f === '') return; const v = numv(r.cl), a = numv(r.uc); const o = get(r.f); if (v != null) o.cl = (o.cl || 0) + v; if (a != null) o.ar = Math.round(((o.ar || 0) + a) * 1000) / 1000; });
     // РД дан одной цифрой «на этаж» без разбивки: если итог = цифра × число этажей с КС-6 — ставим её на каждый такой этаж
-    const one = rdNums(d.rd), tot = numv(d.total), have = [...m.values()].filter((o) => o.cl != null);
+    const one = rdNums(d.rd), tot = numv(d.total), have = [...m.values()].filter((o) => o.cl != null || o.ar != null);
     if (!Object.keys(pf).length && one && one.length === 1 && have.length && tot != null && Math.abs(one[0] * have.length - tot) < 0.02) have.forEach((o) => { o.rd = one[0]; });
     const L = [...m.values()].sort((a, b) => { const x = flOrd(a.f), y = flOrd(b.f); return x[0] - y[0] || x[1] - y[1] || coll.compare(a.f, b.f); });
     // подряд идущие этажи с одинаковыми РД и закрыто — одной строкой «2–46»
     const out = [];
     L.forEach((o) => {
       const p = out[out.length - 1], num = /^-?\d+$/.test(o.f);
-      if (!each && p && num && p.num && +o.f === p.to + 1 && p.rd === o.rd && p.cl === o.cl) { p.to = +o.f; p.n++; return; }
+      if (!each && p && num && p.num && +o.f === p.to + 1 && p.rd === o.rd && p.ar === o.ar && p.cl === o.cl) { p.to = +o.f; p.n++; return; }
       out.push(Object.assign({}, o, { num, from: num ? +o.f : null, to: num ? +o.f : null, n: 1 }));
     });
     return out;
   }
+  // АР (объём по альбому АР из сверки) — сумма по строкам КС-6 этого черновика; нет строк с АР — «—»
+  function arOf(d) { const ix = rdById(); if (!ix) return null; let s = null; arr(d.rows).forEach((id) => { const r = ix.get(String(id)); const a = r ? numv(r.uc) : null; if (a != null) s = (s || 0) + a; }); return s == null ? null : Math.round(s * 100) / 100; }
   const FLOPEN = {};   // раскрытые разбивки по этажам
   const FLEACH = {};   // false — одинаковые подряд этажи одной строкой; по умолчанию каждый этаж отдельно
   function floorTable(d) {
     const each = FLEACH[d.id] !== false, L = floorsOf(d, each), box = el('div', 'pv-fl'), grp = each ? floorsOf(d, false).some((o) => o.n > 1) : L.some((o) => o.n > 1);
     if (!L.length) { box.append(el('p', 'pv-hint', 'Разбивки по этажам нет.')); return box; }
     const h = el('div', 'pv-fl-r pv-fl-h'); const h1 = el('span', '', 'По этажам'); if (grp) { const tb = el('button', 'pv-fl-each', each ? '▴ объединить одинаковые' : '▾ каждый этаж'); tb.type = 'button'; tb.onclick = () => { FLEACH[d.id] = !each; redrawCards(); }; h1.append(' ', tb); }
-    h.append(h1, el('span', 'r', 'РД на этаж'), el('span', 'r', 'Закрыто на этаж'), el('span', 'r', '')); box.append(h);
+    h.append(h1, el('span', 'r', 'РД на этаж'), el('span', 'r', 'АР на этаж'), el('span', 'r', 'Закрыто на этаж'), el('span', 'r', '')); box.append(h);
     L.forEach((o) => {
       const r = el('div', 'pv-fl-r');
       const nm = o.num ? (o.n > 1 ? o.from + '–' + o.to + ' эт.' : o.from + ' эт.') : o.f;
       const c1 = el('span', ''); c1.append(el('b', '', nm)); if (o.n > 1) c1.append(el('small', '', ' · ' + o.n + ' эт.'));
       const v = (x) => { const c = el('span', 'r'); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + uD(d.u))); return c; };
       const dl = el('span', 'r'); dl.append(o.rd != null && o.cl != null ? dBadge(o.rd, o.cl) : o.rd != null && o.cl == null ? el('span', 'pv-dlt', 'нет в КС-6') : el('span', 'pv-dlt', '—'));
-      r.append(c1, v(o.rd), v(o.cl), dl, el('span', 'pv-fl-e'));
+      r.append(c1, v(o.rd), v(o.ar), v(o.cl), dl, el('span', 'pv-fl-e'));
       box.append(r);
     });
     return box;
@@ -3278,7 +3281,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
     if (!open) return c;
     // таблица корпусов: 3 колонки — корпус, итого, действия
     const tbl = el('div', 'pv-wt'); tbl.id = lid;
-    const th = el('div', 'pv-wt-h'); th.append(el('span', '', 'Очередь · корпус · этажи'), el('span', 'r', 'РД'), el('span', 'r', 'Закрыто КС-6'), el('span', 'r', 'Разница'), el('span', 'a', 'Действия'));
+    const th = el('div', 'pv-wt-h'); th.append(el('span', '', 'Очередь · корпус · этажи'), el('span', 'r', 'РД'), el('span', 'r', 'АР'), el('span', 'r', 'Закрыто КС-6'), el('span', 'r', 'Разница'), el('span', 'a', 'Действия'));
     tbl.append(th);
     rws.forEach((d) => {
       const old = isOld(d), r = el('div', 'pv-wt-r rs-' + stOf(d) + (old ? ' old' : ''));
@@ -3308,7 +3311,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
         if (nF > 1) c2.append(el('span', 'pv-wt-av', avg(v, nF) + ' /эт'));
         return c2;
       };
-      r.append(cell(rdT, 'rd', 'РД'), cell(clT, 'cl', 'Закрыто КС-6'));
+      r.append(cell(rdT, 'rd', 'РД'), cell(arOf(d), 'ar', 'АР'), cell(clT, 'cl', 'Закрыто КС-6'));
       const dl = el('span', 'r pv-wt-d'); dl.setAttribute('data-l', 'Разница'); dl.append(rdT != null && clT != null ? dBadge(rdT, clT) : el('span', 'pv-dlt', '—'));
       if (nF > 1) { const f = el('span', 'pv-wt-av', nF + ' эт.'); f.title = 'Сколько этажей взято для среднего'; dl.append(f); }
       r.append(dl);
