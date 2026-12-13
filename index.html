@@ -647,7 +647,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-top .pu-msg.ok{background:var(--pv-ok-soft);color:var(--pv-ok)}
 .rk .pv-top .pu-msg.bad{background:var(--pv-bad-soft);color:var(--pv-bad)}
 /* показатели */
-.rk .pv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,40%),1fr));gap:14px}
+.rk .pv-kpis{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.rk .pv-kpis>.pv-kpi{flex:1 1 150px;min-width:0}
+.rk .pv-kpis>.pv-kpi.sm{flex:0 1 132px;padding:16px 14px}
+.rk .pv-kpi.sm b{font-size:24px}
+.rk .pv-kpi.sm span{font-size:13px;font-weight:600;color:#3a414b}
+.rk .pv-kpi.k-rej b{color:var(--pv-bad)}
+.rk .pv-kpi.k-post b{color:#6b4e16}
+.rk .pv-kpi.k-req b{color:#3a414b}
 .rk .pv-kpi{font:inherit;text-align:left;cursor:pointer;background:var(--pv-bg);border:2px solid transparent;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;color:inherit;transition:background .15s,border-color .15s,box-shadow .15s}
 .rk .pv-kpi:hover{background:#eef1f5}
 .rk .pv-kpi:focus-visible{outline:3px solid rgba(36,88,211,.35);outline-offset:2px}
@@ -658,7 +665,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-kpi.k-drafts b{color:var(--pv-acc)}
 .rk .pv-kpi.k-acc b{color:var(--pv-ok)}
 .rk .pv-kpi.k-applied b{color:#0f5132}
-.rk .pv-kpi.k-news b{color:#6b3fb8}
+.rk .pv-kpi.k-news b{color:#3a414b}
 .rk .pv-kpi.k-nord b{color:var(--pv-mut)}
 /* подробности */
 .rk .pv-note{border-top:1px solid var(--pv-line);padding-top:14px}
@@ -670,8 +677,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-note li.w{color:var(--pv-warn)}
 /* основная часть */
 .rk .pv-main{display:flex;flex-direction:column;gap:16px}
-.rk .pv-main-h{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--pv-line)}
-.rk .pv-main-h .pv-btn{margin-bottom:10px}
+.rk .pv-main-h{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.rk .pv-sec{margin:0;font-size:22px;font-weight:650;letter-spacing:-.012em}
 .rk .pv .pu-tabs{display:flex;flex-wrap:wrap;gap:4px;border:0;padding:0}
 .rk .pv .pu-tab{font:inherit;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--pv-mut);padding:12px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .rk .pv .pu-tab:hover{color:#1b1f24}
@@ -683,7 +690,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-hint:empty{display:none}
 .rk .pv-empty{color:var(--pv-mut);padding:40px 0;text-align:center;font-size:15px;background:#fff;border:1px dashed #d5dae3;border-radius:var(--pv-r)}
 /* карточки */
-.rk .pv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,640px),1fr));gap:20px;align-items:start}
+.rk .pv-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:1180px){.rk .pv-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.rk .pv-cards{grid-template-columns:minmax(0,1fr)}}
 .rk .pv-card{background:#fff;border:1px solid var(--pv-line);border-radius:var(--pv-r);padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
 .rk .pv-card.st-accepted{border-top:4px solid var(--pv-ok)}
 .rk .pv-card.st-rejected{border-top:4px solid var(--pv-bad)}
@@ -762,7 +771,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pv-tbl td.pmol{font-size:14.5px;color:#1b1f24;font-weight:600;white-space:nowrap}
 .rk .pv-tbl td.ef{white-space:nowrap}
 .rk .pv-tbl td.ef small{display:block;color:var(--pv-mut);font-size:13px}
-.rk .pv-chg{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#f1ecfb;color:#5b34a3}
+.rk .pv-chg{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#eef1f5;color:#3a414b}
 .rk .pv-chg.gone{background:var(--pv-bad-soft);color:var(--pv-bad)}
 .rk .pv-chg.cl{background:var(--pv-ok-soft);color:var(--pv-ok)}
 .rk .pv-st{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#fff6d6;color:#9a6700;white-space:nowrap}
@@ -803,7 +812,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   .rk .pv-btn{min-height:44px;padding:0 16px}
 }
 
-.rk .pv-chg.wait{background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF}
+.rk .pv-chg.wait{background:#eef1f5;color:#3a414b;border-color:#dfe3e9}
 .rk .pv-more-b li{white-space:normal;overflow-wrap:anywhere}
 .rk .pv-frow .v{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .rk .pv-fml,.rk .pv-short{overflow-wrap:anywhere;min-width:0}
@@ -845,6 +854,227 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk .pu-srch-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--rk-muted,#667085);min-width:0}
 .rk .pu-srch-f input,.rk .pu-srch-f select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rk-line,#dfe3e9);border-radius:8px;background:var(--rk-panel,#fff);color:inherit;min-width:140px}
 .rk .pu-srch-f input{min-width:220px}
+
+/* ---------- доработка 13.12: сетка 3 колонки, формулы, якоря, группы «Внесено», «Новые в КС-6» ---------- */
+.rk .pv-card{min-width:0;overflow-wrap:anywhere}
+.rk .pv-cards .pv-head{grid-template-columns:minmax(0,1fr)}
+.rk .pv-cards .pv-num{text-align:left;white-space:normal;min-width:0}
+.rk .pv-num .v{white-space:nowrap}
+.rk .pv-num .pv-rdt{margin-top:6px;line-height:1.4}
+.rk .pv-card h3,.rk .pv-where,.rk .pv-src,.rk .pv-src-t,.rk .pv-src-t b,.rk .pv-src-t em{overflow-wrap:anywhere;min-width:0}
+.rk .pv-src-t{flex-wrap:wrap}
+/* формула: подпись слева, числа справа табличным шрифтом */
+.rk .pv-fw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rk .pv-fw>.pv-fcap{margin:0;font-size:13px;color:var(--pv-mut)}
+.rk .pv-fml{font-variant-numeric:tabular-nums}
+.rk .pv-fml[hidden]{display:none}
+.rk .pv-frow{grid-template-columns:18px minmax(0,1fr) auto}
+.rk .pv-frow .n{text-align:left;overflow-wrap:anywhere;min-width:0}
+.rk .pv-frow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.rk .pv-frow .n:empty{display:none}
+.rk .pv-frow .n:empty + .v{grid-column:2/4}
+.rk .pv-fline{background:#f2f5fa;border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5;color:#1b2b4a;font-variant-numeric:tabular-nums;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.rk .pv-fline[hidden]{display:none}
+.rk .pv-ftg{align-self:flex-start;font:inherit;font-size:13.5px;font-weight:600;color:var(--pv-acc);background:none;border:0;padding:2px 0;cursor:pointer}
+.rk .pv-ftg:hover{text-decoration:underline}
+.rk .pv-fref{font-size:12.5px;color:var(--pv-mut);overflow-wrap:anywhere}
+.rk .pv-sf{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
+/* черновики: якоря-счётчики по группам */
+.rk .pv-anch{display:flex;flex-wrap:wrap;gap:8px}
+.rk .pv-anc{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#1b1f24;text-decoration:none;background:#fff;border:1px solid #d5dae3;border-radius:99px;padding:6px 14px}
+.rk .pv-anc b{font-variant-numeric:tabular-nums}
+.rk .pv-anc:hover{background:#f3f5f8}
+.rk .pv-anc-calc{border-color:#c9dafc;background:#eef4ff}
+.rk .pv-anc-rule{border-color:#d3e0fa}
+.rk .pv-anc-nord{border-color:#fed7aa;background:#fff7ed}
+.rk .pv-anc-dep{border-color:#d9cff7;background:#f6f3fe}
+.rk .pv-anc-nowork{border-color:#f1c9c9;background:#fdf2f2}
+.rk .pv-grp{scroll-margin-top:16px}
+.rk .pv-grp-rule>summary{background:#f4f7fe;border-color:#d3e0fa}
+/* «Внесено»: одна карточка на одинаковую формулу */
+.rk .pv-badge.b-grp{background:#f1f3f6;color:#3a414b;border-color:#dfe3e9}
+.rk .pv-glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--pv-line);border-radius:12px}
+.rk .pv-glist li{padding:10px 14px;border-top:1px solid #f0f2f5;display:flex;flex-direction:column;gap:6px}
+.rk .pv-glist li:first-child{border-top:0}
+.rk .pv-gl-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.rk .pv-gl-n{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;min-width:0}
+.rk .pv-gl-n small{color:var(--pv-mut);font-size:13px}
+.rk .pv-gl-pdf{font-size:9.5px;font-weight:800;background:#d93a2b;color:#fff;padding:2px 5px;border-radius:4px;text-decoration:none}
+.rk .pv-gl-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .pv-gl-v b{font-size:16px}
+.rk .pv-gl-v span{color:var(--pv-mut);font-size:13px}
+.rk .pv-gl-v small{display:block;color:var(--pv-mut);font-size:12px}
+.rk .pv-gl-act:empty{display:none}
+.rk .pv-gl-act .pv-btn{min-height:32px;padding:0 10px;font-size:13px}
+.rk .pv-more-b p b{font-weight:600}
+.sv-ro .pv-gl-act button{display:none!important}
+/* «Новые в КС-6» */
+.rk .pv-nbar{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:12px}
+.rk .pv-nbar:empty{display:none}
+.rk .pv-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rk .pv-chips-l{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pv-mut);margin-right:4px}
+.rk .pv-chip{font:inherit;font-size:13.5px;font-weight:600;border:1px solid #d5dae3;background:#fff;color:#1b1f24;border-radius:99px;padding:5px 12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.rk .pv-chip:hover{background:#f3f5f8}
+.rk .pv-chip.on{background:var(--pv-acc-soft);border-color:#c9d8f6;color:var(--pv-acc)}
+.rk .pv-tbl th.num,.rk .pv-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .pv-tbl td.num b{font-weight:600}
+.rk .pv-tbl td.num .pu{color:var(--pv-mut);font-size:13px}
+.rk .pv-tbl td.pw{overflow-wrap:anywhere;min-width:180px}
+
+/* «Внесено»: одна карточка на работу */
+.rk .pv-wcard{grid-column:1/-1}
+.rk .pv-wt{display:flex;flex-direction:column;border:1px solid var(--pv-line);border-radius:12px;overflow:hidden}
+.rk .pv-wt-h,.rk .pv-wt-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(140px,auto) minmax(72px,auto) minmax(170px,auto);gap:4px 16px;padding:10px 14px;align-items:center}
+.rk .pv-wt-h{background:#fafbfc;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pv-mut)}
+.rk .pv-wt-r{border-top:1px solid #f0f2f5}
+.rk .pv-wt-r.old{background:#fafbfc;color:var(--pv-mut)}
+.rk .pv-wt-r.old b{color:var(--pv-mut);font-weight:600}
+.rk .pv-wt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .pv-wt-n{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0}
+.rk .pv-wt-n small{color:var(--pv-mut);font-size:13px}
+.rk .pv-wt-pf{font-size:14px;color:#3a414b}
+.rk .pv-wt-t b{font-size:16px}
+.rk .pv-wt-t small{color:var(--pv-mut);font-size:13px}
+.rk .pv-wt-x{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--pv-mut)}
+.rk .pv-wt-f{font-variant-numeric:tabular-nums;color:#1b2b4a;background:#f2f5fa;border-radius:8px;padding:2px 8px;overflow-wrap:anywhere}
+.rk .pv-wt-x .pv-btn{min-height:30px;padding:0 10px;font-size:12.5px}
+.rk .pv-wt-r .pv-gl-act{grid-column:1/-1}
+.sv-ro .pv-wt-x button{display:none!important}
+
+
+/* объединённая карточка работы: на всю ширину строки, таблица корпусов с действиями */
+.rk .pv-cards>.pv-wcard{grid-column:1/-1}
+.rk .pv-cards.pv-one{grid-template-columns:minmax(0,1fr)}
+.rk .pv-wt-h .a{text-align:right}
+.rk .pv-wt-n1{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0}
+.rk .pv-wt-n{display:block}
+.rk .pv-wt-r{position:relative}
+.rk .pv-wt-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent}
+.rk .pv-wt-r.rs-accepted::before{background:var(--pv-ok)}
+.rk .pv-wt-r.rs-rejected::before{background:var(--pv-bad)}
+.rk .pv-wt-r.rs-rework::before{background:var(--pv-warn)}
+.rk .pv-wt-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.rk .pv-wt-a .pv-state{font-size:12.5px}
+.rk .pv-btn.pv-xs{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px;gap:5px}
+.rk .pv-wt-bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.rk .pv-wt-bulk .pv-why{flex:1 1 100%}
+.rk .pv-wt-r .pv-cmt{grid-column:1/-1;font-size:13px}
+.sv-ro .pv-wt-a button,.sv-ro .pv-wt-bulk{display:none!important}
+
+/* шапка объединённой карточки: клик раскрывает список корпусов */
+.rk .pv-wcard{padding-block:18px}
+.rk .pv-wh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:start;cursor:pointer}
+.rk .pv-wh-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rk .pv-wh-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rk .pv-wh-t h3{margin:0}
+.rk .pv-wh-m{font-size:14px;color:var(--pv-mut)}
+.rk .pv-wtog{font:inherit;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid #d5dae3;background:#f4f6f9;color:#1b1f24;cursor:pointer;white-space:nowrap}
+.rk .pv-wtog:hover{background:#eaeef4}
+.rk .pv-wtog:focus-visible{outline:3px solid rgba(36,88,211,.35);outline-offset:2px}
+.rk .pv-wcard .pv-num{text-align:right;min-width:170px;white-space:nowrap}
+.rk .pv-wcard .pv-wt-bulk{margin:4px 0 0}
+.rk .pv-wcard.open .pv-wt{margin-top:14px}
+.rk .pv-wt-lk{font:inherit;font-size:12.5px;font-weight:600;color:var(--pv-acc);background:none;border:0;padding:2px 0;margin-top:2px;cursor:pointer;text-align:left}
+.rk .pv-wt-lk:hover{text-decoration:underline}
+.rk .pv-wt-lk:focus-visible{outline:3px solid rgba(36,88,211,.35);outline-offset:2px;border-radius:4px}
+@media (max-width:760px){.rk .pv-wh{grid-template-columns:minmax(0,1fr)}.rk .pv-wcard .pv-num{text-align:left;min-width:0}.rk .pv-wt-h,.rk .pv-wt-r{grid-template-columns:minmax(0,1fr) auto}.rk .pv-wt-h .a{display:none}.rk .pv-wt-a{grid-column:1/-1;justify-content:flex-start}}
+/* пилюли подгрупп — единственный заголовок; пояснение под (i) */
+.rk .pv-anc{font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.rk .pv-anc.on{border-width:2px;border-color:var(--pv-acc);box-shadow:0 1px 4px rgba(36,88,211,.15)}
+.rk .pv-anc-w{display:inline-flex;align-items:center;gap:4px}
+.rk .pv-info{font:inherit;font-size:12px;font-weight:700;font-style:italic;width:24px;height:24px;border-radius:50%;border:1px solid #c3cad6;background:#fff;color:var(--pv-mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rk .pv-info[aria-expanded=true]{background:var(--pv-acc);border-color:var(--pv-acc);color:#fff}
+.rk .pv-info-t{margin:-14px 0 0;font-size:14px;color:#3a414b;background:#f4f6fa;border-radius:10px;padding:10px 14px}
+.rk .pv-anc-up{margin-left:auto}
+.rk .pv-anch{align-items:center}
+/* боковая панель «Расчёт и листы» */
+.rk .pv-drw-ov{position:fixed;inset:0;background:rgba(20,26,36,.32);z-index:90}
+.rk .pv-drw{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;z-index:91;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(20,26,36,.18);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rk .pv-drw-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:18px 20px 14px;border-bottom:1px solid var(--pv-line)}
+.rk .pv-drw-h h3{margin:0;font-size:18px;line-height:1.25}
+.rk .pv-drw-s{margin:4px 0 0;font-size:14px;color:var(--pv-mut)}
+.rk .pv-drw-b{overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:10px}
+.rk .pv-drw-b h4{margin:14px 0 0;font-size:13px;font-weight:700;color:var(--pv-mut)}
+.rk .pv-drw-l,.rk .pv-drw-t{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rk .pv-drw-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;text-decoration:none;color:#1b1f24;border:1px solid var(--pv-line);border-radius:10px;padding:8px 12px}
+a.pv-drw-a:hover{background:#f6f8fb}
+.rk .pv-drw-a .pdf{font-size:9.5px;font-weight:800;background:#d93a2b;color:#fff;padding:2px 5px;border-radius:4px}
+.rk .pv-drw-a .sh{flex:1 1 100%;font-size:13px;color:var(--pv-mut)}
+.rk .pv-drw-r{font-size:13px;color:#3a414b}
+.rk .pv-drw-t li{font-size:14px;line-height:1.5;color:#2a3038;padding-left:14px;position:relative;overflow-wrap:anywhere}
+.rk .pv-drw-t li::before{content:"·";position:absolute;left:3px;color:var(--pv-mut)}
+.rk .pv-drw-t li.w{color:#8a4b00}
+
+/* РД / закрыто / разница в строке корпуса */
+.rk .pv-wt-av{display:block;font-size:12.5px;color:var(--pv-mut);font-weight:500;margin-top:2px}
+.rk .pv-wt-t.cl b{color:#3a414b}
+.rk .pv-wt-d{text-align:right}
+.rk .pv-dlt{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f1f3f6;color:#5b6470;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .pv-dlt.ok{background:#e9f6ee;color:#16733a}
+.rk .pv-dlt.mid{background:#fff4e0;color:#8a5a00}
+.rk .pv-dlt.hi{background:#fdeaea;color:#b42318}
+.rk .pv-wcl{margin-top:6px}
+.rk .pv-wcl .pv-dlt{margin-left:4px}
+@media (max-width:1100px){.rk .pv-wt-h,.rk .pv-wt-r{grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(120px,auto) minmax(64px,auto)}.rk .pv-wt-h .a{display:none}.rk .pv-wt-a{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:760px){.rk .pv-wt-h{display:none}.rk .pv-wt-r{grid-template-columns:repeat(3,minmax(0,1fr))}.rk .pv-wt-n{grid-column:1/-1}.rk .pv-wt-r .r{text-align:left}.rk .pv-wt-r .r::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--pv-mut);font-weight:600}}
+
+/* итог работы: РД · Закрыто КС-6 · Разница — подписанные числа в ряд */
+.rk .pv-wcard .pv-num.pv-wsum{display:grid;grid-template-columns:repeat(3,auto);gap:4px 22px;align-items:end;text-align:left;padding:12px 18px}
+.rk .pv-ws{display:flex;flex-direction:column;gap:2px}
+.rk .pv-ws-l{font-size:12.5px;font-weight:600;color:var(--pv-mut)}
+.rk .pv-ws-v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk .pv-ws-v b{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.rk .pv-ws-v small{font-size:13px;color:var(--pv-mut);font-weight:600}
+.rk .pv-ws.cl b{color:#3a414b}
+.rk .pv-ws.dl .pv-dlt{font-size:15px;padding:3px 10px}
+.rk .pv-ws-n{grid-column:1/-1;font-size:12.5px;color:var(--pv-mut)}
+@media (max-width:560px){.rk .pv-wcard .pv-num.pv-wsum{grid-template-columns:repeat(2,auto)}}
+
+/* разбивка корпуса по этажам: строки под строкой корпуса, числа — в тех же колонках РД / Закрыто / Разница */
+.rk .pv-wt-lks{display:flex;flex-wrap:wrap;gap:2px 16px}
+.rk .pv-fl{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin:6px -14px -10px;background:#fbfcfd;border-top:1px solid #eef0f3}
+.rk .pv-fl-r{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:5px 14px;font-size:13.5px;border-top:1px solid #f1f3f6}
+.rk .pv-fl-r:first-child{border-top:0}
+.rk .pv-fl-r>:first-child{text-align:right;padding-right:8px}
+.rk .pv-fl-h{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pv-mut)}
+.rk .pv-fl-r .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .pv-fl-r small{color:var(--pv-mut)}
+.rk .pv-fl .pv-dlt{font-size:12px;padding:1px 7px}
+.rk .pv-fl > p{grid-column:1/-1;padding:6px 14px}
+@media (max-width:1100px){.rk .pv-fl-e{display:none}}
+@media (max-width:760px){.rk .pv-fl,.rk .pv-fl-r{grid-template-columns:minmax(0,1fr) auto auto auto}.rk .pv-fl-r{gap:4px 10px}.rk .pv-fl-r>:first-child{text-align:left;padding-right:0}.rk .pv-fl-r .r{text-align:right}.rk .pv-fl-r .r::before{content:none}}
+
+/* «Нет чертежа»: какой альбом ждём */
+.rk .pv-need{display:flex;flex-direction:column;gap:3px;align-items:flex-start;font-size:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:6px 12px;width:fit-content;max-width:100%}
+.rk .pv-need-l{color:#8a4b00;font-weight:600}
+.rk .pv-need-i b{color:#1b1f24;font-weight:600;overflow-wrap:anywhere}
+.rk .pv-need-i small{color:var(--pv-mut)}
+.rk .pv-num .pv-need1{margin-top:6px;color:#8a4b00;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+
+.rk .pv-anc-mine{border-color:#b7e0c5;background:#eef8f2}
+.rk .pv-anc-auto{border-color:#d3e0fa;background:#f4f7fe}
+.rk .pv-anc-upl{border-color:#dfe3e9;background:#f4f6f9}
+
+/* «Нет чертежа» — карточка чертежа со списком работ, которые он закроет */
+.rk .pv-dcard .pv-dc-l{font-size:13px;font-weight:700;color:#8a4b00;background:#fff7ed;border:1px solid #fed7aa;border-radius:99px;padding:2px 10px}
+.rk .pv-dcard .pv-dc-t{margin:2px 0 0;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.rk .pv-dwt .pv-wt-h,.rk .pv-dwt .pv-wt-r{grid-template-columns:minmax(0,1fr) minmax(130px,auto) minmax(170px,auto)}
+.rk .pv-dcard .pv-num.pv-wsum{grid-template-columns:auto}
+.rk .pv-dcard .pv-ws.cl .pv-ws-v{display:block}
+@media (max-width:760px){.rk .pv-dwt .pv-wt-h,.rk .pv-dwt .pv-wt-r{grid-template-columns:minmax(0,1fr) auto}}
+
+.rk .pv-pwt .pv-wt-h,.rk .pv-pwt .pv-wt-r{grid-template-columns:minmax(0,1fr) minmax(130px,auto)}
+.rk .pv-post .pv-wh-t .pv-badge{margin-left:2px}
+
+.rk .pv-anc-rew{border-color:var(--pv-warn-line);background:var(--pv-warn-soft)}
+.rk .pv-anc-rej{border-color:#efc2c2;background:#fdf2f2}
+
+/* «Свернуть все» */
+.rk .pv-foldbar{grid-column:1/-1;display:flex;justify-content:flex-end}
+.rk .pv-fold{background:#fff}
+.rk .pv-anch .pv-fold{margin-left:auto}
+.rk .pv-anch .pv-anc-up+.pv-fold{margin-left:0}
+.rk .pv-anc-fix{border-color:var(--pv-warn-line);background:var(--pv-warn-soft)}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -883,7 +1113,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk td.mol{max-width:260px}
 .rk .mchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:1.3;margin:0 6px 3px 0;color:#3a414b;white-space:nowrap}
 .rk .mchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mc)}
-.rk .mchip.nosp{color:#9a5b00;font-weight:700;background:#fff1d6;border-radius:99px;padding:1px 8px 1px 6px}
+.rk .mchip.nosp{color:#9a5b00;font-weight:700}
 .rk .mchip.part{color:#9a5b00}
 /* фильтры слева компактно, домики справа */
 .rk .rk-top{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:start}
@@ -958,6 +1188,17 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 .rk td.tip:hover::after,.rk td.tip:focus::after{z-index:41;background:#fff;color:#1d2430;max-width:420px;max-height:320px;overflow:auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rk td.tip:hover::after,:root:not([data-theme="light"]) .rk td.tip:focus::after{background:#1f2530;color:#e6e9ef}}
 :root[data-theme="dark"] .rk td.tip:hover::after,:root[data-theme="dark"] .rk td.tip:focus::after{background:#1f2530;color:#e6e9ef}
+/* срезы над сводом: Все | В работу | Особые случаи | Совпадает */
+/* разделитель — слева у каждой группы; у группы в начале строки он уходит за край (обрезается) */
+.rk .sv-stbar{overflow:hidden}
+.rk #seg-st.sv-stgrps{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px 0;margin-left:-17px}
+.rk #seg-st .sv-grp{display:flex;flex-direction:column;gap:6px;padding:0 16px;border-left:1px solid #dde1e7;min-width:0}
+.rk #seg-st .sv-grp-l{font-size:11px;line-height:14px;color:#8a929c;font-weight:500;white-space:nowrap}
+.rk #seg-st .sv-grp-b{display:flex;flex-wrap:wrap;gap:8px}
+.rk #seg-st .sv-grp-mute .b:not(.on){color:#1e7a45!important;border-color:#e4e7ec!important;background:#fafbfc!important;font-weight:500}
+.rk #seg-st .sv-grp-mute .b:not(.on)::after{background:#e6f2ea!important;color:#1e7a45!important}
+@media (max-width:760px){.rk #seg-st.sv-stgrps{margin-left:-11px}.rk #seg-st .sv-grp{padding:0 10px}}
+.rk #t-svod td.num,.rk #t-det td.num,.rk td.num{font-variant-numeric:tabular-nums}
 </style>
 
 <div class="rk rk-xl-1 rk-rs-1 rk-sg-1 rk-pdf-1 rk-cl-1 rk-mol-1" id="rk">
@@ -1069,18 +1310,38 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   </div>
 
   <section class="sv-stbar" aria-label="Сверка с РД">
-    <div class="rk-seg" id="seg-st">
-      <button class="b sm" type="button" data-p="st" data-v="">Все</button>
-      <button class="b sm k-wait" type="button" data-p="st" data-v="wait" title="Работа есть в КС-6, но ночной расчёт её ещё не посчитал. РД пустой — ничего не придумано">Ждёт расчёта</button>
-      <button class="b sm k-new" type="button" data-p="st" data-v="new">Новый РД — внести в КС-6</button>
-      <button class="b sm k-nosp" type="button" data-p="st" data-v="nosp">РД есть, СП нет</button>
-      <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
-      <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
-      <button class="b sm k-ar" type="button" data-p="st" data-v="ar">СП = АР</button>
-      <button class="b sm k-post" type="button" data-p="st" data-v="post">Отложено</button>
-      <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
-      <button class="b sm k-flr" type="button" data-p="st" data-v="flr" title="Работа в КС-6 идёт за этаж (ед. «эт»). В РД её нет и не считается — СП ставится 1 за этаж">За этаж — без РД</button>
-      <button class="b sm k-def" type="button" data-p="st" data-v="def" title="Дефектный акт: объём сверх РД, АР и СП, равен факту акта. Не считается и не сверяется">Дефектный акт — сверх РД</button>
+    <div class="rk-seg sv-stgrps" id="seg-st">
+      <div class="sv-grp sv-grp-all">
+        <span class="sv-grp-l">&nbsp;</span>
+        <div class="sv-grp-b">
+          <button class="b sm" type="button" data-p="st" data-v="">Все</button>
+        </div>
+      </div>
+      <div class="sv-grp" role="group" aria-label="В работу">
+        <span class="sv-grp-l">В работу</span>
+        <div class="sv-grp-b">
+          <button class="b sm k-wait" type="button" data-p="st" data-v="wait" title="Работа есть в КС-6, но ночной расчёт её ещё не посчитал. РД пустой — ничего не придумано">Ждёт расчёта</button>
+          <button class="b sm k-new" type="button" data-p="st" data-v="new">Новый РД — внести в КС-6</button>
+          <button class="b sm k-nosp" type="button" data-p="st" data-v="nosp">РД есть, СП нет</button>
+          <button class="b sm k-diff" type="button" data-p="st" data-v="diff">СП ≠ РД</button>
+        </div>
+      </div>
+      <div class="sv-grp" role="group" aria-label="Особые случаи">
+        <span class="sv-grp-l">Особые случаи</span>
+        <div class="sv-grp-b">
+          <button class="b sm k-nord" type="button" data-p="st" data-v="nord">Нет РД</button>
+          <button class="b sm k-flr" type="button" data-p="st" data-v="flr" title="Работа в КС-6 идёт за этаж (ед. «эт»). В РД её нет и не считается — СП ставится 1 за этаж">За этаж — без РД</button>
+          <button class="b sm k-def" type="button" data-p="st" data-v="def" title="Дефектный акт: объём сверх РД, АР и СП, равен факту акта. Не считается и не сверяется">Дефектный акт — сверх РД</button>
+          <button class="b sm k-post" type="button" data-p="st" data-v="post">Отложено</button>
+        </div>
+      </div>
+      <div class="sv-grp sv-grp-mute" role="group" aria-label="Совпадает">
+        <span class="sv-grp-l">Совпадает</span>
+        <div class="sv-grp-b">
+          <button class="b sm k-eq" type="button" data-p="st" data-v="eq">СП = РД</button>
+          <button class="b sm k-ar" type="button" data-p="st" data-v="ar">СП = АР</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1167,16 +1428,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
   <section class="pv-main" id="pu-main" aria-label="Черновики и заявки">
     <div class="pv-main-h">
-      <div class="pu-tabs" role="tablist">
-        <button class="pu-tab on" type="button" role="tab" aria-selected="true" data-pt="drafts">Черновики<i data-draw="pu-n-drafts" data-source="pu_drafts">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="acc">В следующий расчёт<i data-draw="pu-n-acc" data-source="pu_drafts">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="applied">Внесено<i data-draw="pu-n-applied" data-source="pu_drafts">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="rej">Отклонено<i data-draw="pu-n-rej" data-source="pu_drafts">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="news">Что нового в КС-6<i data-draw="pu-n-news" data-source="pu_runs">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="nord">Без РД<i data-draw="pu-n-nord" data-source="pu_drafts">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="post">Отложено<i data-draw="pu-n-post" data-source="pu_runs">—</i></button>
-        <button class="pu-tab" type="button" role="tab" aria-selected="false" data-pt="req">Заявки и альбомы<i data-draw="pu-n-req" data-source="pu_requests">—</i></button>
-      </div>
+      <h2 class="pv-sec" data-draw="pu-sectitle" data-source="pu_drafts">Черновики</h2>
       <button class="pv-btn pv-new pv-pto pu-open-req" type="button">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>Создать заявку / Загрузить альбом РД</button>
     </div>
@@ -1198,9 +1450,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     <div class="pu-panel" data-pt="nord" hidden><div class="pv-cards" data-draw="pu-nord" data-source="pu_drafts"></div></div>
     <div class="pu-panel" data-pt="post" hidden><div class="pv-cards" data-draw="pu-post" data-source="pu_requests"></div></div>
     <div class="pu-panel" data-pt="news" hidden>
+      <div class="pv-nbar" data-draw="pu-newsbar" data-source="pu_runs"></div>
       <div class="pv-tbl">
         <table>
-          <thead><tr><th>Подрядчик</th><th>Корпус и этажи</th><th>Работа</th><th>Что изменилось</th></tr></thead>
+          <thead><tr><th>Подрядчик</th><th>Корпус и этажи</th><th>Работа</th><th class="num">Закрыто в КС-6</th><th>Что изменилось</th></tr></thead>
           <tbody data-draw="pu-news" data-source="pu_runs"></tbody>
         </table>
       </div>
@@ -1450,6 +1703,10 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const P = () => dash.params();
   const num = (v) => (v === '' || v == null ? null : +v);
   const fmt = (v) => (v == null ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }));
+  // объёмы в колонках РД / АР / СП / Закрыто — всегда 2 знака; единицы — только при показе (ключи не трогаем)
+  const fmtV = (v) => (v == null || v === '' || isNaN(v) ? '—' : (+v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const uD = (t) => String(t == null ? '' : t).replace(/м2(?![0-9])/g, 'м²').replace(/м3(?![0-9])/g, 'м³');
+  const eD = (q, e) => (e && q && String(e).trim() === String(q).trim() ? '—' : e);
   const coll = new Intl.Collator('ru', { numeric: true });
   const STCLS = { def: 's-def', flr: 's-flr', wait: 's-wait', new: 's-new', nosp: 's-nosp', diff: 's-diff', eq: 's-eq', ar: 's-ar', post: 's-post', nord: 's-nord', rdx: 's-rdx' };
   let sortKey = 'rank', sortDir = 1;
@@ -1755,14 +2012,14 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       tr.dataset.key = encodeURIComponent(r.key);
       tr.tabIndex = 0;
       const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); return c; };
-      td(r.q); td(r.e === 'все' ? 'все' : r.e); const wc = td(r.w, 'w'); td(r.u, 'unit'); td(r.g); const mc = td('', 'mol'); molChips(mc, r);
+      td(r.q); td(r.e === 'все' ? 'все' : eD(r.q, r.e)); const wc = td(uD(r.w), 'w'); td(uD(r.u), 'unit'); td(r.g); const mc = td('', 'mol'); molChips(mc, r);
       if (r.ov) { const ch = document.createElement('span'); ch.className = 'chip ov'; ch.textContent = 'пересечение: ' + r.ov + ' эт.'; ch.title = 'На этих этажах эту работу закрывали несколько МОЛов — разбивка в таблице этажей'; mc.append(document.createElement('br'), ch); } 
-            const rc = td(fmt(r.rd), 'num');
+            const rc = td(fmtV(r.rd), 'num');
       if (r.na) { const nb = document.createElement('span'); nb.className = 'rd-new'; const dd = new Date(r.na); nb.textContent = 'новый ' + String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0'); nb.title = 'РД внесён расчётом по принятому черновику'; rc.append(document.createElement('br'), nb); tr.classList.add('is-new'); }
       if (r.rd != null && r.nr < r.nf) { const pn = document.createElement('span'); pn.className = 'rd-part'; pn.textContent = r.nr + ' из ' + r.nf + ' эт.'; rc.append(document.createElement('br'), pn); rc.classList.add('tip'); rc.dataset.tip = 'РД есть только на ' + r.nr + ' этажах из ' + r.nf + '. «Закрыто от РД» и подсветка СП считаются только по этим этажам: закрыто там ' + fmt(r.clr || 0) + ', СП ' + fmt(r.spr || 0) + '.'; rc.tabIndex = 0; }
       if (r.rd != null && r.calc) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; sp.title = 'Расчётный объём: прямой цифры в РД нет. Как посчитан — в таблице этажей.'; rc.prepend(sp); }
-      const ucc = td(fmt(r.uc), 'num'), spc = td(fmt(r.sp), 'num');
-      mark(ucc, spc, rc, r.uc, r.nr < r.nf ? r.spr : r.sp, r.rd, r.nr < r.nf); td(fmt(r.cl), 'num');
+      const ucc = td(fmtV(r.uc), 'num'), spc = td(fmtV(r.sp), 'num');
+      mark(ucc, spc, rc, r.uc, r.nr < r.nf ? r.spr : r.sp, r.rd, r.nr < r.nf); td(fmtV(r.cl), 'num');
       const pc = document.createElement('td'); pc.className = 'num spk';
       pc.append(spark(r, spV));
       tr.append(pc);
@@ -1856,13 +2113,13 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const gpOf = (t) => (!t ? ['nogpr', 'Нет в ГПР'] : /оконч/i.test(t) ? ['ended', t] : /^не\b|не начат/i.test(t) ? ['none', t] : /нет в гпр/i.test(t) ? ['nogpr', t] : ['started', t]);
     const line = (cls, o) => {
       const tr = mk('tr', cls); const td = (t, c) => { const x = mk('td', c, t); tr.append(x); return x; };
-      td(r.q); td(o.e); const wc = td('', 'w'); wc.append(o.wn); td(r.u, 'unit'); td(r.g);
+      td(r.q); td(eD(r.q, o.e)); const wc = td('', 'w'); wc.append(o.wn); td(uD(r.u), 'unit'); td(r.g);
       const mc = td('', 'mol'); const ch = mk('span', 'mchip' + (o.st === 'nosp' ? ' nosp' : ''), o.mn); ch.style.setProperty('--mc', MOLC[o.mn] || '#8a929c'); mc.append(ch);
-      const rc = td(fmt(o.rd), 'num'); if (o.calc) { const sp = mk('sup', 'calc', 'расч.'); rc.prepend(sp); }
+      const rc = td(fmtV(o.rd), 'num'); if (o.calc) { const sp = mk('sup', 'calc', 'расч.'); rc.prepend(sp); }
       if (o.rdTip) { rc.classList.add('tip'); rc.dataset.tip = o.rdTip; rc.tabIndex = 0; }
       if (o.pdf) { const a = mk('a', 'b sm pdf pdf-ico'); a.href = 'https://drive.google.com/file/d/' + o.pdf + '/view'; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Открыть PDF: ' + (o.doc || '') + (o.pg ? ', стр. ' + o.pg : ''); a.setAttribute('aria-label', a.title); a.onclick = (ev) => ev.stopPropagation(); wc.append(' ', a); }
       else if (o.doc) { o.wn.title = 'Лист РД: ' + o.doc + (o.pg ? ', стр. ' + o.pg : ''); o.wn.classList.add('has-doc'); }   // название листа — только при наведении
-      const uc = td(fmt(o.uc), 'num'), spc = td(fmt(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmt(o.cl), 'num');
+      const uc = td(fmtV(o.uc), 'num'), spc = td(fmtV(o.sp), 'num'); mark(uc, spc, rc, o.uc, o.sp, o.rd); td(fmtV(o.cl), 'num');
       const pct = o.rd ? ((o.clr != null ? o.clr : o.cl) || 0) / o.rd * 100 : null; const pc = td('', 'num'); const pt = mk('span', 'spk-t' + (pct > 100.5 ? ' over' : ''), pct == null ? '—' : fmt(Math.round(pct * 10) / 10) + ' %'); pc.append(pt);
       const gc = td(''); const [gk, gt] = o.gp; const gch = mk('span', 'chip g-' + gk, gt); gc.append(gch);
       const sc = td(''); sc.append(mk('span', 'chip ' + STCLS[o.st], o.stt || ({ def: 'Дефектный акт — сверх РД', flr: 'За этаж — без РД', wait: 'Ждёт расчёта', new: '', nosp: 'РД есть, СП нет', diff: 'СП ≠ РД', eq: 'СП = РД', ar: 'СП = АР, РД для сравнения', post: 'Отложено вами', nord: 'Нет РД', rdx: 'Нет в КС-6' })[o.st]));
@@ -1883,7 +2140,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
           rdTip: (x.shared ? 'Этаж делят ' + x.shared + ' МОЛа, РД этажа общий. ' : '') + (rd != null && b.how ? 'Как получен РД: ' + b.how : ''),
           gp: gpOf(b.gpr), st: stOf(rd, sp, noks, b.wait, b.da === '1' || isDef(b.w), uc) });
       });
-      const wn = mk('span', 'det-mn'); wn.append(mk('b', '', mn === NOKS ? 'РД есть, в КС-6 нет' : 'Итого'), ' · ' + l.length + ' эт.');
+      const wn = mk('span', 'det-mn'); wn.append(mk('b', '', mn === NOKS ? 'РД есть, в КС-6 нет' : order.length > 1 && mn && mn !== MULTI ? 'Итого ' + mn : 'Итого'), ' · ' + l.length + ' эт.');   // несколько подрядчиков — «Итого Джамал»
       const RD = hr ? r2(sr) : null, SP = hs ? r2(ss) : null;
       const head = line('det-mh', { e: r.e === 'все' ? 'все' : r.e, wn, mn, rd: RD, uc: hu ? r2(su) : null, sp: SP, cl: hc ? r2(sc) : null, clr: r2(scr), calc, gp: [r.gp, r.gps], st: stOf(RD, SP, noks, l.some((x) => x.b.wait), l.length > 0 && l.every((x) => x.b.da === '1' || isDef(x.b.w)), hu ? r2(su) : null) });
       if (order.length > 1 || noks) {
@@ -1926,12 +2183,12 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const tr = document.createElement('tr');
       tr.dataset.key = r.id;
       const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = t; tr.append(c); return c; };
-      td(r.e); td(r.f); td(r.u || '—', 'unit');
-      const drc = td(fmt(num(r.rd)), 'num');
+      td(r.e); td(r.f); td(uD(r.u) || '—', 'unit');
+      const drc = td(fmtV(num(r.rd)), 'num');
       if (num(r.rd) != null && /расчёт/.test(r.how || '')) { const sp = document.createElement('sup'); sp.className = 'calc'; sp.textContent = 'расч.'; drc.prepend(sp); }
       if (num(r.rd) != null && r.how) { drc.classList.add('tip'); drc.dataset.tip = 'Как получен РД: ' + r.how; drc.tabIndex = 0; }
       if (num(r.rd) != null && NWD.v) { const t = newAt(NWD.v, r); if (t) { const nb = document.createElement('span'); nb.className = 'rd-new'; const dd = new Date(t); nb.textContent = 'новый ' + String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0'); drc.append(' ', nb); tr.classList.add('is-new'); } }
-      const duc = td(fmt(num(r.uc)), 'num'), dsp = td(fmt(num(r.sp)), 'num'); mark(duc, dsp, drc, num(r.uc), num(r.sp), num(r.rd)); const clc = td(fmt(num(r.cl)), 'num');
+      const duc = td(fmtV(num(r.uc)), 'num'), dsp = td(fmtV(num(r.sp)), 'num'); mark(duc, dsp, drc, num(r.uc), num(r.sp), num(r.rd)); const clc = td(fmtV(num(r.cl)), 'num');
       if (/ЗАКРЫТО БОЛЬШЕ/.test(r.chk || '')) { clc.classList.add('tip', 'clover'); clc.dataset.tip = r.chk.split('; ').filter((x) => !/^РД расчётный/.test(x)).join('\n'); clc.tabIndex = 0; }
       const dm = td(r.ovl || r.mol || '—', 'mol'); if (r.ovl) dm.classList.add('ovl');
       td(r.gpr || '—');
@@ -2102,7 +2359,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
 
 </script>
 <script>
-/* Пульт (страница GitHub): статус расчёта, показатели-вкладки, карточки черновиков, «Что нового», заявки. */
+/* Пульт (страница GitHub): статус расчёта, карточки-разделы, черновики, «Новые в КС-6», заявки. */
 (() => {
   const all = (sel) => [...document.querySelectorAll(sel)];
   const esc = (s) => String(s == null ? '' : s);
@@ -2119,6 +2376,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const show = (sel, on) => all(sel).forEach((n) => { n.hidden = !on; });
   const getDb = async () => SV.db;
   const LSF = 'sverka_fired';
+  const uKey = (u) => String(u || '').trim().replace(/²/g, '2').replace(/³/g, '3').replace(/^(п\.?\s?м\.?|пог\.?\s?м\.?)$/i, 'м.п.');
   const lsGet = (k) => { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
 
@@ -2135,7 +2393,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // работы «за этаж» (ед. «эт») не считаем (решение 11.12) — черновики по ним не показываем
   const isFlrD = (d) => /^эт(аж)?\.?$/i.test(String(d.u || '').trim());
   const drafts = () => rows('pu_drafts').filter((d) => !isDefD(d) && !isFlrD(d) && (d.status !== 'postponed' || d.applied));   // отложено вами — в карточках не показываем, оно во вкладке «Отложено»
-  // «Закрыто» растёт каждый месяц — это нормально, в «Что нового» не показываем
+  // «Закрыто» растёт каждый месяц — это нормально, в «Новые в КС-6» не показываем
   // работы КС-6, которых ещё нет в сверке (статус «Ждёт расчёта») — видны сразу, до расчёта Claude
   const waitNews = () => {
     const d = dash.data('rd'); if (d.status !== 'ok' || !Array.isArray(d.data)) return [];
@@ -2144,8 +2402,9 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       if (r.wait !== '1' || /^эт(аж)?\.?$/i.test(String(r.u || '').trim()) || r.da === '1' || /деф\.?\s*акт|дефектн/i.test(String(r.w || ''))) return;
       const e = /^СБ5/.test(r.q || '') && !/^Паркинг/.test(r.e || '') ? 'СБ5 ' + r.e : r.e;
       const k = e + '|' + r.w + '|' + (r.mol || '');
-      let o = m.get(k); if (!o) m.set(k, (o = { e, w: r.w, mol: r.mol || '', fl: new Set(), wait: true, what: 'ждёт расчёта' }));
+      let o = m.get(k); if (!o) m.set(k, (o = { e, w: r.w, mol: r.mol || '', u: String(r.u || '').trim(), cl: null, fl: new Set(), wait: true, what: 'ждёт расчёта' }));
       if (r.f && r.f !== '—') o.fl.add(String(r.f));
+      if (r.cl != null && r.cl !== '' && !isNaN(+r.cl)) o.cl = (o.cl || 0) + +r.cl;
     });
     const rng = (a) => { const n = a.filter((x) => /^-?\d+$/.test(x)).map(Number).sort((x, y) => x - y), t = a.filter((x) => !/^-?\d+$/.test(x)), out = [];
       for (let i = 0; i < n.length; i++) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++; out.push(j > i ? n[i] + '–' + n[j] : String(n[i])); i = j; }
@@ -2157,9 +2416,28 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const n = r ? arr(r.news).filter((x) => !/закрыто/i.test(x.what || '')) : [];
     const nw = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
     const have = new Set(n.map((x) => nw(x.e) + '|' + nw(x.w)));
-    return waitNews().filter((x) => !have.has(nw(x.e) + '|' + nw(x.w))).concat(n);
+    const cx = clIdx();
+    const nn = n.map((x) => { if (x.cl != null && x.cl !== '' && !isNaN(+x.cl)) return Object.assign({}, x, { cl: +x.cl, u: String(x.u || '').trim() });
+      const c = cx && cx.get(nw(x.e) + '|' + nw(x.w)); return Object.assign({}, x, { cl: c ? c.cl : null, u: String(x.u || (c ? c.u : '') || '').trim() }); });
+    return waitNews().filter((x) => !have.has(nw(x.e) + '|' + nw(x.w))).concat(nn);
   };
+  // «Закрыто» по КС-6: сумма по этажам для корпуса и работы
+  let CLX = null, CLXsrc = null;
+  function clIdx() {
+    const d = dash.data('rd'); if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
+    if (CLX && CLXsrc === d.data) return CLX;
+    const nw = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(), m = new Map();
+    d.data.forEach((r) => {
+      if (r.ks !== '1' && r.wait !== '1') return;
+      if (r.cl == null || r.cl === '' || isNaN(+r.cl)) return;
+      const e = /^СБ5/.test(r.q || '') && !/^Паркинг/.test(r.e || '') ? 'СБ5 ' + r.e : r.e;
+      const k = nw(e) + '|' + nw(r.w); const o = m.get(k) || { cl: 0, u: String(r.u || '').trim() }; o.cl += +r.cl; m.set(k, o);
+    });
+    CLX = m; CLXsrc = d.data; return m;
+  }
   const run = () => rows('pu_runs').find((r) => r.id === 'latest') || null;
+  // время последнего расчёта: из отчёта расчёта, иначе — самый свежий черновик или внесение
+  const lastAt = () => { const r = run(); const a = r ? toMs(r.at) : 0; if (a) return a; return drafts().reduce((m, d) => Math.max(m, toMs(d.createdAt), toMs(d.applied)), 0); };
   // у возвращённого на доработку уже есть новая версия (<id>-2, -3…) — старую в «Отклонено» не показываем
   const hasNext = (d) => { const id = String(d.id || ''); return !!id && rows('pu_drafts').some((x) => { const xi = String(x.id || ''); return xi !== id && xi.indexOf(id + '-') === 0 && /^\d+$/.test(xi.slice(id.length + 1)); }); };
   // чертёж загружен из карточки — работа ждёт пересчёта (заявка «Чертёж загружен <id>: …»)
@@ -2205,31 +2483,37 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     acc: 'Попадут в РД при следующем расчёте (ночью или «Обновить сейчас»): принятые вами и посчитанные по аналогии с уже принятым. Если что-то не так — отклоните или верните на доработку до расчёта.',
     applied: 'Эти объёмы уже записаны в РД.',
     rej: 'Отклонённые и возвращённые на доработку. «Вернуть в черновики» — если передумали.',
-    post: 'Работы, которые вы отложили: их не считают, на сайте статус «Отложено вами». «Снять — посчитать» — ночной расчёт возьмёт работу первой.', news: '', nord: 'Работы, по которым расчёта не будет: нет чертежа или в РД нет такой работы. То, что ждёт пересчёта или РД другой работы, здесь не показывается.', req: '',
+    post: 'Работы, которые вы отложили: их не считают, на сайте статус «Отложено вами». «Снять — посчитать» — ночной расчёт возьмёт работу первой.', news: 'Строки КС-6, которых ещё нет в сверке, и изменения у подрядчиков. Сверху — самые крупные по закрытому объёму.', nord: 'Работы, по которым расчёта не будет: нет чертежа или в РД нет такой работы. То, что ждёт пересчёта или РД другой работы, здесь не показывается.', req: '',
   };
-  function openSub(t) {
+  // разделы переключаются только карточками сверху (единственный переключатель)
+  function setSub(t) {
     SUB.cur = t;
-    all('.pu-tab').forEach((b) => { const on = b.dataset.pt === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     all('.pu-panel').forEach((p) => { p.hidden = p.dataset.pt !== t; });
-    dash.draw('pu-kpis'); dash.draw('pu-tabhint');
   }
-  all('.pu-tab').forEach((b) => { b.onclick = () => openSub(b.dataset.pt); });
+  function openSub(t) { setSub(t); ACT.sub = ''; dash.draw('pu-kpis'); dash.draw('pu-tabhint'); dash.draw('pu-sectitle'); }
   dash.draw('pu-tabhint', (e) => { e.textContent = HINT[SUB.cur] || ''; });
+  dash.draw('pu-sectitle', (e) => { const k = KPI.find((x) => x[0] === SUB.cur); e.textContent = k ? k[1] : ''; });
+  // после действия пользователя (принять, отклонить, вернуть…) раздел мог опустеть — тогда переходим в «Черновики»
+  const ACT = { sub: '' };
+  const acted = () => { ACT.sub = SUB.cur; };
 
   // ---------- статус расчёта ----------
   dash.draw('pu-status', (box) => {
-    const r = run(), at = r ? toMs(r.at) : 0, fired = lsGet(LSF);
+    const r = run(), at = lastAt(), fired = lsGet(LSF);
     const running = fired && fired > at && Date.now() - fired < 60 * 60000;
     box.replaceChildren();
-    if (!r && !running) { box.append(el('span', 'pv-pill none', 'Расчётов ещё не было'), el('span', 'pv-sub', 'Нажмите «Обновить сейчас».')); return; }
-    if (at) box.append(el('span', 'pv-upd', 'Обновлено: ' + dt(at)));
+    if (!r && !at && !running) { box.append(el('span', 'pv-pill none', 'Расчётов ещё не было'), el('span', 'pv-sub', 'Нажмите «Обновить сейчас».')); return; }
+    if (at) box.append(el('span', 'pv-upd', 'Последний расчёт: ' + dt(at)));
     if (running) box.append(el('span', 'pv-pill run', 'Идёт расчёт'), el('span', 'pv-sub', 'запущен в ' + hm(fired) + ', обычно 10–30 минут'));
     else box.append(el('span', 'pv-pill ok', 'Готово'));
   });
   setInterval(() => dash.draw('pu-status'), 30000);
   // делим на предложения, но не внутри скобок и не после сокращений («26 эт.», «л. 2.10», «м.п.», «шт.»)
   const ABBR = /(?:^|[\s(«])(?:л|стр|шт|м\.п|п\.м|пог|см|рис|разд|т\.е|т\.к|т\.д|кв|отм|поз|ось|оси|ед|изм|прим|св|ок|сл)\.$/i;
+  // внутренние номера черновиков (q3-k1-plitka-lk-2) в тексте — по-русски: «(черновик № 2)»
+  const humIds = (t) => String(t == null ? '' : t).replace(/\(?\bq\d-[a-z0-9]+(?:-[a-z0-9.]+)*\b\)?/gi, (id) => { const m = /-(\d+)\)?$/.exec(id); return m ? '(черновик № ' + m[1] + ')' : '(первый черновик)'; });
   function sentences(t) {
+    t = humIds(t);
     const s = String(t || ''), out = []; let cur = '', depth = 0;
     for (let i = 0; i < s.length; i++) {
       const ch = s[i]; cur += ch;
@@ -2243,25 +2527,48 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   dash.draw('pu-note', (box) => {
     const r = run();
-    if (!r || !r.note) { box.replaceChildren(el('p', 'pv-hint', 'Пока пусто.')); return; }
+    if (!r || !r.note) {
+      // заметки расчёта нет — показываем, что известно по черновикам этого расчёта
+      const at = lastAt(); if (!at) { box.replaceChildren(el('p', 'pv-hint', 'Пока пусто.')); return; }
+      const ds = drafts(), lastDay = ds.filter((d) => Math.abs(toMs(d.createdAt) - at) < 12 * 3600000);
+      const ul = el('ul'); ul.append(el('li', '', 'Расчёт ' + dt(at) + '.'));
+      if (lastDay.length) ul.append(el('li', '', 'Выложено черновиков за этот расчёт: ' + lastDay.length + '.'));
+      const ap = ds.filter((d) => d.applied).reduce((m, d) => Math.max(m, toMs(d.applied)), 0);
+      if (ap) ul.append(el('li', '', 'Последнее внесение в РД: ' + dt(ap) + '.'));
+      box.replaceChildren(ul); return;
+    }
     const ul = el('ul');
     sentences(r.note).forEach((s) => ul.append(el('li', /^внимание/i.test(s) ? 'w' : '', s)));
     box.replaceChildren(ul);
   });
 
   // ---------- показатели (они же переключают вкладки) ----------
+  // [ключ, название, подпись, вид]: 'sm' — компактная карточка в том же ряду; 'nz' — показывать только если > 0
   const KPI = [
     ['drafts', 'Черновики', 'ждут вашего решения'],
     ['acc', 'В следующий расчёт', 'принято и по аналогии'],
     ['applied', 'Внесено', 'уже записано в РД'],
     ['news', 'Новые в КС-6', 'изменения у подрядчиков'],
     ['nord', 'Без РД', 'нет чертежа или работы в РД'],
+    ['rej', 'Отклонено', 'и на доработке', 'nz'],
+    ['post', 'Отложено', '', 'sm'],
+    ['req', 'Заявки и альбомы', '', 'sm'],
   ];
+  const kpiOn = (row, n) => row[3] !== 'nz' || n > 0;
   dash.draw('pu-kpis', (box) => {
-    box.replaceChildren(...KPI.map(([k, t, s]) => {
-      const b = el('button', 'pv-kpi k-' + k + (SUB.cur === k ? ' on' : '')); b.type = 'button';
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', SUB.cur === k ? 'true' : 'false');
-      b.append(el('b', '', String(cnt[k]())), el('span', '', t), el('small', '', s));
+    const N = {}; KPI.forEach(([k]) => { N[k] = cnt[k](); });
+    const vis = KPI.filter((r) => kpiOn(r, N[r[0]]));
+    // раздел скрыт (например, «Отклонено» стало 0) или опустел после действия — переходим в «Черновики» / первый непустой
+    const cur = vis.find((r) => r[0] === SUB.cur);
+    if (!cur || (ACT.sub && ACT.sub === SUB.cur && !N[SUB.cur])) {
+      const nx = N.drafts ? 'drafts' : ((vis.find((r) => N[r[0]] > 0) || [])[0] || 'drafts');
+      ACT.sub = ''; if (nx !== SUB.cur) { setSub(nx); setTimeout(() => { dash.draw('pu-tabhint'); dash.draw('pu-sectitle'); }, 0); }
+    }
+    box.replaceChildren(...vis.map(([k, t, s, v]) => {
+      const on = SUB.cur === k;
+      const b = el('button', 'pv-kpi k-' + k + (v === 'sm' ? ' sm' : '') + (on ? ' on' : '')); b.type = 'button';
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.append(el('b', '', String(N[k])), el('span', '', t)); if (s) b.append(el('small', '', s));
       b.onclick = () => { openSub(k); const m = document.getElementById('pu-main'); if (m && m.getBoundingClientRect().top > innerHeight * 0.8) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
       return b;
     }));
@@ -2340,36 +2647,74 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   const cut = (t, n) => { t = String(t || '').trim(); return t.length > n ? t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, '') + '…' : t; };
   const stripP = (t) => { let x = String(t), y; do { y = x; x = x.replace(/\s*\(([^()]*)\)/g, (m, inn) => (/[а-яё]{3,}/i.test(inn) ? '' : '⟨' + inn + '⟩')); } while (x !== y); return x.replace(/⟨/g, '(').replace(/⟩/g, ')').replace(/\s*https?:\/\/\S+/g, '').trim(); };
+  // ссылки на листы и PDF — отдельно от цепочки сложения
+  const REF = /«[^»]*?\.pdf»|[^\s«»()]+\.pdf\b|ВЛКЛ\d*-[\wА-Яа-яЁё.\-]+|(?:^|\s)(?:л|лист)\.\s?\d+(?:\.\d+)*(?:\s*\(стр\.[^)]*\))?|\(?стр\.\s?\d+\s*PDF\)?/gi;
+  function splitRefs(t) {
+    const refs = [];
+    const x = String(t).replace(REF, (m) => { refs.push(m.trim().replace(/^\(|\)$/g, '')); return ' '; })
+      .replace(/\s{2,}/g, ' ').replace(/\s+([,;.)])/g, '$1').replace(/^[\s,;:—-]+|[\s,;:—-]+$/g, '').trim();
+    return { x, refs };
+  }
+  const SKIPF = /^(пересчитано|было|прежн|итог|ранее)/i;
+  // одна строка расчёта: первое выражение «… = число», без пояснений в скобках и ссылок
   function shortLine(h, nord) {
     if (nord) return cut(stripP(h.warn.find((x) => /нужен|нужна|нужны|нет/i.test(x)) || h.text[0] || h.warn[0] || ''), 120);
-    const f = h.form.find((x) => /=/.test(x) && !/^итог/i.test(x)) || h.form.find((x) => /=/.test(x));
-    if (f) { let x = stripP(f); const m = x.match(/^.*=\s*[\d\s.,]+\s*[^\s,;.()]*/); if (m) x = m[0]; return { f: x }; }
+    for (const sen of h.form) {
+      // предложение режем на части: «—», «;», конец фразы; «было…», «прежнее…», «итог…» пропускаем
+      const cl = stripP(sen).split(/\s+—\s+|;\s+|\.\s+/).map((c) => c.trim().replace(/^расч[её]тно\s*:\s*/i, ''));
+      for (const c of cl) {
+        if (SKIPF.test(c) || !/\d[^=]*=\s*[-−]?\d/.test(c)) continue;
+        const m = c.match(/^.*=\s*[-−]?[\d\s]*\d(?:[.,]\d+)?\s*[^\s,;()]*/);
+        let x = (m ? m[0] : c).replace(/^расч[её]тно\s*:\s*/i, '').replace(/[.,;]$/, '');
+        const r = splitRefs(x);
+        if (/=/.test(r.x)) return { f: r.x, refs: r.refs };
+      }
+    }
     return cut(stripP(h.text[0] || ''), 140);
   }
-  // формула в столбик: подпись, каждое слагаемое с новой строки, итог отдельно
-  function fml(str) {
+  // разбор формулы: подпись, слагаемые со знаком (+, −, =); умножение и деление остаются внутри слагаемого
+  function fmlParts(str) {
     let s = String(str).trim(), cap = '';
     const ci = s.indexOf(':'), di = s.search(/\d/);
     if (ci > 0 && (di < 0 || ci < di)) { cap = s.slice(0, ci).trim(); s = s.slice(ci + 1).trim(); }
+    else { const m = /^([А-Яа-яЁё][А-Яа-яЁё.«»"\s-]*?[А-Яа-яЁё.»"])\s+(?=[-−(]?\d)/.exec(s); if (m && m[1].replace(/[^А-Яа-яЁё]/g, '').length >= 4 && !/[=+]/.test(m[1])) { cap = m[1]; s = s.slice(m[0].length); } }
     const parts = []; let depth = 0, cur = '', op = '';
     for (let i = 0; i < s.length; i++) {
       const ch = s[i];
-      if (ch === '(') depth++; else if (ch === ')') depth--;
-      if (!depth && /[+×÷=−]/.test(ch) && s[i - 1] === ' ' && s[i + 1] === ' ') { parts.push([op, cur.trim()]); op = ch; cur = ''; continue; }
+      if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1);
+      const pr = s[i - 1] || '', nx = s[i + 1] || '', sp = pr === ' ' && nx === ' ';
+      // «+5,700» — отметка уровня, а не сложение: знак делит только «a + b» или «a+b»
+      const bin = !depth && (ch === '=' || (ch === '+' && (sp || (/[\d)]/.test(pr) && /[\d(]/.test(nx)))) || ((ch === '−' || ch === '-') && sp));
+      if (bin && cur.trim()) { parts.push([op, cur.trim()]); op = ch === '-' ? '−' : ch; cur = ''; continue; }
       cur += ch;
     }
-    parts.push([op, cur.trim()]);
+    if (cur.trim()) parts.push([op, cur.trim()]);
+    return { cap: cap.replace(/^[а-яё]/, (c) => c.toUpperCase()), parts };
+  }
+  const FOPEN = {};   // раскрытые длинные формулы (переживают перерисовку)
+  function fml(str, refs, key, full) {
+    const { cap, parts } = fmlParts(str);
+    const wrap = el('div', 'pv-fw');
+    if (cap) wrap.append(el('div', 'pv-fcap', cap));
     const box = el('div', 'pv-fml');
-    if (cap) box.append(el('div', 'pv-fcap', cap.replace(/^[а-яё]/, (c) => c.toUpperCase())));
     parts.forEach(([o, t]) => {
-      if (!t) return;
       const row = el('div', 'pv-frow' + (o === '=' ? ' res' : ''));
-      const m = /^(.*?\S)\s+((?:\d{1,3}(?:\s\d{3})+|\d+)(?:[.,]\d+)?\s*[^\s\d()]*)$/.exec(t);
+      const m = /^(.*?\S)\s+([-−]?(?:\d{1,3}(?:\s\d{3})+|\d+)(?:[.,]\d+)?\s*[^\s\d()×÷]*)$/.exec(t);
       const name = m && /[A-Za-zА-Яа-яЁё]/.test(m[1]) && !/[×+=]/.test(m[1]) ? m[1] : '', val = name ? m[2] : t;
       row.append(el('span', 'o', o), el('span', 'n', name), el('span', 'v', val));
       box.append(row);
     });
-    return box;
+    const line = parts.map(([o, t]) => (o ? o + ' ' : '') + t).join(' ');
+    const long = !full && (parts.length > 4 || line.length > 110);
+    if (long) {
+      const k = key || line, ln = el('div', 'pv-fline', line); ln.title = line;
+      const tg = el('button', 'pv-ftg'); tg.type = 'button';
+      const set = () => { const o = !!FOPEN[k]; box.hidden = !o; ln.hidden = o; tg.textContent = o ? 'Свернуть расчёт' : 'Показать расчёт'; tg.setAttribute('aria-expanded', o ? 'true' : 'false'); };
+      tg.onclick = () => { FOPEN[k] = !FOPEN[k]; set(); };
+      set(); wrap.append(ln, box, tg);
+    } else wrap.append(box);
+    if (refs && refs.length) wrap.append(el('div', 'pv-fref', 'Лист: ' + [...new Set(refs)].join(', ')));
+    return wrap;
   }
   function linkify(t) {
     const p = el('p', ''); let last = 0; const re = /https?:\/\/[^\s),]+/g; let m;
@@ -2383,6 +2728,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   const typed = {}, OPEN = {};   // начатые комментарии и открытые панели (переживают перерисовку)
   async function decide(id, data, btn) {
     btn.disabled = true; show('#pu-m-save', false);
+    acted();
     try { const d = await getDb(); await d.doc('data/pult/drafts/' + id).update(data); delete typed[id]; delete OPEN[id]; }
     catch (x) { btn.disabled = false; show('#pu-m-save', true); }
   }
@@ -2431,6 +2777,25 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     String(d.floors || '').split(',').forEach((p) => { const m = p.match(/^\s*(\d+)\s*(?:[–-]\s*(\d+))?\s*$/); if (m) n += m[2] ? +m[2] - +m[1] + 1 : 1; });
     return n;
   }
+  // правая плашка: объём на этаж (если вычисляется) и итого; иначе главным становится «Итого»
+  const hasV = (v) => v != null && v !== '' && !isNaN(+v);
+  const rdNums = (rd) => { const p = String(rd == null ? '' : rd).split(';').map((x) => x.trim()).filter(Boolean); return p.length && p.every((x) => /^-?\d+(?:[.,]\d+)?$/.test(x)) ? p.map((x) => +x.replace(',', '.')) : null; };
+  const rdText = (rd) => String(rd || '').replace(/(\d)\.(\d)/g, '$1,$2').replace(/^\s*([\d,]+)\s*(?=\()/, 'типовой этаж $1 ').replace(/\s*\(([^()]+)\)/g, ' · $1').trim();
+  function numBox(d, wy) {
+    const R = el('div', 'pv-num');
+    if (d.rd == null || d.rd === '') { R.classList.add('none'); R.append(el('span', 'v', 'Нет РД'), el('span', 'l', wy === 'nowork' ? 'в РД такой работы нет' : wy === 'dep' ? 'ждёт РД связанной работы' : 'нужны чертежи')); if (wy === 'nodoc' && needOf(d)) R.append(el('span', 'c pv-need1', 'Ждём: ' + needOf(d))); return R; }
+    const rv = rdNums(d.rd);
+    if (rv) {
+      const mn = Math.min(...rv), mx = Math.max(...rv), many = rv.length > 1 && mn !== mx;   // по этажам разное — «5,06–7,36»
+      R.append(el('span', 'v' + (many ? ' rng' : ''), many ? nf(mn) + '–' + nf(mx) : nf(rv[0])), el('span', 'u', esc(d.u)), el('span', 'l', many ? 'на этаж, по этажам разное' : 'на этаж'));
+      if (hasV(d.total)) R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
+    } else if (hasV(d.total)) {
+      // на этаж одним числом не выражается (1 эт., тех. этаж, кровля — свои) — строку «на этаж» не показываем
+      R.append(el('span', 'v', nf(d.total)), el('span', 'u', esc(d.u)), el('span', 'l', 'итого'));
+      const t = rdText(d.rd); if (t && /\d/.test(t)) R.append(el('span', 'c pv-rdt', t));
+    } else { R.classList.add('none'); R.append(el('span', 'v', 'Нет итога'), el('span', 'l', rdText(d.rd))); }
+    return R;
+  }
   function card(d) {
     const wy = why(d), k = wy ? WHY[wy] : KIND[d.kind] || KIND.calc, st = d.status || 'new';
     const stc = d.applied ? 'applied' : isRework(d) ? 'rework' : st;
@@ -2445,14 +2810,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     const wh = el('div', 'pv-where');
     [['Корпус', [d.q, d.e].filter(Boolean).join(' · ')], ['Этажи', d.floors], ['Подрядчик', d.mol]].forEach(([t, v]) => { if (v) { const s = el('span', '', t + ': '); s.append(el('b', '', esc(v))); wh.append(s); } });
     L.append(wh);
-    const R = el('div', 'pv-num' + (d.rd == null || d.rd === '' ? ' none' : ''));
-    if (d.rd == null || d.rd === '') { R.append(el('span', 'v', 'Нет РД'), el('span', 'l', wy === 'nowork' ? 'в РД такой работы нет' : wy === 'dep' ? 'ждёт РД связанной работы' : 'нужны чертежи')); }
-    else {
-      const rv = String(d.rd).split(';').map((x) => +String(x).replace(',', '.')).filter((x) => !isNaN(x));
-      const mn = Math.min(...rv), mx = Math.max(...rv), many = rv.length > 1 && mn !== mx;   // по этажам разное — «5,06–7,36»
-      const v = el('span', 'v' + (many ? ' rng' : ''), many ? nf(mn) + '–' + nf(mx) : nf(rv.length ? rv[0] : d.rd)); R.append(v, el('span', 'u', esc(d.u)), el('span', 'l', many ? 'на этаж, по этажам разное' : 'на этаж'));
-      if (d.total != null && d.total !== '') R.append(el('span', 't', 'Итого: ' + nf(d.total) + ' ' + esc(d.u)));
-    }
+    const R = numBox(d, wy);
     if (d.cl != null && d.cl !== '') {
       R.append(el('span', 'c', 'закрыто по КС-6: ' + nf(d.cl)));
       const nF = nFloors(d), cl = numv(d.cl);
@@ -2461,8 +2819,8 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     head.append(L, R); c.append(head);
     // коротко: одна строка расчёта; всё остальное — под «Подробнее»
     const sl = shortLine(h, d.kind === 'nord');
-    if (sl && sl.f) c.append(fml(sl.f));
-    else if (sl) { const b = el('div', 'pv-short'); b.append(el('span', 'pv-lbl', wy === 'nowork' ? 'В РД нет' : wy === 'dep' ? 'Методика' : wy ? 'Нет чертежа' : 'Расчёт'), el('span', 'pv-sf', sl)); c.append(b); }
+    if (sl && sl.f) c.append(fml(sl.f, sl.refs, d.id));
+    else if (sl) { const b = el('div', 'pv-short'); const t = el('span', 'pv-sf', sl); t.title = sl; b.append(el('span', 'pv-lbl', wy === 'nowork' ? 'В РД нет' : wy === 'dep' ? 'Методика' : wy ? 'Нет чертежа' : 'Расчёт'), t); c.append(b); }
     const alert = h.warn.find((x) => /^(внимание|уточн)|уточнить|проверить/i.test(x));
     if (alert && d.kind !== 'nord') { const w = el('div', 'pv-warn1'); w.append(el('i', '', '!'), el('span', '', cut(alert, 140))); c.append(w); }
     const src = arr(d.src);
@@ -2518,7 +2876,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
         else act.append(button('pv-sm', '↩ Ошибка в расчёте — вернуть на доработку', () => { OPEN[d.id] = 'fix'; redrawCards(); }));
       }
       if (!d.applied) act.append(button('pv-sm', 'Вернуть в черновики', (b) => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, b)));
-      if (d.comment && st === 'rejected' && !d.applied) act.append(el('div', 'pv-cmt', '💬 ' + esc(d.comment)));   // только ваша причина отказа / доработки
+      if (d.comment && st === 'rejected' && !d.applied) act.append(el('div', 'pv-cmt', '💬 ' + humIds(esc(d.comment))));   // только ваша причина отказа / доработки
     }
     c.append(act);
     return c;
@@ -2536,24 +2894,49 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     });
     return [...m.values()].sort((a, b) => String(a.e).localeCompare(b.e, 'ru', { numeric: true }) || String(a.w).localeCompare(b.w));
   }
+  // «Отложено» — та же структура, что в черновиках: шапка, итог справа, таблица работ по корпусам
   function postCard(p) {
-    const c = el('article', 'pv-card pv-post'), ws = postWorks(p), rq = postReq(p);
-    const bd = el('div', 'pv-badges'); bd.append(el('span', 'pv-badge b-post', '⏸ Отложено вами'));
-    c.append(bd, el('h3', '', esc(p.note)));
-    const wh = el('div', 'pv-where'); const s1 = el('span', '', 'Корпус: '); s1.append(el('b', '', esc([p.q, (p.e || []).join(', ')].filter(Boolean).join(' · ')))); wh.append(s1); c.append(wh);
-    if (ws.length) { const ul = el('ul', 'pv-post-w'); ws.forEach((x) => { const li = el('li'); li.append(el('span', '', esc(x.e + ' · ' + x.w)), el('b', '', 'закрыто ' + nf(Math.round(x.cl * 100) / 100) + ' ' + esc(x.u || ''))); ul.append(li); }); c.append(ul); }
-    else c.append(el('p', 'pv-hint', 'Работ с этим названием в КС-6 сейчас нет.'));
-    const act = el('div', 'pv-act');
-    if (rq && rq.status === 'done') act.append(el('span', 'pv-state ok', '✓ Снято · ' + esc(rq.result || 'посчитано')));
-    else if (rq) act.append(el('span', 'pv-state rew', '↻ Снято — посчитается при следующем расчёте'));
-    else if (ws.length) act.append(button('pv-ok', '▶ Снять — посчитать', async (b) => {
+    const ws = postWorks(p), rq = postReq(p), key = 'p:' + p.note;
+    const open = key in WOPEN ? !!WOPEN[key] : ws.length <= 3;
+    const c = el('article', 'pv-card pv-gcard pv-wcard pv-post' + (open ? ' open' : '')); c.dataset.wkey = key;
+    const toggle = () => { WOPEN[key] = !open; dash.draw('pu-post'); };
+    const head = el('div', 'pv-wh'); head.onclick = (e) => { if (e.target.closest('button,a')) return; if (ws.length) toggle(); };
+    const L = el('div', 'pv-wh-l'), t1 = el('div', 'pv-wh-t');
+    t1.append(el('h3', '', esc(p.note)));
+    if (ws.length) { const tg = el('button', 'pv-wtog', (open ? '▾ ' : '▸ ') + ws.length + ' ' + (ws.length === 1 ? 'работа' : ws.length < 5 ? 'работы' : 'работ')); tg.type = 'button'; tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.onclick = toggle; t1.append(tg); }
+    t1.append(el('span', 'pv-badge b-post', '⏸ Отложено вами'));
+    L.append(t1, el('div', 'pv-wh-m', esc([p.q || 'СБ3', (p.e || []).length ? 'корп. ' + p.e.join(', ') : ''].filter(Boolean).join(' · '))));
+    const bar = el('div', 'pv-wt-bulk');
+    if (rq && rq.status === 'done') bar.append(el('span', 'pv-state ok', '✓ Снято · ' + esc(rq.result || 'посчитано')));
+    else if (rq) bar.append(el('span', 'pv-state rew', '↻ Снято — посчитается при следующем расчёте'));
+    else if (ws.length) bar.append(button('pv-xs pv-ok', '▶ Снять — посчитать', async (b) => {
       b.disabled = true; show('#pu-m-save', false);
       const doc = { type: 'calc', q: p.q || '', e: ws[0].e, floors: '', g: '', w: ws[0].w, comment: 'Снять «отложено»: ' + p.note, at: Date.now(), status: 'new' };
-      try { const db = await getDb(); await db.doc('data/pult/requests/' + rid(doc)).set(doc); dash.draw('pu-post'); } catch (x) { b.disabled = false; show('#pu-m-save', true); }
+      acted();
+      try { const db = await getDb(); await db.doc('data/pult/requests/' + rid(doc)).set(doc); dash.draw('pu-post'); dash.draw('pu-kpis'); } catch (x) { b.disabled = false; show('#pu-m-save', true); }
     }));
-    c.append(act); return c;
+    if (bar.childElementCount) L.append(bar);
+    // справа — закрыто по КС-6 (по единицам)
+    const R = el('div', 'pv-num pv-wsum'), st = el('div', 'pv-ws cl');
+    st.append(el('span', 'pv-ws-l', 'Закрыто КС-6'));
+    const byU = new Map(); ws.forEach((x) => { const u = uKey(x.u) || x.u || ''; byU.set(u, (byU.get(u) || 0) + x.cl); });
+    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + esc(u))); st.append(x); });
+    else st.append(el('span', 'pv-ws-v', '—'));
+    R.append(st, el('span', 'pv-ws-n', ws.length ? 'не считается, пока отложено' : 'работ с этим названием в КС-6 нет'));
+    head.append(L, R); c.append(head);
+    if (!open || !ws.length) return c;
+    const tbl = el('div', 'pv-wt pv-dwt pv-pwt');
+    const th = el('div', 'pv-wt-h'); th.append(el('span', '', 'Корпус · работа'), el('span', 'r', 'Закрыто КС-6')); tbl.append(th);
+    ws.forEach((x) => {
+      const r = el('div', 'pv-wt-r'), nm = el('div', 'pv-wt-n'), n1 = el('div', 'pv-wt-n1');
+      n1.append(el('b', '', esc(x.e)), el('small', '', esc(x.w))); nm.append(n1); r.append(nm);
+      const cl = el('span', 'r pv-wt-t cl'); cl.setAttribute('data-l', 'Закрыто КС-6'); cl.append(el('b', '', nf(Math.round(x.cl * 100) / 100)), el('small', '', ' ' + esc(x.u || ''))); r.append(cl);
+      tbl.append(r);
+    });
+    c.append(tbl);
+    return c;
   }
-  dash.draw('pu-post', (box) => { const L = window.rkPostList ? window.rkPostList().filter(sMatch) : []; box.replaceChildren(...(L.length ? L.map(postCard) : [el('p', 'pv-empty', 'Отложенных работ нет.')])); });
+  dash.draw('pu-post', (box) => { const L = window.rkPostList ? window.rkPostList().filter(sMatch) : []; box.replaceChildren(...(L.length ? [foldBar('post'), ...L.map(postCard)] : [el('p', 'pv-empty', 'Отложенных работ нет.')])); });
   const EMPTY = {
     drafts: 'Черновиков нет. Новые появятся после расчёта.', acc: 'Нет принятых, ожидающих внесения.', applied: 'Пока ничего не внесено.',
     rej: 'Отклонённых нет.', nord: 'Позиций без РД нет.',
@@ -2561,45 +2944,523 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   // черновики — по группам: что с ними делать
   const GRP = [
     ['calc', 'Проверить расчёт', 'Посчитано по чертежам — проверьте формулу и лист, примите или верните на доработку.'],
+    ['rule', 'По аналогии', 'Перенесено с другого корпуса по уже принятому решению — проверьте, что в этом корпусе так же.'],
     ['nord', 'Добавить чертёж', 'Чертежа нет — посчитать нельзя. Загрузите альбом РД, и расчёт возьмёт эти работы сам.'],
     ['dep', 'Ждёт РД другой работы', 'Методика понятна, но цифру брать не из чего: РД связанной работы ещё не посчитан. Примите методику — объём появится сам, когда будет РД той работы.'],
     ['nowork', 'В РД нет такой работы', 'Чертёж есть и проверен, но такой работы в нём нет. Подтвердите или верните, если она есть на другом листе.'],
   ];
-  const GOPEN = {};
   // «Без РД» — две группы: нет чертежа / в РД нет такой работы
   const GRP_NORD = [
     ['nord', 'Нет чертежа', 'Чертёж есть, но нужного размера в нём нет (или листа нет на Диске). Загрузите лист — расчёт возьмёт работу сам.'],
     ['nowork', 'В РД нет такой работы', 'Чертёж проверен: такой работы в РД нет.'],
   ];
-  function grouped(list, G) {
-    const out = [];
-    (G || GRP).forEach(([kind, t, s]) => {
-      const gk = (d) => (why(d) === 'nowork' || why(d) === 'dep' ? why(d) : noRd(d) ? 'nord' : 'calc');
-      const g = list.filter((d) => gk(d) === kind);
-      if (!g.length) return;
-      const det = el('details', 'pv-grp pv-grp-' + kind); det.open = GOPEN[kind] !== false;
-      det.ontoggle = () => { GOPEN[kind] = det.open; };
-      const sm = el('summary'); sm.append(el('b', '', t), el('i', '', String(g.length)), el('span', '', s));
-      if (kind === 'nord') {
-        const b = el('button', 'pv-btn pv-sm pv-new', '+ Загрузить альбом РД'); b.type = 'button';
-        b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openDlg('plan'); };
-        sm.append(b);
-      }
-      const cards = el('div', 'pv-cards'); cards.append(...g.map(card));
-      det.append(sm, cards); out.push(det);
+  const gkOf = (d) => (why(d) === 'nowork' || why(d) === 'dep' ? why(d) : noRd(d) ? 'nord' : d.kind === 'rule' ? 'rule' : 'calc');
+  // ---------- одна работа = одна карточка (во всех вкладках с расчётами) ----------
+  // ключ группировки: название работы (ЛК1 / ЛК — одна работа) + единица измерения
+  const wKey = (w) => String(w || '').toLowerCase().replace(/ё/g, 'е').replace(/(лк)\s*\d+(?:\.\d+)?/g, '$1').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  const gKey = (d) => wKey(d.w) + '|' + uKey(d.u);
+  const cpfx = (a) => { if (!a.length) return ''; let p = a[0]; a.forEach((x) => { let i = 0; while (i < p.length && i < x.length && p[i] === x[i]) i++; p = p.slice(0, i); }); return p.replace(/[\s,.;:(«-]+$/, ''); };
+  const normS = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  // уникальные значения после нормализации пробелов и регистра (первое написание сохраняется)
+  const uniq = (a) => { const m = new Map(); a.forEach((x) => { const v = normS(x); const k = v.toLowerCase(); if (v && !m.has(k)) m.set(k, v); }); return [...m.values()]; };
+  // «Паркинг СБ5 · Паркинг СБ5» → «Паркинг СБ5»; «СБ5 · К1» — как есть
+  const qeOf = (d) => {
+    const q = normS(d.q), e = normS(d.e), ql = q.toLowerCase(), el2 = e.toLowerCase();
+    if (!q) return e; if (!e || el2 === ql || el2.indexOf(ql) === 0) return e || q; if (ql.indexOf(el2) === 0) return q;
+    return q + ' · ' + e;
+  };
+  // очереди без дублей: «Паркинг СБ5» и «СБ5» — одна очередь СБ5 (паркинг отмечается отдельно)
+  const queuesOf = (ds) => {
+    const qs = uniq(ds.map(sQ)).sort(coll.compare), park = ds.some(sPark);
+    return qs.join(', ') + (park ? (ds.every(sPark) ? ' (паркинг)' : ' (в т.ч. паркинг)') : '');
+  };
+  const molsOf = (ds) => uniq(ds.flatMap((d) => String(d.mol || '').split(/\s*[,;]\s*/))).join(', ');
+  // «На этаж» — только если вычисляется одним числом (или диапазоном), иначе пусто
+  const perFl = (d) => { const rv = rdNums(d.rd); if (!rv) return ''; const mn = Math.min(...rv), mx = Math.max(...rv); return (mn !== mx ? nf(mn) + '–' + nf(mx) : nf(rv[0])) + ' ' + esc(d.u) + '/эт'; };
+  const stOf = (d) => (d.applied ? 'applied' : isRework(d) ? 'rework' : d.status || 'new');
+  // решение сразу по нескольким корпусам
+  async function decideMany(list, btn) {
+    if (!list.length) return;
+    btn.disabled = true; show('#pu-m-save', false);
+    acted();
+    try { const db = await getDb(); for (const [id, data] of list) { await db.doc('data/pult/drafts/' + id).update(data); delete typed[id]; delete OPEN[id]; } }
+    catch (x) { btn.disabled = false; show('#pu-m-save', true); }
+  }
+  // какие строки можно принять одной кнопкой и с каким комментарием
+  const canNew = (d) => (d.status || 'new') === 'new' && !d.applied && !upPending(d);
+  const acceptData = (d) => { const wy = why(d); return wy === 'nodoc' ? null : { status: 'accepted', decidedAt: Date.now(), comment: wy === 'nowork' ? 'Нет РД подтверждено' : wy === 'dep' ? 'Методика принята' : '' }; };
+  // панель комментария для массового «Отклонить все» / «Вернуть все»
+  function groupWhy(key, ds, mode) {
+    const rew = mode === 'rew', w = el('div', 'pv-why');
+    const lab = el('label', '', (rew ? 'Что исправить? Claude пересчитает все корпуса этой работы' : 'Почему отклоняете все корпуса этой работы? (обязательно)') + ' — ' + ds.length + ' корп.');
+    const ta = el('textarea'); ta.rows = 2; ta.value = typed[key] || '';
+    ta.placeholder = rew ? 'Например: взять ведомость с листа 2.4, без лифтового холла' : 'Например: объём уже учтён в строке «…»';
+    ta.oninput = () => { typed[key] = ta.value; };
+    lab.append(ta);
+    const err = el('p', 'err', 'Напишите комментарий — без него не отправится.'); err.hidden = true;
+    const row = el('div', 'row');
+    row.append(
+      button(rew ? 'pv-rew' : 'pv-no', rew ? 'Вернуть все на доработку' : 'Отклонить все', (b) => {
+        const t = ta.value.trim(); if (!t) { err.hidden = false; ta.focus(); return; }
+        delete typed[key]; delete OPEN[key];
+        decideMany(ds.map((d) => [d.id, { status: 'rejected', decidedAt: Date.now(), comment: rew ? 'На доработку: ' + t : t }]), b);
+      }),
+      button('pv-sm', 'Отмена', () => { delete OPEN[key]; redrawCards(); }));
+    w.append(lab, err, row);
+    setTimeout(() => { if (ta.offsetParent && document.activeElement === document.body) ta.focus(); }, 0);
+    return w;
+  }
+  // компактные действия по одному корпусу (те же правила, что в обычной карточке)
+  function rowActs(d, old) {
+    const st = d.status || 'new', wy = why(d), out = [];
+    const xs = (cls, t, fn, title) => { const b = button('pv-xs ' + cls, t, fn); if (title) b.title = title; return b; };
+    const op = (cls, t, m, title) => xs(cls, t, () => { OPEN[d.id] = m; redrawCards(); }, title);
+    if (d.applied) {
+      if (old) return out;
+      if (fixPending(d.id)) out.push(el('span', 'pv-state rew', '↩ На пересмотре'));
+      else out.push(op('pv-rew', '↩ Ошибка', 'fix', 'Ошибка в расчёте — вернуть на доработку'));
+      return out;
+    }
+    if (st === 'new' && upPending(d)) { out.push(el('span', 'pv-state wait', '⧗ Чертёж загружен — пересчёт')); return out; }
+    if (st === 'new') {
+      const a = acceptData(d);
+      if (wy === 'nodoc') out.push(xs('pv-up', '+ Чертёж', () => openDlg('plan', d), 'Загрузить чертёж'));
+      else if (/Загрузить чертёж|загрузите/i.test(d.how || '')) out.push(xs('pv-up', '+ Чертёж', () => openDlg('plan', d), 'Загрузить чертёж'));
+      if (a) out.push(xs('pv-ok', wy === 'nowork' ? '✓ Нет РД' : wy === 'dep' ? '✓ Методика' : '✓ Принять', (b) => decide(d.id, a, b)));
+      if (!wy) out.push(op('pv-no', '✕', 'rej', 'Отклонить'));
+      out.push(op('pv-rew', '↩', 'rew', wy === 'nowork' ? 'Работа есть в РД — найти' : 'Вернуть на доработку'));
+      return out;
+    }
+    let s;
+    if (st === 'accepted' && wy === 'nowork') s = el('span', 'pv-state ok', '✓ Нет РД ' + dt(d.decidedAt));
+    else if (st === 'accepted' && wy === 'dep') s = el('span', 'pv-state ok', '✓ Методика ' + dt(d.decidedAt));
+    else if (st === 'accepted') s = el('span', 'pv-state ok', '✓ Принято ' + dt(d.decidedAt));
+    else if (isRework(d)) s = el('span', 'pv-state rew', '↩ На доработке ' + dt(d.decidedAt));
+    else s = el('span', 'pv-state bad', '✕ Отклонено ' + dt(d.decidedAt));
+    out.push(s, xs('pv-sm', '↺ В черновики', (b) => decide(d.id, { status: 'new', decidedAt: null, comment: '' }, b), 'Вернуть в черновики'));
+    return out;
+  }
+  const CARD_ST = { drafts: 'new', nord: 'new', acc: 'accepted', applied: 'applied', rej: 'rejected' };
+  // ---------- боковая панель «Расчёт и листы» ----------
+  let DRW = null;
+  const nrm = (t) => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9=+×]+/g, '');
+  function closeDrawer() {
+    if (!DRW) return;
+    const prev = DRW.prev; DRW.ov.remove(); DRW.p.remove(); DRW = null;
+    document.removeEventListener('keydown', escDrawer);
+    if (prev && prev.isConnected && prev.focus) prev.focus();
+  }
+  function escDrawer(e) { if (e.key === 'Escape') closeDrawer(); }
+  // сколько листов покажет панель: PDF-источники + ссылки на листы из формулы
+  function sheetsOf(d) {
+    const h = parseHow(d.how, d.kind === 'nord'), sl = shortLine(h, d.kind === 'nord');
+    const src = arr(d.src).map((x) => Object.assign({}, x)), refs = uniq(sl && sl.refs ? sl.refs : []);
+    const srcTxt = nrm(src.map((x) => [x.doc, x.sheet].join(' ')).join(' '));
+    // «ВЛКЛ03-…-К1 л.2.10» — лист того же документа: дописываем его к документу, а не отдельной строкой
+    const extra = refs.filter((r) => {
+      if (srcTxt.indexOf(nrm(r)) >= 0) return false;
+      const s = src.find((x) => x.doc && !x.sheet && nrm(r).indexOf(nrm(x.doc)) === 0 && nrm(r) !== nrm(x.doc));
+      if (s) { s.sheet = r.slice(String(s.doc).length).trim(); return false; }
+      return true;
     });
+    return { h, sl, src, extra, n: src.length + extra.length };
+  }
+  function openDrawer(d, title) {
+    closeDrawer();
+    const root = document.getElementById('rk') || document.body;
+    const { sl, src, extra } = sheetsOf(d);
+    const ov = el('div', 'pv-drw-ov'); ov.onclick = closeDrawer;
+    const p = el('aside', 'pv-drw'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Расчёт и листы');
+    const hd = el('div', 'pv-drw-h'), ht = el('div');
+    ht.append(el('h3', '', esc(title || d.w)));
+    ht.append(el('p', 'pv-drw-s', [qeOf(d), d.floors ? 'эт. ' + d.floors : '', hasV(d.total) ? 'итого ' + nf(d.total) + ' ' + d.u : 'нет РД'].filter(Boolean).join(' · ')));
+    const x = button('pv-sm pv-drw-x', '✕', closeDrawer); x.setAttribute('aria-label', 'Закрыть');
+    hd.append(ht, x);
+    const bd = el('div', 'pv-drw-b');
+    // формула — один раз, полностью (без сворачивания)
+    // формулу показываем, только если её результат — это итог или объём на этаж (иначе это кусок расчёта, он есть в пояснении)
+    const fres = (t) => { const m = /=\s*([-−]?\d[\d\s]*(?:[.,]\d+)?)[^=]*$/.exec(String(t)); return m ? +m[1].replace(/\s/g, '').replace('−', '-').replace(',', '.') : NaN; };
+    const fv = sl && sl.f ? fres(sl.f) : NaN, targets = [numv(d.total), ...(rdNums(d.rd) || [])].filter((v) => v);
+    const f = sl && sl.f && !isNaN(fv) && targets.some((v) => Math.abs(v - fv) <= Math.max(0.011, Math.abs(v) * 0.001)) ? sl.f : '';
+    if (f) { bd.append(el('h4', '', 'Формула')); bd.append(fml(f, null, 'd:' + d.id, true)); }
+    // листы РД
+    if (src.length || extra.length) {
+      bd.append(el('h4', '', 'Листы РД'));
+      const ul = el('ul', 'pv-drw-l');
+      src.forEach((s) => {
+        const li = el('li'), u = pdfUrl(s.pdf), a = el(u ? 'a' : 'span', 'pv-drw-a');
+        if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.append(el('span', 'pdf', 'PDF')); }
+        a.append(el('b', '', esc(s.doc || 'Документ')));
+        const sh = String(s.sheet || '').indexOf(String(s.doc || '')) === 0 && s.doc ? String(s.sheet).slice(String(s.doc).length).trim() : String(s.sheet || '');
+        if (sh) a.append(el('span', 'sh', esc(sh)));
+        li.append(a); ul.append(li);
+      });
+      extra.forEach((r) => ul.append(el('li', 'pv-drw-r', 'Лист: ' + r)));
+      bd.append(ul);
+    }
+    // пояснение — без фразы, которая уже показана формулой, и без ссылок
+    const fk = nrm(f).slice(0, 24);
+    const pts = sentences(String(d.how || '').replace(/^расч[её]тно\s*:\s*/i, '').replace(/^нет рд\s*:\s*/i, ''))
+      .map((s) => {
+        if (!fk) return s;
+        return s.split(/(?:\s+—\s+|;\s+)/).filter((c) => nrm(stripP(c)).indexOf(fk) < 0).join('; ');
+      })
+      .map((s) => s.replace(/\s*https?:\/\/[^\s)]+/g, '').replace(/\s+([,;:.)])/g, '$1').trim())
+      .filter((s) => s && s.length > 3);
+    if (pts.length) {
+      bd.append(el('h4', '', 'Пояснение'));
+      const ul = el('ul', 'pv-drw-t'); pts.forEach((s) => ul.append(el('li', /^внимание/i.test(s) ? 'w' : '', s))); bd.append(ul);
+    }
+    if (!bd.childElementCount) bd.append(el('p', 'pv-hint', 'Пояснения к расчёту нет.'));
+    p.append(hd, bd);
+    root.append(ov, p);
+    DRW = { ov, p, prev: document.activeElement };
+    document.addEventListener('keydown', escDrawer);
+    x.focus();
+  }
+  // разница «закрыто − РД» в процентах
+  const dPct = (rd, cl) => (rd ? (cl - rd) / rd * 100 : null);
+  function dBadge(rd, cl) {
+    const p = dPct(rd, cl); if (p == null) return el('span', 'pv-dlt', '—');
+    const a = Math.abs(p), t = (p > 0 ? '+' : p < 0 ? '−' : '') + (a < 10 ? a.toFixed(1) : Math.round(a)).toString().replace('.', ',') + ' %';
+    // закрыто меньше РД — это нормально (зелёный); выделяем только перезакрытие: до 3 % зелёный, до 10 % жёлтый, больше — красный
+    const b = el('span', 'pv-dlt ' + (p <= 3 ? 'ok' : p <= 10 ? 'mid' : 'hi'), t);
+    b.title = p > 0 ? 'Подрядчик закрыл больше, чем по РД' : p < 0 ? 'Подрядчик закрыл меньше, чем по РД' : 'Совпадает с РД';
+    return b;
+  }
+  const avg = (v, n) => (v == null || !n ? '' : nf(Math.round(v / n * 100) / 100));
+  // ---------- разбивка корпуса по этажам: РД (perFloor) и закрыто по КС-6 (строки rows) ----------
+  let RIX = null, RIXsrc = null;
+  const rdById = () => { const D = dash.data('rd'); if (D.status !== 'ok' || !Array.isArray(D.data)) return null; if (RIX && RIXsrc === D.data) return RIX; RIX = new Map(D.data.map((r) => [String(r.id), r])); RIXsrc = D.data; return RIX; };
+  const flOrd = (f) => (/^-?\d+$/.test(f) ? [0, +f] : /тех/i.test(f) ? [1, 0] : /кровл/i.test(f) ? [2, 0] : [3, 0]);
+  function floorsOf(d) {
+    const pf = d.perFloor && typeof d.perFloor === 'object' ? d.perFloor : {}, m = new Map();
+    const get = (f) => { const k = String(f).trim(); if (!m.has(k)) m.set(k, { f: k, rd: null, cl: null }); return m.get(k); };
+    Object.keys(pf).forEach((f) => { const v = numv(pf[f]); if (v != null) get(f).rd = v; });
+    const ix = rdById();
+    if (ix) arr(d.rows).forEach((id) => { const r = ix.get(String(id)); if (!r || r.f == null || r.f === '') return; const v = numv(r.cl); const o = get(r.f); if (v != null) o.cl = (o.cl || 0) + v; });
+    const L = [...m.values()].sort((a, b) => { const x = flOrd(a.f), y = flOrd(b.f); return x[0] - y[0] || x[1] - y[1] || coll.compare(a.f, b.f); });
+    // подряд идущие этажи с одинаковыми РД и закрыто — одной строкой «2–46»
+    const out = [];
+    L.forEach((o) => {
+      const p = out[out.length - 1], num = /^-?\d+$/.test(o.f);
+      if (p && num && p.num && +o.f === p.to + 1 && p.rd === o.rd && p.cl === o.cl) { p.to = +o.f; p.n++; return; }
+      out.push(Object.assign({}, o, { num, from: num ? +o.f : null, to: num ? +o.f : null, n: 1 }));
+    });
+    return out;
+  }
+  const FLOPEN = {};   // раскрытые разбивки по этажам
+  function floorTable(d) {
+    const L = floorsOf(d), box = el('div', 'pv-fl');
+    if (!L.length) { box.append(el('p', 'pv-hint', 'Разбивки по этажам нет.')); return box; }
+    const h = el('div', 'pv-fl-r pv-fl-h'); h.append(el('span', '', 'По этажам'), el('span', 'r', 'РД на этаж'), el('span', 'r', 'Закрыто на этаж'), el('span', 'r', '')); box.append(h);
+    L.forEach((o) => {
+      const r = el('div', 'pv-fl-r');
+      const nm = o.num ? (o.n > 1 ? o.from + '–' + o.to + ' эт.' : o.from + ' эт.') : o.f;
+      const c1 = el('span', ''); c1.append(el('b', '', nm)); if (o.n > 1) c1.append(el('small', '', ' · ' + o.n + ' эт.'));
+      const v = (x) => { const c = el('span', 'r'); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + esc(d.u))); return c; };
+      const dl = el('span', 'r'); dl.append(o.rd != null && o.cl != null ? dBadge(o.rd, o.cl) : o.rd != null && o.cl == null ? el('span', 'pv-dlt', 'нет в КС-6') : el('span', 'pv-dlt', '—'));
+      r.append(c1, v(o.rd), v(o.cl), dl, el('span', 'pv-fl-e'));
+      box.append(r);
+    });
+    return box;
+  }
+  // какой чертёж ждём (для «Нет чертежа»): поле need, иначе — из пояснения («Не хватает: …», «Загрузите …», «… — его на Диске нет»)
+  function needOf(d) {
+    if (d.need) return normS(d.need);
+    const t = String(d.how || '').replace(/\s*\(?https?:\/\/[^\s)]+\)?/g, '');
+    // «Не хватает: раздела КР … или альбома …» → «раздел КР … или альбом …»
+    const NOM = [[/(^|или\s+|и\s+)раздела(?![а-яё])/gi, '$1раздел'], [/(^|или\s+|и\s+)альбома(?![а-яё])/gi, '$1альбом'], [/(^|или\s+|и\s+)ведомости(?![а-яё])/gi, '$1ведомость'], [/(^|или\s+|и\s+)кладочного плана(?![а-яё])/gi, '$1кладочный план'], [/(^|или\s+|и\s+)схемы(?![а-яё])/gi, '$1схема'], [/(^|или\s+|и\s+)листа(?![а-яё])/gi, '$1лист'], [/(^|или\s+|и\s+)указания(?![а-яё])/gi, '$1указание']];
+    const cl = (x) => { let y = normS(stripP(x)).replace(/[\s,;:—-]+$/, ''); NOM.forEach(([re, to]) => { y = y.replace(re, to); }); return y.replace(/^[а-яё]/, (c) => c.toUpperCase()); };
+    let m = /Не хватает:\s*([^.]+?)(?:\.\s|\.$|$)/i.exec(t); if (m) return cut(cl(m[1]), 120);
+    m = /Загрузите\s+(.+?)(?:\s+—|\.\s|\.$|$)/i.exec(t); if (m) return cut(cl(m[1]), 120);
+    m = /(?:по|в альбоме|альбом[а]?)\s+(ВЛКЛ[\w.А-Яа-яЁё-]+)[^.]{0,40}?(?:его|их)?\s*на Диске нет/i.exec(t); if (m) return m[1];
+    m = /(ВЛКЛ[\w.А-Яа-яЁё-]+)[^.]{0,60}?на Диске нет/i.exec(t); if (m) return m[1];
+    return '';
+  }
+  const WOPEN = {};   // раскрытые списки корпусов (переживают перерисовку)
+  // «Свернуть все» / «Развернуть все» — для всех карточек открытой вкладки
+  function foldBtn(tab) {
+    const b = el('button', 'pv-btn pv-xs pv-fold', '▴ Свернуть все'); b.type = 'button';
+    setTimeout(() => {   // подпись — по тому, есть ли сейчас раскрытые карточки
+      const p = document.querySelector('.pu-panel[data-pt="' + tab + '"]'); if (!p) return;
+      const anyOpen = !!p.querySelector('.pv-wcard.open'); b.textContent = anyOpen ? '▴ Свернуть все' : '▾ Развернуть все';
+      b.hidden = !p.querySelector('.pv-wcard[data-wkey]');
+    }, 0);
+    b.onclick = () => {
+      const p = document.querySelector('.pu-panel[data-pt="' + tab + '"]'); if (!p) return;
+      const cards = [...p.querySelectorAll('.pv-wcard[data-wkey]')], anyOpen = cards.some((c) => c.classList.contains('open'));
+      cards.forEach((c) => { WOPEN[c.dataset.wkey] = !anyOpen; });
+      redrawCards(); dash.draw('pu-post');
+    };
+    return b;
+  }
+  const foldBar = (tab) => { const w = el('div', 'pv-foldbar'); w.append(foldBtn(tab)); return w; };
+  function groupCard(ds, tab) {
+    const key = 'g:' + tab + ':' + gKey(ds[0]);
+    // во «Внесено»: свежий расчёт по корпусу — основной; более ранний по тому же корпусу — «прежний расчёт»
+    const when = (d) => toMs(d.applied) || toMs(d.decidedAt) || toMs(d.createdAt);
+    const cur = new Map(); ds.forEach((d) => { const k = qeOf(d).toLowerCase(); const o = cur.get(k); if (!o || when(d) > when(o)) cur.set(k, d); });
+    const isOld = (d) => tab === 'applied' && cur.get(qeOf(d).toLowerCase()) !== d;
+    const rws = ds.slice().sort((a, b) => coll.compare(String(sQ(a)), String(sQ(b))) || coll.compare(qeOf(a), qeOf(b)) || when(b) - when(a));
+    const live = rws.filter((d) => !isOld(d)), d0 = live[0] || rws[0];
+    const nK = uniq(live.map(qeOf)).length;
+    const ws = uniq(ds.map((d) => d.w)), same = ws.length === 1, pf = cpfx(ws), title = same ? ws[0] : pf.length >= 4 ? pf : ws[0];
+    // список корпусов свёрнут; раскрыт, если пользователь открыл его или в нём начат комментарий
+    // один корпус — раскрыт сразу (иначе кнопки решения спрятаны)
+    const open = (key in WOPEN ? !!WOPEN[key] : rws.length === 1) || rws.some((d) => OPEN[d.id]);
+    const c = el('article', 'pv-card pv-gcard pv-wcard st-' + (CARD_ST[tab] || 'new') + (open ? ' open' : '')); c.dataset.wkey = key;
+    const lid = 'pv-wl-' + Math.abs([...key].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7));
+    const toggle = () => { WOPEN[key] = !open; redrawCards(); };
+    // шапка: название, N корп., подрядчики, итого и кнопки на всю работу; клик по шапке раскрывает корпуса
+    const head = el('div', 'pv-wh'); head.onclick = (e) => { if (e.target.closest('button,a,textarea,label,.pv-why')) return; toggle(); };
+    const L = el('div', 'pv-wh-l');
+    const t1 = el('div', 'pv-wh-t');
+    const tg = el('button', 'pv-wtog', (open ? '▾ ' : '▸ ') + nK + ' корп.'); tg.type = 'button';
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.setAttribute('aria-controls', lid);
+    tg.title = open ? 'Свернуть список корпусов' : 'Показать список корпусов'; tg.onclick = toggle;
+    t1.append(el('h3', '', esc(title)), tg);
+    if (live.some((d) => parseHow(d.how, d.kind === 'nord').est)) t1.append(el('span', 'pv-badge b-est', 'расчётно'));
+    if (live.some(isAuto)) t1.append(el('span', 'pv-badge b-auto', 'внесётся при следующем расчёте'));
+    L.append(t1);
+    const meta = [queuesOf(live), molsOf(live)].filter(Boolean).join(' · ');
+    if (meta) L.append(el('div', 'pv-wh-m', esc(meta)));
+    // «Нет чертежа»: какой альбом / раздел ждём (по корпусам)
+    const needs = new Map(); live.filter((d) => why(d) === 'nodoc').forEach((d) => { const x = needOf(d); if (!x) return; const k = x.toLowerCase(); if (!needs.has(k)) needs.set(k, { x, e: [] }); needs.get(k).e.push(normS(d.e)); });
+    if (needs.size) { const nd = el('div', 'pv-need'); nd.append(el('span', 'pv-need-l', 'Ждём чертёж:')); [...needs.values()].forEach((o) => { const it = el('span', 'pv-need-i'); it.append(el('b', '', o.x)); if (needs.size > 1 || nK > 1) it.append(el('small', '', ' · ' + uniq(o.e).join(', '))); nd.append(it); }); L.append(nd); }
+    // массовые действия на всю работу (черновики, «Без РД»)
+    const actionable = live.filter(canNew);
+    if ((tab === 'drafts' || tab === 'nord') && actionable.length > 1) {
+      const bar = el('div', 'pv-wt-bulk');
+      const acc = actionable.map((d) => [d.id, acceptData(d)]).filter((x) => x[1]);
+      if (OPEN[key]) bar.append(groupWhy(key, actionable, OPEN[key]));
+      else {
+        if (acc.length) bar.append(button('pv-xs pv-ok', '✓ Принять все · ' + acc.length, (b) => decideMany(acc, b)));
+        if (actionable.some((d) => !why(d))) bar.append(button('pv-xs pv-no', '✕ Отклонить все', () => { OPEN[key] = 'rej'; redrawCards(); }));
+        bar.append(button('pv-xs pv-rew', '↩ Вернуть все', () => { OPEN[key] = 'rew'; redrawCards(); }));
+      }
+      L.append(bar);
+    }
+    // «В следующий расчёт» и «Отклонено»: можно вернуть в черновики все корпуса работы сразу
+    const accd = live.filter((d) => (tab === 'acc' ? d.status === 'accepted' : d.status === 'rejected') && !d.applied);
+    if ((tab === 'acc' || tab === 'rej') && accd.length > 1) {
+      const bar = el('div', 'pv-wt-bulk');
+      bar.append(button('pv-xs pv-sm', '↺ Все в черновики · ' + accd.length, (b) => decideMany(accd.map((d) => [d.id, { status: 'new', decidedAt: null, comment: '' }]), b)));
+      L.append(bar);
+    }
+    const withT = live.filter((d) => hasV(d.total)), tot = withT.reduce((a, d) => a + +d.total, 0);
+    const R = el('div', 'pv-num');
+    if (withT.length) {
+      const nT = uniq(withT.map(qeOf)).length;
+      // три подписанных числа рядом: РД · Закрыто КС-6 · Разница
+      R.classList.add('pv-wsum');
+      const stat = (lab, val, u, cls) => { const x = el('div', 'pv-ws ' + (cls || '')); x.append(el('span', 'pv-ws-l', lab)); const v = el('span', 'pv-ws-v'); if (typeof val === 'string') { v.append(el('b', '', val)); if (u) v.append(el('small', '', ' ' + esc(u))); } else v.append(val); x.append(v); return x; };
+      R.append(stat('РД', nf(Math.round(tot * 100) / 100), d0.u, 'rd'));
+      const withC = withT.filter((d) => numv(d.cl) != null);
+      if (withC.length) {
+        const rdC = withC.reduce((a, d) => a + +d.total, 0), clC = withC.reduce((a, d) => a + +d.cl, 0);
+        R.append(stat('Закрыто КС-6', nf(Math.round(clC * 100) / 100), d0.u, 'cl'), stat('Разница', dBadge(rdC, clC), '', 'dl'));
+      }
+      R.append(el('span', 'pv-ws-n', nT === nK ? 'по ' + nK + ' корп.' : 'РД есть по ' + nT + ' из ' + nK + ' корп.'));
+    } else {
+      const wy = why(d0); R.classList.add('none');
+      R.append(el('span', 'v', 'Нет РД'), el('span', 'l', wy === 'nowork' ? 'в РД такой работы нет' : wy === 'dep' ? 'ждёт РД связанной работы' : 'нужны чертежи'));
+    }
+    head.append(L, R); c.append(head);
+    if (!open) return c;
+    // таблица корпусов: 3 колонки — корпус, итого, действия
+    const tbl = el('div', 'pv-wt'); tbl.id = lid;
+    const th = el('div', 'pv-wt-h'); th.append(el('span', '', 'Очередь · корпус · этажи'), el('span', 'r', 'РД'), el('span', 'r', 'Закрыто КС-6'), el('span', 'r', 'Разница'), el('span', 'a', 'Действия'));
+    tbl.append(th);
+    rws.forEach((d) => {
+      const old = isOld(d), r = el('div', 'pv-wt-r rs-' + stOf(d) + (old ? ' old' : ''));
+      const nm = el('div', 'pv-wt-n'), nm1 = el('div', 'pv-wt-n1');
+      nm1.append(el('b', '', esc(qeOf(d))));
+      const sub = [d.floors ? 'эт. ' + d.floors : '', !same ? d.w : '', old ? 'прежний расчёт' : '', d.applied && tab === 'applied' ? 'внесено ' + dt(d.applied) : ''].filter(Boolean).join(' · ');
+      if (sub) nm1.append(el('small', '', esc(sub)));
+      nm.append(nm1);
+      if (!old && (d.how || arr(d.src).length)) {
+        const lk = el('button', 'pv-wt-lk', 'Расчёт и листы'); lk.type = 'button';
+        lk.setAttribute('aria-haspopup', 'dialog'); lk.onclick = () => openDrawer(d, title);
+        const lnk = el('div', 'pv-wt-lks'); lnk.append(lk);
+        if (d.perFloor || arr(d.rows).length) {
+          const fo = !!FLOPEN[d.id], fb = el('button', 'pv-wt-lk', (fo ? '▾ ' : '▸ ') + 'По этажам'); fb.type = 'button';
+          fb.setAttribute('aria-expanded', fo ? 'true' : 'false'); fb.onclick = () => { FLOPEN[d.id] = !fo; redrawCards(); };
+          lnk.append(fb);
+        }
+        nm.append(lnk);
+      }
+      r.append(nm);
+      // РД и закрыто: всего и в среднем на этаж (этажей — по полю «Этажи»), разница в %
+      const nF = nFloors(d), rdT = hasV(d.total) ? +d.total : null, clT = numv(d.cl);
+      const cell = (v, cls, lab) => {
+        const c2 = el('span', 'r pv-wt-t ' + cls); c2.setAttribute('data-l', lab);
+        if (v == null) { c2.append(el('small', '', cls === 'rd' ? 'нет РД' : '—')); return c2; }
+        c2.append(el('b', '', nf(v)), el('small', '', ' ' + esc(d.u)));
+        if (nF > 1) c2.append(el('span', 'pv-wt-av', avg(v, nF) + ' /эт'));
+        return c2;
+      };
+      r.append(cell(rdT, 'rd', 'РД'), cell(clT, 'cl', 'Закрыто КС-6'));
+      const dl = el('span', 'r pv-wt-d'); dl.setAttribute('data-l', 'Разница'); dl.append(rdT != null && clT != null ? dBadge(rdT, clT) : el('span', 'pv-dlt', '—'));
+      if (nF > 1) { const f = el('span', 'pv-wt-av', nF + ' эт.'); f.title = 'Сколько этажей взято для среднего'; dl.append(f); }
+      r.append(dl);
+      const ax = el('div', 'pv-wt-a'); ax.append(...rowActs(d, old)); r.append(ax);
+      if (FLOPEN[d.id] && !old) r.append(floorTable(d));
+      if (OPEN[d.id]) { const w = el('div', 'pv-gl-act'); w.append(whyPanel(d)); r.append(w); }
+      if (d.comment && d.status === 'rejected' && !d.applied) r.append(el('div', 'pv-cmt', '💬 ' + humIds(esc(d.comment))));
+      tbl.append(r);
+    });
+    c.append(tbl);
+    return c;
+  }
+  // группы работ в порядке появления; одна строка — обычная карточка
+  function workGroups(list) {
+    const by = new Map(); list.forEach((d) => { const k = gKey(d); if (!by.has(k)) by.set(k, []); by.get(k).push(d); });
+    return [...by.values()];
+  }
+  // одна структура во всех вкладках: карточка работы с таблицей корпусов (и для одного корпуса)
+  const workCard = (g, tab) => groupCard(g, tab);
+  const workView = (list, tab) => workGroups(list).map((g) => workCard(g, tab));
+  // черновики и «Без РД» — подгруппы переключаются пилюлями сверху (без повторного заголовка);
+  // работа попадает в одну подгруппу (по самому срочному корпусу)
+  const GSEL = {}, GINFO = {};
+  // «Нет чертежа» — по чертежам: один загруженный альбом закрывает сразу несколько работ
+  const needKey = (d) => { const x = needOf(d); return x ? x.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ') : ''; };
+  function drawingGroups(rows) {
+    const m = new Map(); rows.forEach((d) => { const k = needKey(d); if (!m.has(k)) m.set(k, []); m.get(k).push(d); });
+    // сначала чертежи, которые закрывают больше работ; «чертёж не назван» — в конце
+    return [...m.entries()].sort((a, b) => (!a[0]) - (!b[0]) || b[1].length - a[1].length || coll.compare(a[0], b[0])).map((x) => x[1]);
+  }
+  function drawingCard(ds, tab) {
+    const need = needOf(ds[0]), key = 'd:' + tab + ':' + (needKey(ds[0]) || '-');
+    const rws = ds.slice().sort((a, b) => coll.compare(qeOf(a), qeOf(b)) || coll.compare(String(a.w), String(b.w)));
+    const open = (key in WOPEN ? !!WOPEN[key] : rws.length <= 3) || rws.some((d) => OPEN[d.id]);
+    const c = el('article', 'pv-card pv-gcard pv-wcard pv-dcard st-new' + (open ? ' open' : '')); c.dataset.wkey = key;
+    const toggle = () => { WOPEN[key] = !open; redrawCards(); };
+    const head = el('div', 'pv-wh'); head.onclick = (e) => { if (e.target.closest('button,a,textarea,label,.pv-why')) return; toggle(); };
+    const L = el('div', 'pv-wh-l'), t1 = el('div', 'pv-wh-t');
+    const nW = uniq(rws.map((d) => wKey(d.w))).length;
+    const tg = el('button', 'pv-wtog', (open ? '▾ ' : '▸ ') + nW + ' ' + (nW === 1 ? 'работа' : nW < 5 ? 'работы' : 'работ')); tg.type = 'button';
+    tg.setAttribute('aria-expanded', open ? 'true' : 'false'); tg.onclick = toggle;
+    t1.append(el('span', 'pv-dc-l', need ? 'Нужен чертёж' : 'Чертёж не назван'), tg);
+    L.append(t1, el('h3', 'pv-dc-t', esc(need || 'Посмотрите пояснение к расчёту — какой лист нужен, там написано')));
+    const meta = [queuesOf(rws), 'корп. ' + uniq(rws.map((d) => normS(d.e))).join(', '), molsOf(rws)].filter(Boolean).join(' · ');
+    L.append(el('div', 'pv-wh-m', esc(meta)));
+    const actionable = rws.filter(canNew);
+    const bar = el('div', 'pv-wt-bulk');
+    if (OPEN[key]) bar.append(groupWhy(key, actionable, OPEN[key]));
+    else {
+      if (actionable.length) {
+        const up = button('pv-xs pv-ok', '+ Загрузить этот чертёж · закроет ' + actionable.length, () => openDlg('plan', actionable, need));
+        bar.append(up);
+      }
+      if (actionable.length > 1) bar.append(button('pv-xs pv-rew', '↩ Вернуть все', () => { OPEN[key] = 'rew'; redrawCards(); }));
+    }
+    if (bar.childElementCount) L.append(bar);
+    // справа — что закрыто по КС-6 по этим работам (по единицам)
+    const R = el('div', 'pv-num pv-wsum');
+    const byU = new Map(); rws.forEach((d) => { const v = numv(d.cl); if (v == null) return; const u = uKey(d.u) || d.u; byU.set(u, (byU.get(u) || 0) + v); });
+    const st = el('div', 'pv-ws cl'); st.append(el('span', 'pv-ws-l', 'Закрыто КС-6, РД нет'));
+    if (byU.size) [...byU.entries()].forEach(([u, v]) => { const x = el('span', 'pv-ws-v'); x.append(el('b', '', nf(Math.round(v * 100) / 100)), el('small', '', ' ' + esc(u))); st.append(x); });
+    else st.append(el('span', 'pv-ws-v', '—'));
+    const n10 = rws.length % 10, n100 = rws.length % 100, wd = n10 === 1 && n100 !== 11 ? 'строка' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'строки' : 'строк';
+    R.append(st, el('span', 'pv-ws-n', rws.length + ' ' + wd + ' КС-6 без РД'));
+    head.append(L, R); c.append(head);
+    if (!open) return c;
+    const tbl = el('div', 'pv-wt pv-dwt');
+    const th = el('div', 'pv-wt-h'); th.append(el('span', '', 'Работа · корпус · этажи'), el('span', 'r', 'Закрыто КС-6'), el('span', 'a', 'Действия'));
+    tbl.append(th);
+    rws.forEach((d) => {
+      const r = el('div', 'pv-wt-r rs-' + stOf(d));
+      const nm = el('div', 'pv-wt-n'), nm1 = el('div', 'pv-wt-n1');
+      nm1.append(el('b', '', esc(d.w)));
+      nm1.append(el('small', '', esc([qeOf(d), d.floors ? 'эт. ' + d.floors : ''].filter(Boolean).join(' · '))));
+      nm.append(nm1);
+      const lk = el('button', 'pv-wt-lk', 'Расчёт и листы'); lk.type = 'button'; lk.setAttribute('aria-haspopup', 'dialog'); lk.onclick = () => openDrawer(d, d.w);
+      const lnk = el('div', 'pv-wt-lks'); lnk.append(lk); nm.append(lnk);
+      r.append(nm);
+      const cl = el('span', 'r pv-wt-t cl'); cl.setAttribute('data-l', 'Закрыто КС-6');
+      if (numv(d.cl) != null) cl.append(el('b', '', nf(d.cl)), el('small', '', ' ' + esc(d.u))); else cl.append(el('small', '', '—'));
+      r.append(cl);
+      const ax = el('div', 'pv-wt-a'); ax.append(...rowActs(d, false).filter((b) => !/Чертёж/.test(b.textContent || ''))); r.append(ax);
+      if (OPEN[d.id]) { const w = el('div', 'pv-gl-act'); w.append(whyPanel(d)); r.append(w); }
+      tbl.append(r);
+    });
+    c.append(tbl);
+    return c;
+  }
+  // «В следующий расчёт» — те же подгруппы-пилюли, что в черновиках
+  const GRP_ACC = [
+    ['mine', 'Принято вами', 'Вы приняли объём — он попадёт в РД при следующем расчёте (ночью или «Обновить сейчас»). Передумали — «В черновики».'],
+    ['auto', 'По аналогии', 'Посчитано по уже принятому решению в другом корпусе — внесётся само. Если в этом корпусе не так — отклоните или верните до расчёта.'],
+    ['upl', 'Чертёж загружен', 'Вы загрузили чертёж — Claude пересчитает работу при следующем расчёте и выложит новый черновик.'],
+  ];
+  // «Отклонено» — те же пилюли: на доработке у Claude / отклонено вами
+  const GRP_REJ = [
+    ['rew', 'На доработке', 'Вы вернули на доработку — Claude пересчитает и выложит новый черновик. Передумали — «В черновики».'],
+    ['rej', 'Отклонено вами', 'Объём отклонён — в РД не попадёт. Передумали — «В черновики».'],
+  ];
+  // «Внесено» — пилюли: на пересмотре / по чертежам / по аналогии
+  const GRP_APP = [
+    ['fix', 'На пересмотре', 'Вы нажали «Ошибка в расчёте» — Claude уберёт внесённый РД, пересчитает и выложит новый черновик.'],
+    ['calc', 'По чертежам', 'Посчитано по чертежам и записано в РД. Нашли ошибку — «↩ Ошибка» у корпуса.'],
+    ['rule', 'По аналогии', 'Перенесено с другого корпуса по принятому решению и записано в РД. Если в этом корпусе не так — «↩ Ошибка».'],
+  ];
+  const appKind = (d) => (fixPending(d.id) ? 'fix' : d.kind === 'rule' ? 'rule' : 'calc');
+  const rejKind = (d) => (isRework(d) ? 'rew' : 'rej');
+  const accKind = (d) => ((d.status || 'new') === 'new' && upPending(d) ? 'upl' : isAuto(d) ? 'auto' : 'mine');
+  function grouped(list, G, tab, subFn) {
+    const GG = G || GRP, order = GG.map((x) => x[0]);
+    const subOf = subFn || ((d) => { const k = gkOf(d); return k === 'rule' && order.indexOf('rule') < 0 ? 'calc' : order.indexOf(k) >= 0 ? k : order[0]; });
+    const gs = workGroups(list).map((g) => ({ g, sub: g.map(subOf).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0] }));
+    const secs = GG.map(([kind, t, s]) => {
+      const sel = gs.filter((x) => x.sub === kind); if (!sel.length) return null;
+      const nRows = sel.reduce((a, x) => a + x.g.length, 0), nW = sel.length;
+      if (kind === 'nord') { const dg = drawingGroups(sel.flatMap((x) => x.g)); return { kind, t, s, sel, dg, cnt: nRows + ' (' + dg.length + ' черт.)' }; }
+      return { kind, t, s, sel, cnt: nW === nRows ? String(nRows) : nRows + ' (' + nW + ' раб.)' };
+    }).filter(Boolean);
+    if (!secs.length) return [];
+    const cur = secs.find((x) => x.kind === GSEL[tab]) || secs[0];
+    const nav = el('div', 'pv-anch'); nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Из чего складывается число');
+    secs.forEach((x) => {
+      const on = x === cur, a = el('button', 'pv-anc pv-anc-' + x.kind + (on ? ' on' : '')); a.type = 'button';
+      a.setAttribute('role', 'tab'); a.setAttribute('aria-selected', on ? 'true' : 'false');
+      a.append(document.createTextNode(x.t + ' · '), el('b', '', x.cnt));
+      a.onclick = () => { GSEL[tab] = x.kind; GINFO[tab] = false; dash.draw('pu-' + tab); };
+      const wrap = el('span', 'pv-anc-w'); wrap.append(a);
+      if (on) {
+        const ib = el('button', 'pv-info', 'i'); ib.type = 'button'; ib.title = x.s;
+        ib.setAttribute('aria-label', 'Что это: ' + x.t); ib.setAttribute('aria-expanded', GINFO[tab] ? 'true' : 'false');
+        ib.onclick = () => { GINFO[tab] = !GINFO[tab]; dash.draw('pu-' + tab); };
+        wrap.append(ib);
+      }
+      nav.append(wrap);
+    });
+    if (cur.kind === 'nord') {
+      const b = el('button', 'pv-btn pv-xs pv-new pv-anc-up', '+ Загрузить альбом РД'); b.type = 'button';
+      b.onclick = () => openDlg('plan');
+      nav.append(b);
+    }
+    nav.append(foldBtn(tab));
+    const out = [nav];
+    if (GINFO[tab]) out.push(el('p', 'pv-info-t', cur.s));
+    const cards = el('div', 'pv-cards pv-grp-' + cur.kind); cards.append(...(cur.dg ? cur.dg.map((g) => drawingCard(g, tab)) : cur.sel.map((x) => workCard(x.g, tab))));
+    out.push(cards);
     return out;
   }
   Object.keys(LIST).forEach((k) => dash.draw('pu-' + k, (box) => {
     const d = LIST[k]();
-    if (k === 'drafts' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d)); return; }
-    if (k === 'nord' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_NORD)); return; }
+    if (k === 'drafts' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP, k)); return; }
+    if (k === 'nord' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_NORD, k)); return; }
+    if (k === 'applied' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_APP, k, appKind)); return; }
+    if (k === 'rej' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_REJ, k, rejKind)); return; }
+    if (k === 'acc' && d.length) { box.classList.add('pv-grps'); box.replaceChildren(...grouped(d, GRP_ACC, k, accKind)); return; }
     box.classList.remove('pv-grps');
-    box.replaceChildren(...(d.length ? d.map(card) : [el('p', 'pv-empty', EMPTY[k])]));
+    box.replaceChildren(...(d.length ? [foldBar(k), ...workView(d, k)] : [el('p', 'pv-empty', EMPTY[k])]));
   }));
 
   // ---------- что нового ----------
-  const NEWS = { mol: '' };
+  const NEWS = { mol: '', u: '' };
   const chg = (w, x) => {
     if (x && x.wait) return el('span', 'pv-chg wait', 'Новая строка · ждёт расчёта');
     const s = esc(w), m = /«Закрыто»\s*:\s*([\d.,-]+)\s*→\s*([\d.,-]+)/.exec(s);
@@ -2608,20 +3469,39 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     if (/нов/i.test(s)) return el('span', 'pv-chg', 'Новая строка');
     return el('span', 'pv-chg', s);
   };
+  // единая точность: 2 знака; единица измерения — как в КС-6
+  const f2 = (v) => (v == null || isNaN(+v) ? '—' : (+v).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const newsMol = (n) => n.filter((x) => !NEWS.mol || x.mol === NEWS.mol);
+  const newsU = (n) => n.filter((x) => !NEWS.u || uKey(x.u) === NEWS.u);
+  // фильтры над таблицей: подрядчик и единица измерения (счётчики учитывают второй фильтр)
+  dash.draw('pu-newsbar', (bar) => {
+    const n = newsList().filter(sMatch);
+    if (!n.length) { bar.replaceChildren(); return; }
+    const mols = [...new Set(n.map((x) => x.mol).filter(Boolean))].sort(coll.compare);
+    if (NEWS.mol && mols.indexOf(NEWS.mol) < 0) NEWS.mol = '';
+    const nu = newsMol(n), uc = new Map(); nu.forEach((x) => { const u = uKey(x.u); if (u) uc.set(u, (uc.get(u) || 0) + 1); });
+    const units = [...uc.keys()].sort((a, b) => uc.get(b) - uc.get(a) || coll.compare(a, b));
+    if (NEWS.u && units.indexOf(NEWS.u) < 0) NEWS.u = '';
+    const chip = (on, text, fn) => { const b = el('button', 'pv-chip' + (on ? ' on' : ''), text); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = fn; return b; };
+    const redraw = () => { dash.draw('pu-newsbar'); dash.draw('pu-news'); };
+    const g1 = el('div', 'pv-chips'); g1.setAttribute('aria-label', 'Подрядчик');
+    g1.append(el('span', 'pv-chips-l', 'Подрядчик'), ...['', ...mols].map((m) => chip(NEWS.mol === m, (m || 'Все') + ' · ' + newsU(n).filter((x) => !m || x.mol === m).length, () => { NEWS.mol = m; redraw(); })));
+    const g2 = el('div', 'pv-chips'); g2.setAttribute('aria-label', 'Единица измерения');
+    g2.append(el('span', 'pv-chips-l', 'Единица'), chip(!NEWS.u, 'Все · ' + nu.length, () => { NEWS.u = ''; redraw(); }), ...units.map((u) => chip(NEWS.u === u, u + ' · ' + uc.get(u), () => { NEWS.u = u; redraw(); })));
+    bar.replaceChildren(g1, g2);
+  });
   dash.draw('pu-news', (tb) => {
     const n = newsList().filter(sMatch);
-    const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 4; td.style.padding = '28px 18px'; tr.append(td); return tr; };
+    const tr0 = (t) => { const tr = el('tr'); const td = el('td', 'pv-hint', t); td.colSpan = 5; td.style.padding = '28px 18px'; tr.append(td); return tr; };
     if (!n.length) { tb.replaceChildren(tr0('Новых строк в КС-6 нет.')); return; }
-    // фильтр по подрядчику — строкой над таблицей
-    const mols = [...new Set(n.map((x) => x.mol).filter(Boolean))].sort();
-    const tbl = tb.closest('.pv-tbl'); let bar = tbl.previousElementSibling;
-    if (!bar || !bar.classList.contains('pv-src')) { bar = el('div', 'pv-src'); bar.style.marginBottom = '12px'; tbl.before(bar); }
-    bar.replaceChildren(...['', ...mols].map((m) => { const b = el('button', 'pv-btn pv-sm' + (NEWS.mol === m ? ' pv-new' : ''), (m || 'Все подрядчики') + ' · ' + n.filter((x) => !m || x.mol === m).length); b.type = 'button'; b.onclick = () => { NEWS.mol = m; dash.draw('pu-news'); }; return b; }));
-    const rowsN = n.filter((x) => !NEWS.mol || x.mol === NEWS.mol);
+    // самые крупные по закрытому объёму — сверху; без объёма — в конце
+    const rowsN = newsU(newsMol(n)).slice().sort((a, b) => (b.cl == null ? -Infinity : +b.cl) - (a.cl == null ? -Infinity : +a.cl) || coll.compare(String(a.e), String(b.e)));
+    if (!rowsN.length) { tb.replaceChildren(tr0('По этому фильтру строк нет.')); return; }
     tb.replaceChildren(...rowsN.map((x) => {
       const tr = el('tr'); tr.append(el('td', 'pmol', esc(x.mol)));
       const ef = el('td', 'ef', esc(x.e)); if (x.floors) ef.append(el('small', '', 'этажи ' + esc(x.floors))); tr.append(ef);
-      tr.append(el('td', '', esc(x.w)));
+      tr.append(el('td', 'pw', esc(x.w)));
+      const cl = el('td', 'num'); cl.append(el('b', '', f2(x.cl))); if (x.cl != null && uKey(x.u)) cl.append(el('span', 'pu', ' ' + uKey(x.u))); tr.append(cl);
       const w = el('td'); w.append(chg(x.what, x)); tr.append(w);
       return tr;
     }));
@@ -2649,9 +3529,12 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
   }
   all('.pv-seg button').forEach((b) => { b.onclick = () => seg(b.dataset.fm); });
   let UPCTX = null;   // карточка, из которой загружают чертёж
-  const openDlg = (fm, d) => {
-    UPCTX = fm === 'plan' && d ? d : null;
-    all('#pu-pctx').forEach((n) => { n.hidden = !UPCTX; n.textContent = UPCTX ? 'Для работы: ' + [UPCTX.q, UPCTX.e, UPCTX.floors ? 'эт. ' + UPCTX.floors : '', UPCTX.w].filter(Boolean).join(' · ') + '. После загрузки карточка перейдёт в «В следующий расчёт», Claude пересчитает её по новому чертежу.' : ''; });
+  // d — одна работа или список работ, которые закроет этот чертёж; need — название, подставляется в поле
+  const openDlg = (fm, d, need) => {
+    UPCTX = fm === 'plan' && d ? (Array.isArray(d) ? d : [d]) : null;
+    const one = (u) => [u.q, u.e, u.floors ? 'эт. ' + u.floors : '', u.w].filter(Boolean).join(' · ');
+    all('#pu-pctx').forEach((n) => { n.hidden = !UPCTX; n.textContent = !UPCTX ? '' : UPCTX.length === 1 ? 'Для работы: ' + one(UPCTX[0]) + '. После загрузки карточка перейдёт в «В следующий расчёт», Claude пересчитает её по новому чертежу.' : 'Закроет ' + UPCTX.length + ' строк: ' + uniq(UPCTX.map((u) => u.w)).join('; ') + ' (корп. ' + uniq(UPCTX.map((u) => normS(u.e))).join(', ') + '). После загрузки они перейдут в «В следующий расчёт», Claude пересчитает их по новому чертежу.'; });
+    if (fm === 'plan' && need && !val('pu-pn')) setVal('pu-pn', need);
     say(''); seg(fm || 'calc'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
   const closeDlg = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
   all('.pu-open-req').forEach((b) => { b.onclick = () => openDlg(SUB.cur === 'nord' ? 'plan' : 'calc'); });
@@ -2723,8 +3606,13 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     try { const d = await getDb(); await d.doc('data/pult/requests/' + rid(doc)).set(doc); }
     catch (x) { return say(calc ? '#pu-err-save' : '#pu-err-save2'); }
     if (!calc && UPCTX) {
-      const u = UPCTX, cd = { type: 'calc', q: u.q, e: u.e, floors: u.floors || '', g: '', w: u.w, comment: 'Чертёж загружен ' + u.id + ': «' + doc.name + '» — пересчитать по нему', at: Date.now(), status: 'new' };
-      try { const d = await getDb(); await d.doc('data/pult/requests/' + rid(cd)).set(cd); } catch (x) { return say('#pu-err-save2'); }
+      try {
+        const d = await getDb();
+        for (const u of UPCTX) {
+          const cd = { type: 'calc', q: u.q, e: u.e, floors: u.floors || '', g: '', w: u.w, comment: 'Чертёж загружен ' + u.id + ': «' + doc.name + '» — пересчитать по нему', at: Date.now(), status: 'new' };
+          await d.doc('data/pult/requests/' + rid(cd)).set(cd);
+        }
+      } catch (x) { return say('#pu-err-save2'); }
       UPCTX = null;
     }
     if (calc) { setVal('pu-w', ''); setVal('pu-f', ''); setVal('pu-c', ''); F.g = ''; redrawForm(); } else setVal('pu-pn', '');
@@ -2753,7 +3641,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
     finally { running = false; setTimeout(() => all('.pu-run').forEach((x) => { x.disabled = false; }), 30000); }
   }
   all('.pu-run').forEach((b) => { b.onclick = runNow; });
-  // поиск: варианты корпусов и МОЛов — из черновиков и «Что нового»
+  // поиск: варианты корпусов и МОЛов — из черновиков и «Новые в КС-6»
   (function () {
     const $ = (id) => document.getElementById(id); if (!$('pu-srch')) return;
     const fill = () => {
@@ -2767,6 +3655,7 @@ body{margin:0;padding:24px 16px;font-family:Inter,system-ui,-apple-system,"Segoe
       const on = [SR.t && '«' + SR.t + '»', SR.q === 'park' ? 'Паркинги' : SR.q, SR.e, SR.m].filter(Boolean);
       $('pu-srch-on').textContent = on.length ? '· ' + on.join(' · ') : '';
       ['drafts', 'acc', 'applied', 'rej', 'nord', 'news', 'post'].forEach((k) => { dash.draw('pu-' + k); dash.draw('pu-n-' + k); });
+      dash.draw('pu-newsbar'); dash.draw('pu-kpis');
       dash.draw('pu-xls');
     };
     $('pu-srch').addEventListener('toggle', fill);
