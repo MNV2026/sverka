@@ -1078,6 +1078,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-fl-each{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:600;color:#2458d3;background:none;border:0;padding:0 0 0 6px;cursor:pointer}
 .rk .pv-fl-each:hover{text-decoration:underline}
 .rk .pv-wt-t.ar b{color:#3a414b;font-weight:600}
+.rk .pv-need-e{color:#9a5b00}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -3238,7 +3239,13 @@ a.pv-drw-a:hover{background:#f6f8fb}
     if (meta) L.append(el('div', 'pv-wh-m', esc(meta)));
     // «Нет чертежа»: какой альбом / раздел ждём (по корпусам)
     const needs = new Map(); live.filter((d) => why(d) === 'nodoc').forEach((d) => { const x = needOf(d); if (!x) return; const k = x.toLowerCase(); if (!needs.has(k)) needs.set(k, { x, e: [] }); needs.get(k).e.push(normS(d.e)); });
-    if (needs.size) { const nd = el('div', 'pv-need'); nd.append(el('span', 'pv-need-l', 'Ждём чертёж:')); [...needs.values()].forEach((o) => { const it = el('span', 'pv-need-i'); it.append(el('b', '', o.x)); if (needs.size > 1 || nK > 1) it.append(el('small', '', ' · ' + uniq(o.e).join(', '))); nd.append(it); }); L.append(nd); }
+    if (needs.size) {
+      // чертёж нужен только тем корпусам, где РД нет; если в карточке есть и посчитанные — называем корпуса прямо
+      const nd = el('div', 'pv-need'), ndE = uniq([...needs.values()].flatMap((o) => o.e)), mixed = live.some((d) => why(d) !== 'nodoc');
+      nd.append(el('span', 'pv-need-l', mixed ? 'Ждём чертёж только для ' + ndE.join(', ') + ' (по ' + (ndE.length > 1 ? 'ним' : 'нему') + ' РД нет):' : 'Ждём чертёж:'));
+      [...needs.values()].forEach((o) => { const it = el('span', 'pv-need-i'); if (mixed || needs.size > 1 || nK > 1) it.append(el('b', 'pv-need-e', uniq(o.e).join(', ') + ' — ')); it.append(el('b', '', o.x)); nd.append(it); });
+      L.append(nd);
+    }
     // массовые действия на всю работу (черновики, «Без РД»)
     const actionable = live.filter(canNew);
     if ((tab === 'drafts' || tab === 'nord') && actionable.length > 1) {
