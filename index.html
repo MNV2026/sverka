@@ -2470,7 +2470,9 @@ a.pv-drw-a:hover{background:#f6f8fb}
   // «по аналогии» с уже принятым — не ждёт решения: внесётся при следующем расчёте сам
   // принятый черновик без цифры (методика / «ждёт РД связанной работы»), а по той же работе и корпусу уже внесён другой черновик — он заменён, в «В следующий расчёт» не висит
   const wNorm = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
-  const replaced = (d) => (d.total == null || d.total === '') && drafts().some((o) => o !== d && o.applied && o.q === d.q && o.e === d.e && wNorm(o.w) === wNorm(d.w));
+  // и старый вариант с цифрой, если после него по той же работе и корпусу посчитан и внесён новый (…-2 → …-3): вносить старый — задвоение
+  const replaced = (d) => drafts().some((o) => o !== d && o.applied && o.q === d.q && o.e === d.e && wNorm(o.w) === wNorm(d.w)
+    && (d.total == null || d.total === '' || toMs(o.createdAt) > toMs(d.createdAt)));
   const isAuto = (d) => (d.status || 'new') === 'new' && d.kind === 'rule' && d.total != null && d.total !== '';
   const LIST = {
     drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d) && !upPending(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
