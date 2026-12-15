@@ -1079,6 +1079,25 @@ a.pv-drw-a:hover{background:#f6f8fb}
 .rk .pv-fl-each:hover{text-decoration:underline}
 .rk .pv-wt-t.ar b{color:#3a414b;font-weight:600}
 .rk .pv-need-e{color:#9a5b00}
+/* таблица корпусов: одна сетка на шапку и строки — колонки шапки стоят ровно над цифрами */
+.rk .pv-wt{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto) minmax(100px,auto) minmax(140px,auto) minmax(72px,auto) minmax(170px,auto)}
+.rk .pv-wt>*{grid-column:1/-1}
+.rk .pv-wt>.pv-wt-h,.rk .pv-wt>.pv-wt-r{grid-template-columns:subgrid}
+.rk .pv-wt.pv-dwt{grid-template-columns:minmax(0,1fr) minmax(130px,auto) minmax(170px,auto)}
+.rk .pv-wt.pv-pwt{grid-template-columns:minmax(0,1fr) minmax(130px,auto)}
+@media (max-width:1100px){.rk .pv-wt{grid-template-columns:minmax(0,1fr) minmax(110px,auto) minmax(90px,auto) minmax(120px,auto) minmax(64px,auto)}}
+@media (max-width:760px){.rk .pv-wt>.pv-wt-r{grid-template-columns:repeat(2,minmax(0,1fr))}.rk .pv-wt.pv-dwt>.pv-wt-r{grid-template-columns:minmax(0,1fr) auto}}
+/* РД · АР · Закрыто: РД — главный (тёмный), АР — серый, зелёный если = РД (как в сверке), закрыто — обычный */
+.rk .pv-wt-t.ar b{color:#6b7380;font-weight:600}
+.rk .pv-wt-t.ar.eq b{color:#1e7a46;font-weight:700}
+.rk .pv-wt-t.rd b{color:#1b2b4a}
+.rk .pv-fl-r>.pv-fl-rd,.rk .pv-fl-r>.pv-fl-ar,.rk .pv-fl-r>.pv-fl-cl{border-left:1px solid #e6e9ee;padding-left:10px;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.rk .pv-fl-h>.r:nth-child(2),.rk .pv-fl-h>.r:nth-child(3),.rk .pv-fl-h>.r:nth-child(4){border-left:1px solid #e6e9ee;padding-left:10px}
+.rk .pv-fl-rd b{color:#1b2b4a}
+.rk .pv-fl-ar b{color:#6b7380;font-weight:600}
+.rk .pv-fl-ar.eq b{color:#1e7a46;font-weight:700}
+.rk .pv-fl-cl b{color:#3a414b}
+@media (max-width:760px){.rk .pv-fl-r>.pv-fl-rd,.rk .pv-fl-r>.pv-fl-ar,.rk .pv-fl-r>.pv-fl-cl,.rk .pv-fl-h>.r{border-left:0;padding-left:0}}
 /* ---------- Сверка: статусы и подсветка ---------- */
 .rk .sv-stbar{display:flex;flex-direction:column;gap:10px}
 .rk .sv-stbar .rk-lbl{font-size:12px}
@@ -2449,10 +2468,13 @@ a.pv-drw-a:hover{background:#f6f8fb}
   const upPending = (d) => !!d.id && rows('pu_requests').some((r) => r.status !== 'done' && String(r.comment || '').indexOf('Чертёж загружен ' + d.id + ':') === 0);
   const isRework = (d) => d.status === 'rejected' && /^на доработку/i.test(d.comment || '');
   // «по аналогии» с уже принятым — не ждёт решения: внесётся при следующем расчёте сам
+  // принятый черновик без цифры (методика / «ждёт РД связанной работы»), а по той же работе и корпусу уже внесён другой черновик — он заменён, в «В следующий расчёт» не висит
+  const wNorm = (w) => String(w || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const replaced = (d) => (d.total == null || d.total === '') && drafts().some((o) => o !== d && o.applied && o.q === d.q && o.e === d.e && wNorm(o.w) === wNorm(d.w));
   const isAuto = (d) => (d.status || 'new') === 'new' && d.kind === 'rule' && d.total != null && d.total !== '';
   const LIST = {
     drafts: () => drafts().filter((d) => (d.status || 'new') === 'new' && !isAuto(d) && !upPending(d)).sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt)),
-    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork') || isAuto(d) || ((d.status || 'new') === 'new' && upPending(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
+    acc: () => drafts().filter((d) => (d.status === 'accepted' && !d.applied && why(d) !== 'nowork' && !replaced(d)) || isAuto(d) || ((d.status || 'new') === 'new' && upPending(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     applied: () => drafts().filter((d) => d.applied && !(hasNext(d) && (d.rd == null || d.rd === ''))).sort((a, b) => toMs(b.applied) - toMs(a.applied)),
     rej: () => drafts().filter((d) => d.status === 'rejected' && !d.applied && !(isRework(d) && hasNext(d))).sort((a, b) => toMs(b.decidedAt) - toMs(a.decidedAt)),
     // «Без РД» — только то, по чему расчёта не будет: без новой версии, не внесено, не «ждёт другой работы»
@@ -3158,6 +3180,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
     return out;
   }
   // АР (объём по альбому АР из сверки) — сумма по строкам КС-6 этого черновика; нет строк с АР — «—»
+  const eqV = (a, b) => a != null && b != null && Math.abs(a - b) < 0.015;   // АР = РД (как в сверке — зелёным)
   function arOf(d) { const ix = rdById(); if (!ix) return null; let s = null; arr(d.rows).forEach((id) => { const r = ix.get(String(id)); const a = r ? numv(r.uc) : null; if (a != null) s = (s || 0) + a; }); return s == null ? null : Math.round(s * 100) / 100; }
   const FLOPEN = {};   // раскрытые разбивки по этажам
   const FLEACH = {};   // false — одинаковые подряд этажи одной строкой; по умолчанию каждый этаж отдельно
@@ -3170,9 +3193,9 @@ a.pv-drw-a:hover{background:#f6f8fb}
       const r = el('div', 'pv-fl-r');
       const nm = o.num ? (o.n > 1 ? o.from + '–' + o.to + ' эт.' : o.from + ' эт.') : o.f;
       const c1 = el('span', ''); c1.append(el('b', '', nm)); if (o.n > 1) c1.append(el('small', '', ' · ' + o.n + ' эт.'));
-      const v = (x) => { const c = el('span', 'r'); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + uD(d.u))); return c; };
+      const v = (x, k) => { const c = el('span', 'r pv-fl-' + k); if (x == null) c.append(el('small', '', '—')); else c.append(el('b', '', nf(x)), el('small', '', ' ' + uD(d.u))); return c; };
       const dl = el('span', 'r'); dl.append(o.rd != null && o.cl != null ? dBadge(o.rd, o.cl) : o.rd != null && o.cl == null ? el('span', 'pv-dlt', 'нет в КС-6') : el('span', 'pv-dlt', '—'));
-      r.append(c1, v(o.rd), v(o.ar), v(o.cl), dl, el('span', 'pv-fl-e'));
+      r.append(c1, v(o.rd, 'rd'), v(o.ar, 'ar' + (eqV(o.ar, o.rd) ? ' eq' : '')), v(o.cl, 'cl'), dl, el('span', 'pv-fl-e'));
       box.append(r);
     });
     return box;
@@ -3318,7 +3341,7 @@ a.pv-drw-a:hover{background:#f6f8fb}
         if (nF > 1) c2.append(el('span', 'pv-wt-av', avg(v, nF) + ' /эт'));
         return c2;
       };
-      r.append(cell(rdT, 'rd', 'РД'), cell(arOf(d), 'ar', 'АР'), cell(clT, 'cl', 'Закрыто КС-6'));
+      const arT = arOf(d); r.append(cell(rdT, 'rd', 'РД'), cell(arT, 'ar' + (eqV(arT, rdT) ? ' eq' : ''), 'АР'), cell(clT, 'cl', 'Закрыто КС-6'));
       const dl = el('span', 'r pv-wt-d'); dl.setAttribute('data-l', 'Разница'); dl.append(rdT != null && clT != null ? dBadge(rdT, clT) : el('span', 'pv-dlt', '—'));
       if (nF > 1) { const f = el('span', 'pv-wt-av', nF + ' эт.'); f.title = 'Сколько этажей взято для среднего'; dl.append(f); }
       r.append(dl);
